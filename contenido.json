@@ -30,7 +30,7 @@
     },
     "llaveros": {
       "nombre": "Llaveros",
-      "subtitulo": "Pequeños amigurumis, boquetes y colgantes tejidos a mano —con argolla o asa para colgar— listos para convertirse en compañeros de llaves, mochilas y bolsos.",
+      "subtitulo": "Pequeños amigurumis, bouquets y colgantes tejidos a mano —con argolla o asa para colgar— listos para convertirse en compañeros de llaves, mochilas y bolsos.",
       "dato": "El primer llavero del taller nació de un sobrante de lana: ahora son los más viajeros.",
       "nota": "Ideal para: llaves, mochilas, bolsos, cocinas y regalos de última hora con cariño."
     },
@@ -466,11 +466,6 @@
       "descripcion": "Un Junimo de Stardew Valley: la criaturita verde manzana del taller, con patitas y antenitas de limpia pipas, ojitos de seguridad y un pompón en la punta. Explora escritorios y conquista corazones.",
       "orden": 7
     },
-    "llavero-boquetes.jpg": {
-      "titulo": "Llaveros · boquetes",
-      "descripcion": "Tres mini ramos convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
-      "orden": 1
-    },
     "llavero-campanillas.jpg": {
       "titulo": "Mini ramo de campanillas",
       "descripcion": "Cuatro campanillas tejidas —dos fucsia y dos lila— con tallos y hojas verdes atadas en moño y argolla para llevarlas colgando: el jardín que no se marchita en el bolsillo.",
@@ -515,6 +510,11 @@
       "titulo": "Pokebolsa",
       "descripcion": "Bolsita con cordón en forma de Poké Ball: mitad roja y mitad blanca con su botón al centro. Para guardar tesoros pequeños, como buen entrenador.",
       "orden": 2
+    },
+    "llavero-bouquet.jpg": {
+      "titulo": "Llaveros · bouquet",
+      "descripcion": "Tres mini bouquets convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
+      "orden": 1
     }
   }
 }
