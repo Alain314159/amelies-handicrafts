@@ -222,6 +222,13 @@
 
   /* ---------- service worker: que el sitio funcione sin conexión ---------- */
   if ("serviceWorker" in navigator) {
+    // si ya había un service worker controlando la página y llega uno nuevo
+    // (o sea, se publicó una versión nueva), recargar una vez para mostrarla
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        window.location.reload();
+      });
+    }
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () { /* sin SW, el sitio sigue igual */ });
     });
