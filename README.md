@@ -7,7 +7,7 @@ Publicado en **GitHub Pages**: https://alain314159.github.io/amelies-handicrafts
 
 - **WhatsApp:** https://wa.me/5356819009 — cada pieza trae su botón y el chat se abre con el nombre de la pieza ya escrito.
 - **Precio:** se acuerda por chat, no hay precios publicados.
-- **Entrega:** recogida en persona en el parque Calixto, día y hora acordados por chat. No hay envíos.
+- **Entrega:** recogida en persona en el parque Calixto García, día y hora acordados por chat. No hay envíos.
 - **Novedades:** grupo de WhatsApp https://chat.whatsapp.com/GiD11HcFpFyBJW4l9Yh9xc — ahí salen las piezas nuevas sin entrar al sitio.
 
 ## ✨ Cómo añadir una foto nueva (lo único que hay que hacer)

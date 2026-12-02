@@ -28,7 +28,7 @@ El **2 de diciembre de 2026** el sitio se reconstruyó desde cero:
   novedades, preguntas frecuentes y cierre con contacto.
 - **Venta por WhatsApp:** wa.me/5356819009 (+53 56819009). Cada pieza trae su
   botón y el chat se abre con el nombre de la pieza ya escrito. Precio por
-  chat, sin precios publicados. Entrega solo recogida en el parque Calixto.
+  chat, sin precios publicados. Entrega solo recogida en el parque Calixto García.
 - **Grupo de novedades:** https://chat.whatsapp.com/GiD11HcFpFyBJW4l9Yh9xc —
   botón en el sitio para unirse.
 - El sistema de mantenimiento NO cambió: fotos en `fotos/`, metadatos en
@@ -175,7 +175,7 @@ Editar **`contenido.json`** (solo texto; jamás el HTML/CSS/JS). En la sección
 También en `contenido.json`:
 - `"contacto"` → `"WhatsApp"` es el enlace wa.me y `"Grupo"` el enlace del
   grupo de novedades; `"Instagram"` y `"Correo"` están vacíos y no se muestran.
-  La entrega (parque Calixto) y el precio por chat viven en el texto del
+  La entrega (parque Calixto García) y el precio por chat viven en el texto del
   sitio (`index.html`), no en `contenido.json`.
 - `"orden_categorias"` → número de orden de cada sección en la galería.
 - `"categorias"` → nombre visible, subtítulo, dato y nota de cada categoría

@@ -45,6 +45,11 @@ section,main{scroll-margin-top:84px}
 .btn-grupo{background:var(--rosa); color:#fff; box-shadow:0 6px 18px rgba(217,106,139,.35)}
 .btn-grupo:hover{background:var(--rosa-fuerte)}
 .btn-wa-chico{padding:9px 18px; font-size:13.5px}
+.como-llegar{
+  display:inline-block; margin-top:10px; font-weight:900; font-size:13.5px;
+  color:var(--rosa-fuerte); text-decoration:none; border-bottom:2px solid var(--rosa-claro);
+}
+.como-llegar:hover{border-color:var(--rosa)}
 
 /* ---------- barra ---------- */
 .barra{

@@ -30,7 +30,7 @@
     },
     "llaveros": {
       "nombre": "Llaveros",
-      "subtitulo": "Pequeños amigurumis, ramilletes y colgantes tejidos a mano —con argolla o asa para colgar— listos para convertirse en compañeros de llaves, mochilas y bolsos.",
+      "subtitulo": "Pequeños amigurumis, boquetes y colgantes tejidos a mano —con argolla o asa para colgar— listos para convertirse en compañeros de llaves, mochilas y bolsos.",
       "dato": "El primer llavero del taller nació de un sobrante de lana: ahora son los más viajeros.",
       "nota": "Ideal para: llaves, mochilas, bolsos, cocinas y regalos de última hora con cariño."
     },
@@ -95,16 +95,6 @@
       "titulo": "Pareja de pingüinos",
       "descripcion": "Pareja de pingüinitos, uno azul y uno rosa con su flor amarilla: se venden juntos, como se merecen. Ideales para regalar en pareja.",
       "orden": 5
-    },
-    "ratoncitos.jpg": {
-      "titulo": "Ratoncitos",
-      "descripcion": "Familia de ratoncitos grises con orejas y naricita rosa y bufandita verde a juego: el grande de exhibición y el mini con argolla para llaves, tamaño hermanito.",
-      "orden": 6
-    },
-    "bichito-verde.jpg": {
-      "titulo": "Bichito verde",
-      "descripcion": "La criatura del taller en persona: oruguita verde manzana con patitas y antenas de limpia pipas, ojitos de seguridad y pompón en la punta de la antena. Explora escritorios y conquista corazones.",
-      "orden": 7
     },
     "kodama.jpg": {
       "titulo": "Kodama",
@@ -211,11 +201,6 @@
       "descripcion": "Pétalos lila claro sobre su tarjeta kraft, en una lámina de lavanda con torta de moras, lentes morados y la frase «good things take time»: paciencia tejida en flor.",
       "orden": 12
     },
-    "llavero-ramilletes.jpg": {
-      "titulo": "Llaveros · ramilletes",
-      "descripcion": "Tres mini ramos convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
-      "orden": 1
-    },
     "llavero-haunter.jpg": {
       "titulo": "Llavero Haunter",
       "descripcion": "El Pokémon fantasma tejido en morado intenso: manitas de garras, ojos de fieltro blanco, sonrisa rosa dentada y argolla plateada con cadena. Susto tierno garantizado.",
@@ -226,25 +211,10 @@
       "descripcion": "Dos colgantes en una sola foto: un cruasán beige con franjas blancas y argolla plateada, y una campanilla azul con hojitas verdes y asa tejida para colgar donde más guste.",
       "orden": 3
     },
-    "llavero-campanulas.jpg": {
-      "titulo": "Mini ramo de campánulas",
-      "descripcion": "Cuatro campánulas tejidas —dos fucsia y dos lila— con tallos y hojas verdes atadas en moño y argolla para llevarlas colgando: el jardín que no se marchita en el bolsillo.",
-      "orden": 4
-    },
     "llavero-tata.jpg": {
       "titulo": "Llavero Tata · BT21",
       "descripcion": "El corazón rojo de Tata con cuerpecito azul, pañuelo amarillo y cachetes rosados, con su argolla plateada: la pieza de los fans de BT21 y BTS.",
       "orden": 5
-    },
-    "llavero-ajolote.jpg": {
-      "titulo": "Ajolote & dragón",
-      "descripcion": "Pareja de colgantes con argolla: el ajolote blanco de ojitos negros y branquias azules —inspirado en Furia Ligera, la novia de Chimuelo— y el dragón negro de ojos verdes inspirado en Chimuelo. La pareja de «Cómo entrenar a tu dragón», luz y sombra tejidas a mano.",
-      "orden": 6
-    },
-    "llavero-limones.jpg": {
-      "titulo": "Colgante · limones",
-      "descripcion": "Dos limones tejidos en amarillo sol con tallos y hojas verdes atados en cordón: fresquito para la cocina, las llaves o el bolso, y siempre en temporada.",
-      "orden": 7
     },
     "llavero-abeja.jpg": {
       "titulo": "Llavero abejita",
@@ -262,8 +232,8 @@
       "orden": 10
     },
     "llavero-carro.jpg": {
-      "titulo": "Llavero vochito",
-      "descripcion": "Carrito tipo vocho tejido en amarillo taxi: techo blanco en cúpula, tres llantitas negras con centros grises, parachoques, espejito y ojitos bordados al frente. Con argolla plateada para llevarlo a pasear.",
+      "titulo": "Llavero de auto",
+      "descripcion": "Autito tejido en amarillo taxi: techo blanco en cúpula, tres llantitas negras con centros grises, parachoques, espejito y ojitos bordados al frente. Con argolla plateada para llevarlo a pasear.",
       "orden": 11
     },
     "llavero-demogorgon.jpg": {
@@ -341,16 +311,6 @@
       "descripcion": "Totoro gris con su pancita crema y su hojita verde: el vecino más tierno del bosque, en versión llavero.",
       "orden": 26
     },
-    "llavero-medusas-azules.jpg": {
-      "titulo": "Llaveros · medusas azules",
-      "descripcion": "Pareja de medusas azules con tentáculos rizados: el mar entero colgando de tus llaves.",
-      "orden": 27
-    },
-    "llavero-medusas.jpg": {
-      "titulo": "Llaveros · medusas",
-      "descripcion": "Pareja de medusitas en menta y melocotón: pequeñas, suaves y con mucho carácter.",
-      "orden": 28
-    },
     "llavero-pareja-capibaras.jpg": {
       "titulo": "Llaveros · pareja de capibaras",
       "descripcion": "Pareja de capibaras: uno con bufanda roja y otro con capucha de conejito. Imposible elegir solo uno.",
@@ -362,18 +322,18 @@
       "orden": 30
     },
     "llavero-capibaras-disfraz-rana.jpg": {
-      "titulo": "Capibaras con disfraz · rana",
-      "descripcion": "Capibaras disfrazadas de rana, de fresa y de dinosaurio, en un solo collage. Elige tu favorita por chat.",
+      "titulo": "Capibaras con disfraz",
+      "descripcion": "Capibaras con disfraz en un solo collage. Elige tu favorita por chat.",
       "orden": 31
     },
     "llavero-capibaras-disfraz-falda.jpg": {
-      "titulo": "Capibaras con disfraz · falda azul",
-      "descripcion": "Capibaras con disfraz: capucha lila y faldita azul. Las más coquetas del taller.",
+      "titulo": "Capibaras con disfraz",
+      "descripcion": "Capibaras con disfraz. Las más coquetas del taller.",
       "orden": 32
     },
     "llavero-capibaras-disfraz-conejo.jpg": {
-      "titulo": "Capibaras con disfraz · conejito",
-      "descripcion": "Capibaras disfrazadas de conejito, de zanahoria y con bufanda roja: seis looks en una sola foto.",
+      "titulo": "Capibaras con disfraz",
+      "descripcion": "Capibaras con disfraz: seis looks en una sola foto.",
       "orden": 33
     },
     "llavero-pareja-dinosaurios.jpg": {
@@ -400,11 +360,6 @@
       "titulo": "Llaveros · cerezas",
       "descripcion": "Cinco pares de cerezas rojas con tallos y hojitas verdes: para llevar el verano en las llaves todo el año.",
       "orden": 38
-    },
-    "llavero-cerezas-dos.jpg": {
-      "titulo": "Llaveros · cerezas, dos pares",
-      "descripcion": "Dos pares de cerezas, rojas y moradas, con tallos verdes: elige tu color favorito.",
-      "orden": 39
     },
     "llavero-cerezas-naranja.jpg": {
       "titulo": "Llaveros · cerezas y naranja",
@@ -445,11 +400,6 @@
       "titulo": "Llaveros · ranitas",
       "descripcion": "Pareja de ranitas verdes con pancita amarilla: croan ternura desde el bolsillo.",
       "orden": 47
-    },
-    "llavero-variados.jpg": {
-      "titulo": "Llaveros · variados",
-      "descripcion": "Un poco de todo el taller en una sola foto: dona, BT21, Tata y más. Si te gusta algo, pregúntame por chat.",
-      "orden": 48
     },
     "llavero-zanahoria-naranja.jpg": {
       "titulo": "Llaveros · zanahoria y naranja",
@@ -492,8 +442,8 @@
       "orden": 1
     },
     "banda-menta.jpg": {
-      "titulo": "Bandiña · menta",
-      "descripcion": "Pañuelo triangular en verde menta con punto calado y cordones rizados para anudar a la medida: fresco, ligero y unisex, para primaveras y cabellos con prisa.",
+      "titulo": "Bandana · menta",
+      "descripcion": "Bandana triangular en verde menta con punto calado y cordones rizados para anudar a la medida: fresca, ligera y unisex, para primaveras y cabellos con prisa.",
       "orden": 1
     },
     "scrunchies.jpg": {
@@ -505,6 +455,51 @@
       "titulo": "Ojos turcos",
       "descripcion": "Ojos turcos tejidos en amarillo, verde, azul y rosa, con borlas de colores: amuletos de buena suerte para colgar donde quieras.",
       "orden": 3
+    },
+    "gatitos.jpg": {
+      "titulo": "Gatitos",
+      "descripcion": "Familia de gatitos grises con orejas y naricita rosa y bufandita verde a juego: el grande de exhibición y el mini con argolla para llaves, tamaño hermanito.",
+      "orden": 6
+    },
+    "junimo.jpg": {
+      "titulo": "Junimo · Stardew Valley",
+      "descripcion": "Un Junimo de Stardew Valley: la criaturita verde manzana del taller, con patitas y antenitas de limpia pipas, ojitos de seguridad y un pompón en la punta. Explora escritorios y conquista corazones.",
+      "orden": 7
+    },
+    "llavero-boquetes.jpg": {
+      "titulo": "Llaveros · boquetes",
+      "descripcion": "Tres mini ramos convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
+      "orden": 1
+    },
+    "llavero-campanillas.jpg": {
+      "titulo": "Mini ramo de campanillas",
+      "descripcion": "Cuatro campanillas tejidas —dos fucsia y dos lila— con tallos y hojas verdes atadas en moño y argolla para llevarlas colgando: el jardín que no se marchita en el bolsillo.",
+      "orden": 4
+    },
+    "llavero-chimuelo-furia.jpg": {
+      "titulo": "Chimuelo & Furia Luminosa",
+      "descripcion": "Pareja de colgantes con argolla: Chimuelo, el dragón negro de ojos verdes de «Cómo entrenar a tu dragón», y Furia Luminosa, su novia, blanca de ojitos negros y branquias azules. Luz y sombra tejidas a mano.",
+      "orden": 6
+    },
+    "llavero-pulpos-azules.jpg": {
+      "titulo": "Llaveros · pulpos azules",
+      "descripcion": "Pareja de pulpitos azules con tentáculos rizados: el mar entero colgando de tus llaves.",
+      "orden": 27
+    },
+    "llavero-pulpos.jpg": {
+      "titulo": "Llaveros · pulpos",
+      "descripcion": "Pareja de pulpitos en menta y melocotón: pequeños, suaves y con mucho carácter.",
+      "orden": 28
+    },
+    "llavero-cerezas-moradas.jpg": {
+      "titulo": "Llaveros · cerezas rojas y moradas",
+      "descripcion": "Cerezas rojas y moradas con tallos verdes: elige tu color favorito.",
+      "orden": 39
+    },
+    "llavero-bt21.jpg": {
+      "titulo": "Llaveros BT21",
+      "descripcion": "Personajes de BT21 en una sola foto: Tata y sus amigos, con una dona que se coló entre ellos. Si te gusta algo, pregúntame por chat.",
+      "orden": 48
     }
   }
 }
