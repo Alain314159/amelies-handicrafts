@@ -80,8 +80,9 @@ section,main{scroll-margin-top:84px}
 .hero-miniaturas{display:flex; gap:14px; justify-content:center; margin-top:28px; flex-wrap:wrap}
 .hero-miniaturas img{
   width:110px; height:110px; object-fit:cover; border-radius:18px; cursor:pointer;
-  border:3px solid #fff; box-shadow:var(--sombra); transition:transform .15s ease;
+  border:3px solid #fff; box-shadow:var(--sombra); transition:transform .15s ease, opacity .3s ease;
 }
+.hero-miniaturas.cambiando img{opacity:0}
 .hero-miniaturas img:hover{transform:scale(1.05)}
 
 /* ---------- beneficios ---------- */

@@ -35,22 +35,58 @@
     }
     return PLANO[0];
   }
+  /* ---------- hero: 3 miniaturas que van rotando ---------- */
+  var heroPool = [];
+  var heroGrupo = 0;
+  var heroTimer = null;
   function construirHero() {
     var cont = $("#hero-miniaturas");
-    (DATOS.destacados || []).slice(0, 3).forEach(function (nombre, i) {
-      var f = buscarFoto(nombre);
-      if (!f) return;
-      var img = el("img");
-      img.src = f.archivo;
-      img.alt = textoSeguro(f.titulo);
-      img.loading = "eager";
-      if (i === 0) img.fetchPriority = "high";
-      img.addEventListener("click", function () { abrirVisor(f.indice); });
-      cont.appendChild(img);
-    });
+    var primeros = (DATOS.destacados || []).slice(0, 3).map(buscarFoto).filter(Boolean);
+    var resto = PLANO.filter(function (f) { return primeros.indexOf(f) === -1; });
+    for (var i = resto.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = resto[i]; resto[i] = resto[j]; resto[j] = t;
+    }
+    heroPool = primeros.concat(resto);
+    heroGrupo = 0;
+    pintarHeroGrupo(cont);
     var total = DATOS.total || PLANO.length;
     var heroTotal = $("#hero-total");
     if (heroTotal) heroTotal.textContent = total + " piezas";
+    if (heroPool.length > 3 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      arrancarHero(cont);
+      cont.addEventListener("mouseenter", function () { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } });
+      cont.addEventListener("mouseleave", function () { if (!heroTimer) arrancarHero(cont); });
+    }
+  }
+  function arrancarHero(cont) {
+    heroTimer = setInterval(function () {
+      heroGrupo = (heroGrupo + 1) % Math.ceil(heroPool.length / 3);
+      pintarHeroGrupo(cont);
+    }, 5000);
+  }
+  function pintarHeroGrupo(cont) {
+    var grupo = [];
+    for (var k = 0; k < 3; k++) grupo.push(heroPool[(heroGrupo * 3 + k) % heroPool.length]);
+    var sig = [];
+    for (var s = 0; s < 3; s++) sig.push(heroPool[((heroGrupo + 1) * 3 + s) % heroPool.length]);
+    sig.forEach(function (f) { var im = new Image(); im.src = f.archivo; });
+    function pintar() {
+      cont.innerHTML = "";
+      grupo.forEach(function (f, i) {
+        var img = el("img");
+        img.src = f.archivo;
+        img.alt = textoSeguro(f.titulo);
+        img.loading = "eager";
+        if (heroGrupo === 0 && i === 0) img.fetchPriority = "high";
+        img.addEventListener("click", function () { abrirVisor(f.indice); });
+        cont.appendChild(img);
+      });
+      cont.classList.remove("cambiando");
+    }
+    if (!cont.hasChildNodes()) { pintar(); return; }
+    cont.classList.add("cambiando");
+    setTimeout(pintar, 300);
   }
 
   /* ---------- filtros + buscador ---------- */
