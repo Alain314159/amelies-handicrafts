@@ -1,7 +1,14 @@
 # Amélie's Handicrafts 🧶 · Portafolio de creaciones
 
 Sitio web del taller de crochet de **Amélie** — amigurumis, ramos eternos, aretes y llaveros tejidos a mano.
-Publicado en **GitHub Pages**: se actualiza solo cada vez que se sube una foto nueva.
+Publicado en **GitHub Pages**: https://alain314159.github.io/amelies-handicrafts/
+
+## 🛍️ Cómo se pide
+
+- **WhatsApp:** https://wa.me/5356819009 — cada pieza trae su botón y el chat se abre con el nombre de la pieza ya escrito.
+- **Precio:** se acuerda por chat, no hay precios publicados.
+- **Entrega:** recogida en persona en el parque Calixto, día y hora acordados por chat. No hay envíos.
+- **Novedades:** grupo de WhatsApp https://chat.whatsapp.com/GiD11HcFpFyBJW4l9Yh9xc — ahí salen las piezas nuevas sin entrar al sitio.
 
 ## ✨ Cómo añadir una foto nueva (lo único que hay que hacer)
 
@@ -13,7 +20,7 @@ Publicado en **GitHub Pages**: se actualiza solo cada vez que se sube una foto n
    - `fotos/gorros/` → gorros para bebés y mascotas
    - `fotos/bolsos/` → bolsos tejidos
    - `fotos/patucos/` → zapatitos de bebé
-   - `fotos/accesorios/` → bandiñas, pañuelos y diademas
+   - `fotos/accesorios/` → coleteros, pañuelos, ojos turcos…
    - ¿Categoría nueva? → crea `fotos/<nueva>/` y ya aparece en el sitio
 2. Sube el cambio (en GitHub: *Add file → Upload files*).
 
@@ -33,8 +40,7 @@ bonitos, añade una entrada en **`contenido.json`** (es solo texto, no es códig
 }
 ```
 
-Los datos de contacto (Instagram / WhatsApp / Correo) también se llenan en
-`contenido.json`, dentro de `"contacto"`.
+El WhatsApp y el grupo también se llenan en `contenido.json`, dentro de `"contacto"`.
 
 ## 🤖 Para asistentes de IA
 

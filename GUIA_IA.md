@@ -6,7 +6,35 @@
 
 ---
 
-## 0. Bitácora de renovación · 2026-11-20
+## 0. Bitácora de renovación · 2026-12-02
+
+El **2 de diciembre de 2026** el sitio se reconstruyó desde cero:
+
+- **87 fotos nuevas desde Drive** (carpeta «Amelies Handicrafts - fotos nuevas»):
+  9 amigurumis, 7 ramos, 12 aretes, 51 llaveros, 3 gorros, 1 bolso, 1 patucos,
+  3 accesorios. Las 50 fotos viejas del repo se descartaron por orden de Alain.
+- **Fotos verificadas una por una con visión** antes de publicar. Correcciones
+  aplicadas: «aretes azui» → azul, «llavero diglet» → patito de hule (la foto
+  es un patito, no un Diglett), «scronchies» → scrunchies (coleteros).
+  Piezas nuevas que llegaron: Ronaldo, Pochita, Jiji, Totoro, capibaras
+  (varios disfraces), cerezas, medusas, ranas, hongos de Mario, donas,
+  galleticas, ballenas fresa, dinosaurios y ojos turcos.
+- **Fotos comprimidas** al subirlas: máximo 1080 px de lado, calidad 82.
+  El total pasó de 17,5 MB a 7,5 MB; la más pesada quedó en 182 KB
+  (antes había archivos de 1,3–1,7 MB).
+- **Diseño nuevo con la paleta del logo** (rosa y crema, `logo.jpg`):
+  hero con propuesta y botón de WhatsApp, beneficios, cómo pedir en 3 pasos,
+  catálogo con filtros por categoría y buscador, sección del grupo de
+  novedades, preguntas frecuentes y cierre con contacto.
+- **Venta por WhatsApp:** wa.me/5356819009 (+53 56819009). Cada pieza trae su
+  botón y el chat se abre con el nombre de la pieza ya escrito. Precio por
+  chat, sin precios publicados. Entrega solo recogida en el parque Calixto.
+- **Grupo de novedades:** https://chat.whatsapp.com/GiD11HcFpFyBJW4l9Yh9xc —
+  botón en el sitio para unirse.
+- El sistema de mantenimiento NO cambió: fotos en `fotos/`, metadatos en
+  `contenido.json`, `datos.json` generado por `herramientas/generar.py`.
+
+## 0b. Bitácora anterior · 2026-11-20
 
 El **20 de noviembre de 2026** el catálogo fue renovado por completo:
 
@@ -74,7 +102,8 @@ El **20 de noviembre de 2026** el catálogo fue renovado por completo:
 index.html        ← estructura del sitio        (NO EDITAR salvo petición expresa)
 estilos.css       ← diseño y colores             (NO EDITAR salvo petición expresa)
 app.js            ← motor que monta la galería  (NO EDITAR salvo petición expresa)
-ovillo.svg        ← ícono de pestaña             (NO EDITAR)
+logo.jpg          ← logo del taller (foto, circular, fondo rosa) (NO EDITAR)
+favicon.svg       ← ícono de pestaña, ovillo rosa      (NO EDITAR)
 contenido.json    ← ✏️ TÍTULOS, DESCRIPCIONES Y CONTACTO (se puede editar)
 fotos/            ← 📷 LAS FOTOS, en carpetas por categoría (aquí se añade)
   ├─ amigurumis/
@@ -144,9 +173,10 @@ Editar **`contenido.json`** (solo texto; jamás el HTML/CSS/JS). En la sección
   foto va al final).
 
 También en `contenido.json`:
-- `"contacto"` → llenar `"Instagram"`, `"WhatsApp"` o `"Correo"` con los datos
-  reales; aparecerán en la tarjeta final del sitio (si están vacíos se muestran
-  las líneas punteadas como en el PDF original).
+- `"contacto"` → `"WhatsApp"` es el enlace wa.me y `"Grupo"` el enlace del
+  grupo de novedades; `"Instagram"` y `"Correo"` están vacíos y no se muestran.
+  La entrega (parque Calixto) y el precio por chat viven en el texto del
+  sitio (`index.html`), no en `contenido.json`.
 - `"orden_categorias"` → número de orden de cada sección en la galería.
 - `"categorias"` → nombre visible, subtítulo, dato y nota de cada categoría
   (útil al estrenar una carpeta nueva).
@@ -173,12 +203,13 @@ También en `contenido.json`:
 
 ## 7. Estética (por si se pide un cambio de diseño)
 
-Paleta y tipografías se mantienen idénticas al PDF original de la marca:
-crema `#faf5ee`, arena `#f4ead9`, terracota `#b06a56`, terracota claro
-`#d9967f`, rosa pétalo `#eec9bd`, marrón texto `#4a352c`, líneas `#e6d7c1`;
-tipografías **Playfair Display** (títulos) y **Nunito** (texto); adornos SVG
-de ovillos, ganchillos, flores y corazones. Cualquier cambio de estilo debe
-respetar esta identidad visual y editarse solo en `estilos.css`.
+Paleta y tipografías (desde el rediseño 2026-12-02, sacadas del logo
+`logo.jpg`): rosa `#d96a8b`, rosa fuerte `#c24e74`, rosa claro `#f6c9d4`,
+rosa suave `#fdeef3`, crema `#fff8f3`, texto `#4a2b33`; tipografías
+**Great Vibes** (titulares, como la letra del logo) y **Nunito** (texto).
+El logo es `logo.jpg` (circular, fondo rosa) y el favicon `favicon.svg`.
+Cualquier cambio de estilo debe respetar esta identidad visual y editarse
+solo en `estilos.css`.
 
 ## 8. Lo que NO se debe hacer
 
