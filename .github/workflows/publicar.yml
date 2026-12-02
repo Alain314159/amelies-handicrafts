@@ -31,7 +31,7 @@ jobs:
       - name: Regenerar catálogo y armar el sitio
         run: |
           mkdir -p _sitio
-          cp index.html estilos.css app.js logo.jpg favicon.svg _sitio/
+          cp index.html estilos.css app.js logo.jpg favicon.svg sitemap.xml robots.txt sw.js _sitio/
           cp -r fotos _sitio/fotos
           python3 herramientas/generar.py _sitio/datos.json
 

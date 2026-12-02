@@ -37,13 +37,14 @@
   }
   function construirHero() {
     var cont = $("#hero-miniaturas");
-    (DATOS.destacados || []).slice(0, 3).forEach(function (nombre) {
+    (DATOS.destacados || []).slice(0, 3).forEach(function (nombre, i) {
       var f = buscarFoto(nombre);
       if (!f) return;
       var img = el("img");
       img.src = f.archivo;
       img.alt = textoSeguro(f.titulo);
       img.loading = "eager";
+      if (i === 0) img.fetchPriority = "high";
       img.addEventListener("click", function () { abrirVisor(f.indice); });
       cont.appendChild(img);
     });
@@ -95,6 +96,7 @@
       var cap = el("figcaption");
       cap.appendChild(el("p", "nombre", textoSeguro(foto.titulo)));
       cap.appendChild(el("span", "chip2", textoSeguro(foto.categoriaNombre)));
+      cap.appendChild(el("span", "chip-unica", "Pieza única"));
       var pedir = el("a", "pedir", "Preguntar por WhatsApp");
       pedir.href = enlaceWa(foto);
       pedir.target = "_blank";
@@ -181,4 +183,11 @@
       });
     })
     .catch(function () { mostrarError(); });
+
+  /* ---------- service worker: que el sitio funcione sin conexión ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () { /* sin SW, el sitio sigue igual */ });
+    });
+  }
 })();
