@@ -500,6 +500,21 @@
       "titulo": "Llaveros BT21",
       "descripcion": "Personajes de BT21 en una sola foto: Tata y sus amigos, con una dona que se coló entre ellos. Si te gusta algo, pregúntame por chat.",
       "orden": 48
+    },
+    "ramo-hello-kitty.jpg": {
+      "titulo": "Ramo Hello Kitty",
+      "descripcion": "Ramo con Hello Kitty en el centro: carita blanca con su lazo rojo, rodeada de rosas rojas y rosadas, envuelto en papel a rayas rosadas con lazo rosa. Para fans de Kitty, flores que no se marchitan.",
+      "orden": 8
+    },
+    "snorlax.jpg": {
+      "titulo": "Snorlax · Pokémon",
+      "descripcion": "Snorlax, el Pokémon dormilón: cuerpo azul con su gran panza crema, orejitas puntiagudas, ojitos cerrados y sus dos colmillitos. Siempre con sueño, siempre listo para abrazar.",
+      "orden": 10
+    },
+    "pokebolsa.jpg": {
+      "titulo": "Pokebolsa",
+      "descripcion": "Bolsita con cordón en forma de Poké Ball: mitad roja y mitad blanca con su botón al centro. Para guardar tesoros pequeños, como buen entrenador.",
+      "orden": 2
     }
   }
 }

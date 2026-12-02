@@ -1,5 +1,5 @@
 {
-  "total": 86,
+  "total": 89,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -73,6 +73,12 @@
           "titulo": "Zanahoria",
           "descripcion": "Zanahoria naranja con sus hojitas verdes: tierna, firme y lista para decorar la cocina o acompañar a los más pequeños.",
           "orden": 9
+        },
+        {
+          "archivo": "fotos/amigurumis/snorlax.jpg",
+          "titulo": "Snorlax · Pokémon",
+          "descripcion": "Snorlax, el Pokémon dormilón: cuerpo azul con su gran panza crema, orejitas puntiagudas, ojitos cerrados y sus dos colmillitos. Siempre con sueño, siempre listo para abrazar.",
+          "orden": 10
         }
       ]
     },
@@ -125,6 +131,12 @@
           "titulo": "Girasol",
           "descripcion": "Girasol tejido en naranja con centro marrón y asa para colgar: un pedacito de sol para la pared o la puerta.",
           "orden": 7
+        },
+        {
+          "archivo": "fotos/ramos/ramo-hello-kitty.jpg",
+          "titulo": "Ramo Hello Kitty",
+          "descripcion": "Ramo con Hello Kitty en el centro: carita blanca con su lazo rojo, rodeada de rosas rojas y rosadas, envuelto en papel a rayas rosadas con lazo rosa. Para fans de Kitty, flores que no se marchitan.",
+          "orden": 8
         }
       ]
     },
@@ -561,6 +573,12 @@
           "titulo": "Bolso naranja",
           "descripcion": "Bolso tejido en naranja intenso con textura de cesta, asa larga reforzada y una rosa roja de lana como broche: fotografiado de frente y de perfil sobre papel de bocetos.",
           "orden": 1
+        },
+        {
+          "archivo": "fotos/bolsos/pokebolsa.jpg",
+          "titulo": "Pokebolsa",
+          "descripcion": "Bolsita con cordón en forma de Poké Ball: mitad roja y mitad blanca con su botón al centro. Para guardar tesoros pequeños, como buen entrenador.",
+          "orden": 2
         }
       ]
     },
