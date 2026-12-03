@@ -520,6 +520,31 @@
       "titulo": "Llaveros · bouquet",
       "descripcion": "Tres mini bouquets convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
       "orden": 1
+    },
+    "mini-cake-rolls.jpg": {
+      "titulo": "Mini cake-rolls",
+      "descripcion": "Mini cake-rolls tejidos en espiral, en varios colores: rojo, chocolate con lila, rojo con amarillo, blanco con rojo y menta. Dulces, sin calorías, listos para colgar de las llaves.",
+      "orden": 52
+    },
+    "llaveros-pollitos-panda-rana.jpg": {
+      "titulo": "Llaveros · pollitos con disfraz",
+      "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz: uno con gorro de panda y otro con gorro de rana verde. Elige tu favorito o llévate la pareja.",
+      "orden": 53
+    },
+    "llaveros-pollitos-lazo-gorro.jpg": {
+      "titulo": "Llaveros · pollitos con disfraz",
+      "descripcion": "Pareja de pollitos amarillos personalizados: uno con lazo rosa y otro con gorro azul. Cada uno con su disfraz temático, hechos a mano.",
+      "orden": 54
+    },
+    "llaveros-honguitos-conejo-uva.jpg": {
+      "titulo": "Llaveros · honguitos con disfraz",
+      "descripcion": "Pareja de honguitos blancos personalizados: uno con orejas de conejo rosa y otro con gorro de uva morada. Cada uno con su disfraz temático.",
+      "orden": 55
+    },
+    "llaveros-honguitos-seta-rana.jpg": {
+      "titulo": "Llaveros · honguitos con disfraz",
+      "descripcion": "Pareja de honguitos blancos personalizados: uno con sombrero de seta roja y otro con gorro de rana menta. Cada uno con su disfraz temático.",
+      "orden": 56
     }
   }
 }
