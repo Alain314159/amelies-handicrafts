@@ -1,5 +1,5 @@
 {
-  "total": 95,
+  "total": 96,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -659,6 +659,12 @@
           "titulo": "Ojos turcos",
           "descripcion": "Ojos turcos tejidos en amarillo, verde, azul y rosa, con borlas de colores: amuletos de buena suerte para colgar donde quieras.",
           "orden": 3
+        },
+        {
+          "archivo": "fotos/accesorios/porta-labiales.jpg",
+          "titulo": "Porta-labiales",
+          "descripcion": "Porta-labiales tejidos con flor: rosa roja, flor amarilla y margarita blanca. Con tirita para llevarlo en tu bolso y no perderlo nunca.",
+          "orden": 4
         }
       ]
     }
