@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alain314159.github.io/amelies-handicrafts/sitemap.xml
+Sitemap: https://amelies-handicrafts.pages.dev/sitemap.xml

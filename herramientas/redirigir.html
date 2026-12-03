@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amélie's Handicrafts · nos mudamos</title>
+<meta http-equiv="refresh" content="0; url=https://amelies-handicrafts.pages.dev/">
+<link rel="canonical" href="https://amelies-handicrafts.pages.dev/">
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:3rem 1rem;color:#5b3a46} a{color:#c24e74}</style>
+</head>
+<body>
+<p>Amélie's Handicrafts se mudó a su nueva dirección…</p>
+<p><a href="https://amelies-handicrafts.pages.dev/">Ir a amelies-handicrafts.pages.dev</a></p>
+<script>
+  // la dirección nueva es la principal: ir para allá y quitar el
+  // service worker viejo de esta copia para no volver a servirla
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      rs.forEach(function (r) { r.unregister(); });
+    });
+  }
+  window.location.replace("https://amelies-handicrafts.pages.dev/");
+</script>
+</body>
+</html>

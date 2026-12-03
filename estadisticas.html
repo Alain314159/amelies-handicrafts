@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amélie's Handicrafts · Estadísticas del taller</title>
+<meta name="description" content="Qué tocan las visitas del portafolio: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  .stats { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .stats h1 { font-family: "Great Vibes", cursive; font-size: 2.6rem; color: #c24e74; margin: .5rem 0; }
+  .stats h2 { color: #5b3a46; margin: 2rem 0 .5rem; font-size: 1.25rem; }
+  .stats .nota { color: #7a5a64; }
+  .stats table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+  .stats th, .stats td { text-align: left; padding: .45rem .4rem; border-bottom: 1px solid #f6c9d4; }
+  .stats th:last-child, .stats td:last-child { text-align: right; }
+  .stats .barra-fila { display: flex; align-items: center; gap: .6rem; margin: .35rem 0; }
+  .stats .barra-etiqueta { width: 6.5rem; flex: none; }
+  .stats .barra-externa { flex: 1; background: #fdeef3; border-radius: 99px; height: .8rem; overflow: hidden; }
+  .stats .barra-interna { background: #d96a8b; height: 100%; border-radius: 99px; }
+  .stats .barra-num { width: 2.5rem; text-align: right; font-weight: 800; color: #c24e74; }
+  .stats .resumen { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; }
+  .stats .caja { background: #fdeef3; border-radius: 14px; padding: .8rem 1.1rem; }
+  .stats .caja b { display: block; font-size: 1.5rem; color: #c24e74; }
+  .stats .pin-caja { display: flex; gap: .5rem; margin-top: 1rem; }
+  .stats .pin-caja input { flex: 1; padding: .7rem .9rem; border: 2px solid #f6c9d4; border-radius: 12px; font: inherit; }
+  .stats .vacio { color: #7a5a64; margin-top: .5rem; }
+  .stats .error { color: #b3261e; margin-top: .5rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stats">
+  <p class="etiqueta">Solo para el taller</p>
+  <h1>Estadísticas del taller</h1>
+  <p class="nota">Esta página no está enlazada en el sitio: solo tú conoces la dirección. Aquí ves qué tocan las visitas: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan. Las visitas en total se ven en el panel de Cloudflare, en <a href="https://dash.cloudflare.com/?to=/:account/web-analytics">Web Analytics</a>.</p>
+
+  <div id="pin-zona">
+    <div class="pin-caja">
+      <input type="password" id="pin" placeholder="Clave de 6 dígitos" inputmode="numeric" autocomplete="off">
+      <button class="btn btn-wa" id="pin-boton" type="button">Ver estadísticas</button>
+    </div>
+    <p class="error" id="pin-error" hidden>Clave incorrecta, prueba de nuevo.</p>
+  </div>
+
+  <div id="contenido" hidden>
+    <div class="resumen" id="resumen"></div>
+    <h2>Lo más preguntado por WhatsApp</h2>
+    <div id="wa-pieza"></div>
+    <h2>Por botón de WhatsApp</h2>
+    <div id="wa-boton"></div>
+    <h2>Piezas más abiertas (foto grande)</h2>
+    <div id="abiertas"></div>
+    <h2>Piezas más vistas en el catálogo</h2>
+    <div id="vistas"></div>
+    <h2>Categorías que más se filtran</h2>
+    <div id="filtros"></div>
+    <h2>Lo que buscan</h2>
+    <div id="busquedas"></div>
+    <h2>Hasta dónde llegan</h2>
+    <div id="scroll"></div>
+    <h2>Unirse al grupo</h2>
+    <div id="grupo"></div>
+    <h2>Por día (últimos 30 días)</h2>
+    <div id="por-dia"></div>
+    <p class="nota" style="margin-top:2rem">Los datos empiezan el 3 de diciembre de 2026, cuando se encendió el registro. <button class="btn btn-sec" id="salir" type="button">Cerrar sesión</button></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var URL_RESUMEN = "https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen?clave=";
+  var BOTONES = {
+    tarjeta: "Botón de la pieza", visor: "Botón de la foto grande",
+    cabecera: "Botón de arriba", hero: "Botón del inicio",
+    cierre: "Botón del final", flotante: "Botón flotante",
+    grupo: "Botón del grupo", "grupo-cierre": "Botón del grupo (final)"
+  };
+  var CATEGORIAS = {
+    todos: "Todas", amigurumis: "Amigurumis", ramos: "Ramos",
+    aretes: "Aretes", llaveros: "Llaveros", gorros: "Gorros",
+    bolsos: "Bolsos", patucos: "Patucos", accesorios: "Accesorios"
+  };
+  function $(id) { return document.getElementById(id); }
+  function texto(t) { return String(t === null || t === undefined ? "" : t); }
+  function tabla(filas, columnas) {
+    if (!filas.length) return '<p class="vacio">Todavía no hay datos aquí.</p>';
+    var html = "<table><thead><tr>";
+    columnas.forEach(function (c) { html += "<th>" + c[0] + "</th>"; });
+    html += "</tr></thead><tbody>";
+    filas.forEach(function (f) {
+      html += "<tr>";
+      columnas.forEach(function (c) { html += "<td>" + texto(c[1](f)) + "</td>"; });
+      html += "</tr>";
+    });
+    return html + "</tbody></table>";
+  }
+  function barras(filas, etiqueta, max) {
+    if (!filas.length) return '<p class="vacio">Todavía no hay datos aquí.</p>';
+    var tope = max || Math.max.apply(null, filas.map(function (f) { return f.n; }));
+    return filas.map(function (f) {
+      var pct = tope ? Math.round((f.n / tope) * 100) : 0;
+      return '<div class="barra-fila"><span class="barra-etiqueta">' + texto(etiqueta(f)) +
+        '</span><span class="barra-externa"><span class="barra-interna" style="width:' + pct + '%"></span></span>' +
+        '<span class="barra-num">' + f.n + "</span></div>";
+    }).join("");
+  }
+  function pintar(d) {
+    var t = d.totales || {};
+    $("resumen").innerHTML =
+      '<div class="caja"><b>' + (t.total || 0) + "</b>toques registrados</div>" +
+      '<div class="caja"><b>' + (t.wa || 0) + "</b>toques en WhatsApp</div>" +
+      '<div class="caja"><b>' + (d.porDia || []).length + "</b>días con actividad</div>";
+    $("wa-pieza").innerHTML = tabla(d.waPieza || [], [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Toques", function (f) { return f.n; }]
+    ]);
+    $("wa-boton").innerHTML = barras(d.waBoton || [], function (f) { return BOTONES[f.boton] || f.boton; });
+    $("abiertas").innerHTML = tabla(d.masAbiertas || [], [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Veces", function (f) { return f.n; }]
+    ]);
+    $("vistas").innerHTML = tabla(d.masVistas || [], [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Veces", function (f) { return f.n; }]
+    ]);
+    $("filtros").innerHTML = barras(d.filtros || [], function (f) { return CATEGORIAS[f.categoria] || f.categoria; });
+    $("busquedas").innerHTML = tabla(d.busquedas || [], [
+      ["Palabra", function (f) { return f.valor; }],
+      ["Veces", function (f) { return f.n; }]
+    ]);
+    $("scroll").innerHTML = barras(d.scroll || [], function (f) { return "Hasta el " + f.valor + "%"; });
+    $("grupo").innerHTML = barras(d.grupo || [], function (f) { return BOTONES[f.boton] || f.boton; });
+    $("por-dia").innerHTML = barras(d.porDia || [], function (f) { return f.dia.slice(5); });
+    $("pin-zona").hidden = true;
+    $("contenido").hidden = false;
+  }
+  function cargar(pin) {
+    $("pin-error").hidden = true;
+    fetch(URL_RESUMEN + encodeURIComponent(pin))
+      .then(function (r) { if (!r.ok) throw new Error("clave"); return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error("clave");
+        try { localStorage.setItem("amelies-pin", pin); } catch (e) { /* sin almacenamiento, no pasa nada */ }
+        pintar(d);
+      })
+      .catch(function () { $("pin-error").hidden = false; });
+  }
+  $("pin-boton").addEventListener("click", function () { cargar($("pin").value.trim()); });
+  $("pin").addEventListener("keydown", function (ev) { if (ev.key === "Enter") cargar($("pin").value.trim()); });
+  $("salir").addEventListener("click", function () {
+    try { localStorage.removeItem("amelies-pin"); } catch (e) { /* nada */ }
+    window.location.reload();
+  });
+  try {
+    var guardada = localStorage.getItem("amelies-pin");
+    if (guardada) cargar(guardada);
+  } catch (e) { /* sin almacenamiento, pide la clave */ }
+})();
+</script>
+</body>
+</html>

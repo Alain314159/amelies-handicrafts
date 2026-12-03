@@ -14,6 +14,63 @@
   var filtroActual = "todos";
   var textoBusqueda = "";
 
+  /* ---------- estadísticas propias: qué se toca en el sitio ----------
+     Cada toque (WhatsApp, pieza vista o abierta, filtro, búsqueda y
+     hasta dónde se llega) se manda al Worker de Cloudflare, que lo
+     guarda en D1. Si falla o no hay internet, el sitio sigue igual:
+     nunca se rompe nada por las estadísticas. */
+  var EVENTOS_URL = "https://amelies-eventos.tienda-ul5r2q.workers.dev/e";
+  var vistos = {};
+  var terminosBuscados = {};
+  var profMax = 0;
+  var profEnviada = false;
+  function track(tipo, datos) {
+    try {
+      var body = { t: tipo };
+      if (datos) {
+        if (datos.pieza) body.p = datos.pieza;
+        if (datos.categoria) body.c = datos.categoria;
+        if (datos.boton) body.b = datos.boton;
+        if (datos.valor) body.v = datos.valor;
+      }
+      fetch(EVENTOS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        keepalive: true
+      }).catch(function () { /* sin internet, no pasa nada */ });
+    } catch (e) { /* nunca romper el sitio por las estadísticas */ }
+  }
+  var observadorVistas = null;
+  function obtenerObservador() {
+    if (observadorVistas) return observadorVistas;
+    if (!("IntersectionObserver" in window)) return null;
+    observadorVistas = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        observadorVistas.unobserve(en.target);
+        var f = PLANO[+en.target.dataset.indice];
+        if (f && !vistos[f.indice]) {
+          vistos[f.indice] = true;
+          track("vista", { pieza: f.titulo, categoria: f.categoriaSlug });
+        }
+      });
+    }, { threshold: 0.5 });
+    return observadorVistas;
+  }
+  function medirProfundidad() {
+    var total = document.documentElement.scrollHeight - window.innerHeight;
+    if (total <= 0) return;
+    var prof = Math.round(((window.scrollY || 0) / total) * 100);
+    var cubo = prof >= 100 ? 100 : prof >= 75 ? 75 : prof >= 50 ? 50 : prof >= 25 ? 25 : 0;
+    if (cubo > profMax) profMax = cubo;
+  }
+  function enviarProfundidad() {
+    if (profEnviada || profMax === 0) return;
+    profEnviada = true;
+    track("scroll", { valor: String(profMax) });
+  }
+
   /* ---------- utilidades ---------- */
   function $(sel) { return document.querySelector(sel); }
   function el(tag, clase, texto) {
@@ -105,6 +162,7 @@
   }
   function fijarFiltro(slug, boton) {
     filtroActual = slug;
+    track("filtro", { categoria: slug });
     document.querySelectorAll(".filtro").forEach(function (b) { b.classList.remove("activo"); });
     if (boton) boton.classList.add("activo");
     renderCatalogo();
@@ -137,10 +195,15 @@
       pedir.href = enlaceWa(foto);
       pedir.target = "_blank";
       pedir.rel = "noopener";
-      pedir.addEventListener("click", function (ev) { ev.stopPropagation(); });
+      pedir.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        track("wa", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: "tarjeta" });
+      });
       cap.appendChild(pedir);
       tarjeta.appendChild(cap);
       tarjeta.addEventListener("click", function () { abrirVisor(foto.indice); });
+      var obs = obtenerObservador();
+      if (obs) { tarjeta.dataset.indice = foto.indice; obs.observe(tarjeta); }
       rejilla.appendChild(tarjeta);
     });
     $("#catalogo-cuenta").textContent =
@@ -155,6 +218,7 @@
     if (idx < 0 || idx >= PLANO.length) return;
     visorIdx = idx;
     var f = PLANO[idx];
+    track("visor", { pieza: f.titulo, categoria: f.categoriaSlug });
     $("#visor-img").src = f.archivo;
     $("#visor-img").alt = textoSeguro(f.titulo);
     $("#visor-titulo").textContent = textoSeguro(f.titulo);
@@ -175,6 +239,10 @@
   }
   function atarVisor() {
     $("#visor-cerrar").addEventListener("click", cerrarVisor);
+    $("#visor-wa").addEventListener("click", function () {
+      var f = PLANO[visorIdx];
+      if (f) track("wa", { pieza: f.titulo, categoria: f.categoriaSlug, boton: "visor" });
+    });
     $("#visor-ant").addEventListener("click", function () { moverVisor(-1); });
     $("#visor-sig").addEventListener("click", function () { moverVisor(1); });
     $("#visor").addEventListener("click", function (ev) {
@@ -216,7 +284,26 @@
       $("#buscador").addEventListener("input", function (ev) {
         textoBusqueda = ev.target.value.trim().toLowerCase();
         renderCatalogo();
+        var termino = textoBusqueda;
+        if (termino.length >= 2 && !terminosBuscados[termino]) {
+          terminosBuscados[termino] = true;
+          setTimeout(function () {
+            if (textoBusqueda === termino) track("buscar", { valor: termino });
+          }, 900);
+        }
       });
+      // botones fijos de WhatsApp y del grupo (cabecera, hero, cierre, flotante)
+      document.querySelectorAll("[data-boton]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          track(b.dataset.tipo || "wa", { boton: b.dataset.boton });
+        });
+      });
+      // hasta dónde llega cada visita (se manda una sola vez al salir)
+      window.addEventListener("scroll", medirProfundidad, { passive: true });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") enviarProfundidad();
+      });
+      window.addEventListener("pagehide", enviarProfundidad);
     })
     .catch(function () { mostrarError(); });
 

@@ -31,9 +31,12 @@ jobs:
       - name: Regenerar catálogo y armar el sitio
         run: |
           mkdir -p _sitio
-          cp index.html estilos.css app.js logo.jpg favicon.svg sitemap.xml robots.txt sw.js _sitio/
+          cp index.html estilos.css app.js logo.jpg favicon.svg sitemap.xml robots.txt sw.js estadisticas.html _sitio/
           cp -r fotos _sitio/fotos
           python3 herramientas/generar.py _sitio/datos.json
+          # La copia de GitHub solo redirige: la principal es Cloudflare
+          cp herramientas/redirigir.html _sitio/index.html
+          cp herramientas/redirigir.html _sitio/404.html
 
       - name: Subir artefacto
         uses: actions/upload-pages-artifact@v3
