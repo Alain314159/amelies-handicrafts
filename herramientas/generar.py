@@ -105,6 +105,7 @@ def main():
         "total": total,
         "contacto": contenido.get("contacto", {}),
         "destacados": contenido.get("destacados", []),
+        "novedades": contenido.get("novedades", []),
         "categorias": lista,
     }
 

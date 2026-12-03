@@ -85,6 +85,32 @@ section,main{scroll-margin-top:84px}
 .hero-miniaturas.cambiando img{opacity:0}
 .hero-miniaturas img:hover{transform:scale(1.05)}
 
+/* ---------- novedades: carrusel horizontal ---------- */
+.novedades{max-width:1080px; margin:0 auto; padding:8px 20px 36px}
+.novedades-sub{color:var(--muted); margin:8px 0 0}
+.novedades-controles{display:flex; align-items:center; gap:10px; margin-top:18px}
+.novedades-carrusel{
+  display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory;
+  padding:4px 2px 12px; scrollbar-width:thin; flex:1; min-width:0;
+}
+.novedades-carrusel .tarjeta{
+  flex:0 0 240px; scroll-snap-align:start; cursor:pointer;
+  background:var(--blanco); border:1px solid var(--borde); border-radius:20px;
+  overflow:hidden; box-shadow:var(--sombra); margin:0;
+}
+.novedades-carrusel .tarjeta img{width:100%; aspect-ratio:4/5; object-fit:cover}
+.novedades-carrusel .tarjeta figcaption{padding:12px 14px 14px}
+.novedades-flecha{
+  flex:none; width:42px; height:42px; border-radius:50%; border:2px solid var(--rosa-claro);
+  background:var(--blanco); color:var(--rosa-fuerte); font-size:26px; line-height:1;
+  cursor:pointer; box-shadow:var(--sombra);
+}
+.novedades-flecha:hover{background:var(--rosa-suave)}
+@media (max-width:640px){
+  .novedades-carrusel .tarjeta{flex-basis:200px}
+  .novedades-flecha{display:none}
+}
+
 /* ---------- beneficios ---------- */
 .beneficios{
   max-width:1080px; margin:0 auto; padding:8px 20px 40px;

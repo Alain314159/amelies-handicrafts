@@ -146,6 +146,67 @@
     setTimeout(pintar, 300);
   }
 
+  /* ---------- novedades: carrusel horizontal que se mueve solo ---------- */
+  var novTimer = null;
+  var novVisible = false;
+  function construirNovedades() {
+    var carrusel = $("#novedades-carrusel");
+    if (!carrusel) return;
+    var lista = (DATOS.novedades || []).map(buscarFoto).filter(Boolean);
+    if (!lista.length) { $("#novedades").hidden = true; return; }
+    lista.forEach(function (f) {
+      var tarjeta = el("figure", "tarjeta");
+      var img = el("img");
+      img.src = f.archivo; img.alt = textoSeguro(f.titulo); img.loading = "lazy"; img.decoding = "async";
+      tarjeta.appendChild(img);
+      var cap = el("figcaption");
+      cap.appendChild(el("p", "nombre", textoSeguro(f.titulo)));
+      cap.appendChild(el("span", "chip2", textoSeguro(f.categoriaNombre)));
+      cap.appendChild(el("span", "chip-unica", "Pieza única"));
+      var pedir = el("a", "pedir", "Preguntar por WhatsApp");
+      pedir.href = enlaceWa(f); pedir.target = "_blank"; pedir.rel = "noopener";
+      pedir.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        track("wa", { pieza: f.titulo, categoria: f.categoriaSlug, boton: "novedades" });
+      });
+      cap.appendChild(pedir);
+      tarjeta.appendChild(cap);
+      tarjeta.addEventListener("click", function () { abrirVisor(f.indice); });
+      carrusel.appendChild(tarjeta);
+    });
+    function paso() {
+      var t = carrusel.querySelector(".tarjeta");
+      return t ? t.offsetWidth + 14 : 260;
+    }
+    function avanzar() {
+      if (carrusel.scrollLeft + carrusel.clientWidth >= carrusel.scrollWidth - 10) {
+        carrusel.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        carrusel.scrollBy({ left: paso(), behavior: "smooth" });
+      }
+    }
+    function arrancar() {
+      if (novTimer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      novTimer = setInterval(avanzar, 3500);
+    }
+    function parar() { if (novTimer) { clearInterval(novTimer); novTimer = null; } }
+    $("#novedades-ant").addEventListener("click", function () { parar(); carrusel.scrollBy({ left: -paso(), behavior: "smooth" }); });
+    $("#novedades-sig").addEventListener("click", function () { parar(); avanzar(); });
+    carrusel.addEventListener("mouseenter", parar);
+    carrusel.addEventListener("mouseleave", function () { if (novVisible) arrancar(); });
+    carrusel.addEventListener("touchstart", parar, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entradas) {
+        novVisible = entradas[0].isIntersecting;
+        if (novVisible) arrancar(); else parar();
+      }, { threshold: 0.2 }).observe($("#novedades"));
+    } else { arrancar(); }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") parar();
+      else if (novVisible) arrancar();
+    });
+  }
+
   /* ---------- filtros + buscador ---------- */
   function construirFiltros() {
     var cont = $("#filtros");
@@ -278,6 +339,7 @@
       DATOS = datos;
       aplanar();
       construirHero();
+      construirNovedades();
       construirFiltros();
       renderCatalogo();
       atarVisor();
