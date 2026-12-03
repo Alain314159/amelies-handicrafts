@@ -36,16 +36,24 @@ self.addEventListener("fetch", function (ev) {
   if (esVivo(url)) {
     // primero la red, sin caché del navegador; si no hay red, la copia guardada
     ev.respondWith(fetch(ev.request.url, {cache: "no-store"}).then(function (res) {
-      var copia = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(ev.request, copia); });
+      // solo guardar respuestas buenas: un error guardado se vería siempre
+      if (res.ok) {
+        var copia = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(ev.request, copia); });
+      }
       return res;
     }).catch(function () { return caches.match(ev.request); }));
   } else {
     // fotos: al momento desde la copia, y se actualizan en segundo plano
     ev.respondWith(caches.match(ev.request).then(function (res) {
       var red = fetch(ev.request.url, {cache: "no-store"}).then(function (r) {
-        var copia = r.clone();
-        caches.open(CACHE).then(function (c) { c.put(ev.request, copia); });
+        // solo guardar fotos de verdad: si falta la foto, Cloudflare
+        // devuelve la página principal y eso no es una imagen
+        var tipo = r.headers.get("content-type") || "";
+        if (r.ok && tipo.indexOf("image/") === 0) {
+          var copia = r.clone();
+          caches.open(CACHE).then(function (c) { c.put(ev.request, copia); });
+        }
         return r;
       }).catch(function () { return res; });
       return res || red;
