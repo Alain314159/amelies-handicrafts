@@ -1,5 +1,5 @@
 {
-  "total": 89,
+  "total": 90,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -79,6 +79,12 @@
           "titulo": "Snorlax · Pokémon",
           "descripcion": "Snorlax, el Pokémon dormilón: cuerpo azul con su gran panza crema, orejitas puntiagudas, ojitos cerrados y sus dos colmillitos. Siempre con sueño, siempre listo para abrazar.",
           "orden": 10
+        },
+        {
+          "archivo": "fotos/amigurumis/totoro-figurilla.jpg",
+          "titulo": "Totoro · Studio Ghibli",
+          "descripcion": "Figurilla de Totoro, de Studio Ghibli, con su sombrilla roja y los duendecillos del polvo encima, sobre su base verde. Perfecta para tu escritorio.",
+          "orden": 11
         }
       ]
     },
