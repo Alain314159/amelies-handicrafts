@@ -66,6 +66,17 @@
     <div id="grupo"></div>
     <h2>Por día (últimos 30 días)</h2>
     <div id="por-dia"></div>
+    <h2>Dispositivos distintos</h2>
+    <p class="nota">Cada teléfono o computadora guarda un código anónimo en su navegador: eso es lo que cuenta un dispositivo, aunque varias personas compartan la misma IP. La IP nunca se guarda, solo un código hecho con ella.</p>
+    <div id="por-dispositivo"></div>
+    <h2>Tamaño de pantalla</h2>
+    <div id="por-pantalla"></div>
+    <h2>Idioma del teléfono</h2>
+    <div id="por-idioma"></div>
+    <h2>De dónde vienen</h2>
+    <div id="por-origen"></div>
+    <h2>Dispositivos distintos por día (últimos 30 días)</h2>
+    <div id="visitantes-por-dia"></div>
     <p class="nota" style="margin-top:2rem">Los datos empiezan el 3 de diciembre de 2026, cuando se encendió el registro. <button class="btn btn-sec" id="salir" type="button">Cerrar sesión</button></p>
   </div>
 </div>
@@ -111,9 +122,12 @@
   }
   function pintar(d) {
     var t = d.totales || {};
+    var v = d.visitantes || {};
     $("resumen").innerHTML =
       '<div class="caja"><b>' + (t.total || 0) + "</b>toques registrados</div>" +
       '<div class="caja"><b>' + (t.wa || 0) + "</b>toques en WhatsApp</div>" +
+      '<div class="caja"><b>' + (v.dispositivos || 0) + "</b>dispositivos distintos</div>" +
+      '<div class="caja"><b>' + (v.ips || 0) + "</b>IPs distintas</div>" +
       '<div class="caja"><b>' + (d.porDia || []).length + "</b>días con actividad</div>";
     $("wa-pieza").innerHTML = tabla(d.waPieza || [], [
       ["Pieza", function (f) { return f.pieza; }],
@@ -139,6 +153,11 @@
     $("scroll").innerHTML = barras(d.scroll || [], function (f) { return "Hasta el " + f.valor + "%"; });
     $("grupo").innerHTML = barras(d.grupo || [], function (f) { return BOTONES[f.boton] || f.boton; });
     $("por-dia").innerHTML = barras(d.porDia || [], function (f) { return f.dia.slice(5); });
+    $("por-dispositivo").innerHTML = barras(d.porDispositivo || [], function (f) { return f.valor || "Otro"; });
+    $("por-pantalla").innerHTML = barras(d.porPantalla || [], function (f) { return f.valor; });
+    $("por-idioma").innerHTML = barras(d.porIdioma || [], function (f) { return f.valor; });
+    $("por-origen").innerHTML = barras(d.porOrigen || [], function (f) { return f.valor; });
+    $("visitantes-por-dia").innerHTML = barras(d.visitantesPorDia || [], function (f) { return f.dia.slice(5); });
     $("pin-zona").hidden = true;
     $("contenido").hidden = false;
   }

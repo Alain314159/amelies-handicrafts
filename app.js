@@ -24,6 +24,27 @@
   var terminosBuscados = {};
   var profMax = 0;
   var profEnviada = false;
+  /* Código anónimo de este navegador: sirve solo para contar
+     dispositivos distintos. No es una cuenta ni identifica a nadie;
+     si se borran los datos del navegador, se genera uno nuevo. */
+  var visitanteId = null;
+  try {
+    visitanteId = localStorage.getItem("amelies-vid");
+    if (!visitanteId) {
+      visitanteId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "v-" + Date.now() + "-" + Math.floor(Math.random() * 1e9);
+      localStorage.setItem("amelies-vid", visitanteId);
+    }
+  } catch (e) { visitanteId = null; }
+  var origenVisita = "directo";
+  try {
+    if (document.referrer) {
+      var a = document.createElement("a");
+      a.href = document.referrer;
+      origenVisita = a.hostname || "directo";
+    }
+  } catch (e) { /* sin origen, no pasa nada */ }
   function track(tipo, datos) {
     try {
       var body = { t: tipo };
@@ -33,6 +54,10 @@
         if (datos.boton) body.b = datos.boton;
         if (datos.valor) body.v = datos.valor;
       }
+      if (visitanteId) body.vid = visitanteId;
+      try { body.pan = window.screen.width + "x" + window.screen.height; } catch (e) {}
+      try { body.idi = (navigator.language || "").slice(0, 10); } catch (e) {}
+      body.ref = origenVisita;
       fetch(EVENTOS_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
