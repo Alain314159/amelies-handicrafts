@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amélie's Handicrafts · Estadísticas del taller</title>
 <meta name="description" content="Qué tocan las visitas del portafolio: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,8 +27,7 @@
   .stats .resumen { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; }
   .stats .caja { background: #fdeef3; border-radius: 14px; padding: .8rem 1.1rem; }
   .stats .caja b { display: block; font-size: 1.5rem; color: #c24e74; }
-  .stats .pin-caja { display: flex; gap: .5rem; margin-top: 1rem; }
-  .stats .pin-caja input { flex: 1; padding: .7rem .9rem; border: 2px solid #f6c9d4; border-radius: 12px; font: inherit; }
+  .stats .periodo { margin-top: 1.2rem; font-weight: 800; color: #5b3a46; }
   .stats .vacio { color: #7a5a64; margin-top: .5rem; }
   .stats .error { color: #b3261e; margin-top: .5rem; font-weight: 700; }
 </style>
@@ -36,18 +36,13 @@
 <div class="stats">
   <p class="etiqueta">Solo para el taller</p>
   <h1>Estadísticas del taller</h1>
-  <p class="nota">Esta página no está enlazada en el sitio: solo tú conoces la dirección. Aquí ves qué tocan las visitas: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan. Las visitas en total se ven en el panel de Cloudflare, en <a href="https://dash.cloudflare.com/?to=/:account/web-analytics">Web Analytics</a>.</p>
-
-  <div id="pin-zona">
-    <div class="pin-caja">
-      <input type="password" id="pin" placeholder="Clave de 6 dígitos" inputmode="numeric" autocomplete="off">
-      <button class="btn btn-wa" id="pin-boton" type="button">Ver estadísticas</button>
-    </div>
-    <p class="error" id="pin-error" hidden>Clave incorrecta, prueba de nuevo.</p>
-  </div>
+  <p class="nota">Esta página no está enlazada en el sitio y no sale en buscadores: solo quien tenga el enlace puede verla. Aquí ves qué tocan las visitas: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan.</p>
+  <p><button class="btn btn-wa" id="actualizar" type="button">Actualizar</button></p>
+  <p class="error" id="carga-error" hidden>No se pudieron cargar las estadísticas. Revisa la conexión y toca «Actualizar» para probar de nuevo.</p>
+  <p class="nota" id="cargando">Cargando estadísticas…</p>
 
   <div id="contenido" hidden>
-    <div class="resumen" id="resumen"></div>
+    <div id="resumen"></div>
     <h2>Lo más preguntado por WhatsApp</h2>
     <div id="wa-pieza"></div>
     <h2>Por botón de WhatsApp</h2>
@@ -77,14 +72,14 @@
     <div id="por-origen"></div>
     <h2>Dispositivos distintos por día (últimos 30 días)</h2>
     <div id="visitantes-por-dia"></div>
-    <p class="nota" style="margin-top:2rem">Los datos empiezan el 3 de diciembre de 2026, cuando se encendió el registro. <button class="btn btn-sec" id="salir" type="button">Cerrar sesión</button></p>
+    <p class="nota" style="margin-top:2rem">Los datos empiezan el 3 de diciembre de 2026, cuando se encendió el registro.</p>
   </div>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var URL_RESUMEN = "https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen?clave=";
+  var URL_RESUMEN = "https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen";
   var BOTONES = {
     tarjeta: "Botón de la pieza", visor: "Botón de la foto grande",
     cabecera: "Botón de arriba", hero: "Botón del inicio",
@@ -120,15 +115,21 @@
         '<span class="barra-num">' + f.n + "</span></div>";
     }).join("");
   }
+  function bloque(titulo, x, dispositivos) {
+    return '<p class="periodo">' + titulo + '</p><div class="resumen">' +
+      '<div class="caja"><b>' + (dispositivos || 0) + "</b>dispositivos distintos</div>" +
+      '<div class="caja"><b>' + ((x && x.wa) || 0) + "</b>toques en WhatsApp</div>" +
+      '<div class="caja"><b>' + ((x && x.total) || 0) + "</b>toques en total</div></div>";
+  }
   function pintar(d) {
     var t = d.totales || {};
     var v = d.visitantes || {};
     $("resumen").innerHTML =
-      '<div class="caja"><b>' + (t.total || 0) + "</b>toques registrados</div>" +
-      '<div class="caja"><b>' + (t.wa || 0) + "</b>toques en WhatsApp</div>" +
-      '<div class="caja"><b>' + (v.dispositivos || 0) + "</b>dispositivos distintos</div>" +
-      '<div class="caja"><b>' + (v.ips || 0) + "</b>IPs distintas</div>" +
-      '<div class="caja"><b>' + (d.porDia || []).length + "</b>días con actividad</div>";
+      bloque("Hoy", d.hoy, d.hoy && d.hoy.dispositivos) +
+      bloque("Últimos 7 días", d.ultimos7, d.ultimos7 && d.ultimos7.dispositivos) +
+      bloque("Total desde el 3 de diciembre", t, v.dispositivos) +
+      '<p class="nota" style="margin-top:.6rem">' + (v.ips || 0) + " IPs distintas · " +
+      (d.porDia || []).length + " días con actividad</p>";
     $("wa-pieza").innerHTML = tabla(d.waPieza || [], [
       ["Pieza", function (f) { return f.pieza; }],
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
@@ -158,30 +159,26 @@
     $("por-idioma").innerHTML = barras(d.porIdioma || [], function (f) { return f.valor; });
     $("por-origen").innerHTML = barras(d.porOrigen || [], function (f) { return f.valor; });
     $("visitantes-por-dia").innerHTML = barras(d.visitantesPorDia || [], function (f) { return f.dia.slice(5); });
-    $("pin-zona").hidden = true;
+    $("cargando").hidden = true;
+    $("carga-error").hidden = true;
     $("contenido").hidden = false;
   }
-  function cargar(pin) {
-    $("pin-error").hidden = true;
-    fetch(URL_RESUMEN + encodeURIComponent(pin))
-      .then(function (r) { if (!r.ok) throw new Error("clave"); return r.json(); })
+  function cargar() {
+    $("carga-error").hidden = true;
+    $("cargando").hidden = false;
+    fetch(URL_RESUMEN)
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
       .then(function (d) {
-        if (!d.ok) throw new Error("clave");
-        try { localStorage.setItem("amelies-pin", pin); } catch (e) { /* sin almacenamiento, no pasa nada */ }
+        if (!d.ok) throw new Error("datos");
         pintar(d);
       })
-      .catch(function () { $("pin-error").hidden = false; });
+      .catch(function () {
+        $("cargando").hidden = true;
+        $("carga-error").hidden = false;
+      });
   }
-  $("pin-boton").addEventListener("click", function () { cargar($("pin").value.trim()); });
-  $("pin").addEventListener("keydown", function (ev) { if (ev.key === "Enter") cargar($("pin").value.trim()); });
-  $("salir").addEventListener("click", function () {
-    try { localStorage.removeItem("amelies-pin"); } catch (e) { /* nada */ }
-    window.location.reload();
-  });
-  try {
-    var guardada = localStorage.getItem("amelies-pin");
-    if (guardada) cargar(guardada);
-  } catch (e) { /* sin almacenamiento, pide la clave */ }
+  $("actualizar").addEventListener("click", cargar);
+  cargar();
 })();
 </script>
 </body>
