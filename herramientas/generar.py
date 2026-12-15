@@ -107,6 +107,7 @@ def escanear_fotos(contenido):
                 "slug": base,
                 "titulo": meta.get("titulo") or titulo_desde_nombre(nombre),
                 "descripcion": meta.get("descripcion", ""),
+                "tamano": meta.get("tamano", ""),
                 "orden": meta.get("orden", 900),
             })
         if piezas:
@@ -163,6 +164,8 @@ def generar_paginas_pieza(categorias, nombres):
             descripcion = p["descripcion"] or (
                 "%s, tejido a mano. Pregunta el precio por WhatsApp y recoge en el parque Calixto García, en Holguín."
                 % nombre_cat)
+            if p.get("tamano"):
+                descripcion = descripcion.rstrip(".") + ". Tamaño: " + p["tamano"] + "."
             pagina = PLANTILLA_PIEZA.format(
                 titulo=html.escape(p["titulo"], quote=True),
                 descripcion=html.escape(descripcion, quote=True),

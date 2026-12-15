@@ -258,6 +258,7 @@ section,main{scroll-margin-top:84px}
   letter-spacing:1px; text-transform:uppercase;
 }
 .visor-desc{color:var(--muted); font-size:14px; margin:10px auto 0; max-width:420px}
+.visor-tamano{color:var(--rosa-fuerte); font-size:14px; font-weight:900; margin:8px auto 0}
 .visor-wa{margin-top:16px}
 .visor-contador{margin-top:12px; font-size:12px; font-weight:800; color:var(--muted)}
 .visor-cerrar,.visor-flecha{

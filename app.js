@@ -391,6 +391,11 @@
     $("#visor-titulo").textContent = textoSeguro(f.titulo);
     $("#visor-chip").textContent = textoSeguro(f.categoriaNombre);
     $("#visor-desc").textContent = textoSeguro(f.descripcion);
+    var tam = $("#visor-tamano");
+    if (tam) {
+      tam.hidden = !f.tamano;
+      tam.textContent = f.tamano ? "Tamaño: " + f.tamano : "";
+    }
     $("#visor-wa").href = enlaceWa(f);
     $("#visor-contador").textContent = (idx + 1) + " / " + PLANO.length;
     $("#visor").hidden = false;
