@@ -57,7 +57,7 @@
     <h2>Categorías que funcionan</h2>
     <div id="categorias"></div>
     <h2>Origen que vende</h2>
-    <p class="nota">De dónde llega la gente y si pregunta. «directo» es entrar sin enlace de otra página (por ejemplo, desde Facebook si la app no manda el origen; con enlaces con ?utm_source=facebook se distingue).</p>
+    <p class="nota">De dónde llega la gente y hasta dónde llega: entraron, abrieron una pieza y preguntaron por WhatsApp. «directo» es entrar sin enlace de otra página. Con enlaces con ?utm_source=facebook&amp;utm_campaign=nombre-del-grupo se distingue además de qué grupo vino cada visita.</p>
     <div id="origenes"></div>
     <h2>Tendencia por día (últimos 30 días)</h2>
     <div id="tendencia"></div>
@@ -242,7 +242,9 @@
     $("origenes").innerHTML = tabla(origenes, [
       ["Origen", function (f) { return f.origen; }],
       ["Dispositivos", function (f) { return f.dispositivos; }],
-      ["WhatsApp", function (f) { return f.wa; }],
+      ["Abrieron pieza", function (f) { return f.abrieron || 0; }],
+      ["Preguntaron", function (f) { return f.preguntaron || 0; }],
+      ["Toques WhatsApp", function (f) { return f.wa; }],
       ["Conversión", function (f) { return conv(f.wa, f.dispositivos); }]
     ]);
     $("tendencia").innerHTML = tabla(d.tendencia || [], [

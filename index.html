@@ -137,9 +137,17 @@
   <div class="catalogo-controles">
     <input type="search" id="buscador" placeholder="Buscar: totoro, rosas, capibara…" aria-label="Buscar en el catálogo">
     <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
+    <div class="orden-fila">
+      <label for="orden">Ordenar por</label>
+      <select id="orden" aria-label="Ordenar el catálogo">
+        <option value="catalogo">Catálogo</option>
+        <option value="pedidos">Más pedidos</option>
+      </select>
+    </div>
   </div>
   <p class="catalogo-cuenta" id="catalogo-cuenta" aria-live="polite"></p>
   <div class="rejilla" id="rejilla"></div>
+  <button class="btn btn-sec ver-mas" id="ver-mas" type="button" hidden>Ver más piezas</button>
   <p class="catalogo-vacio" id="catalogo-vacio" hidden>No encontré nada con esa búsqueda. Prueba con otra palabra o quita el filtro.</p>
 </main>
 
@@ -205,8 +213,8 @@
   <button class="visor-flecha visor-sig" id="visor-sig" aria-label="Siguiente">›</button>
 </div>
 
-<!-- Botón flotante de WhatsApp -->
-<a class="wa-flotante" data-boton="flotante" data-tipo="wa" href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20quiero%20pedir%20una%20pieza%20tejida." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">💬</a>
+<!-- Botón flotante de WhatsApp: aparece al bajar, cuando el principal ya no se ve -->
+<a class="wa-flotante" data-boton="flotante" data-tipo="wa" href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20quiero%20pedir%20una%20pieza%20tejida." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">💬<span>WhatsApp</span></a>
 
 <footer class="pie">
   <span>Amélie's Handicrafts · tejido a mano · 2026</span>

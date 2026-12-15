@@ -40,10 +40,16 @@
   var origenVisita = "directo";
   try {
     /* Si el enlace trae ?utm_source=facebook (o similar), ese es el
-       origen: la app de Facebook muchas veces no manda referrer. */
-    var utm = new URLSearchParams(window.location.search).get("utm_source");
+       origen: la app de Facebook muchas veces no manda referrer.
+       Con ?utm_campaign=grupo-x se distingue además de qué grupo vino. */
+    var paramsUrl = new URLSearchParams(window.location.search);
+    var utm = paramsUrl.get("utm_source");
+    var campana = paramsUrl.get("utm_campaign");
     if (utm) {
-      origenVisita = utm.toLowerCase().slice(0, 40);
+      origenVisita = utm.toLowerCase().slice(0, 30);
+      if (campana) {
+        origenVisita += "/" + campana.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 29);
+      }
     } else if (document.referrer) {
       var a = document.createElement("a");
       a.href = document.referrer;
@@ -115,8 +121,16 @@
   }
   function textoSeguro(t) { return (t === undefined || t === null) ? "" : String(t); }
   function enlaceWa(foto) {
-    var msg = "Hola Amélie, me interesa *" + foto.titulo + "* (" + foto.categoriaNombre + "). ¿Me dices el precio?";
+    var msg = "Hola Amélie, me interesa *" + foto.titulo + "* (" + foto.categoriaNombre + "). ¿Me dices el precio?" +
+      "\nhttps://amelies-handicrafts.pages.dev/pieza/" + foto.slug + ".html";
     return "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
+  }
+  /* la rejilla usa la miniatura ligera; si falta, cae a la foto completa */
+  function ponerMini(img, foto) {
+    img.src = foto.mini || foto.archivo;
+    img.addEventListener("error", function () {
+      if (img.src.indexOf(foto.archivo) === -1) img.src = foto.archivo;
+    }, { once: true });
   }
 
   /* ---------- hero: miniaturas destacadas ---------- */
@@ -161,12 +175,12 @@
     for (var k = 0; k < 3; k++) grupo.push(heroPool[(heroGrupo * 3 + k) % heroPool.length]);
     var sig = [];
     for (var s = 0; s < 3; s++) sig.push(heroPool[((heroGrupo + 1) * 3 + s) % heroPool.length]);
-    sig.forEach(function (f) { var im = new Image(); im.src = f.archivo; });
+    sig.forEach(function (f) { var im = new Image(); im.src = f.mini || f.archivo; });
     function pintar() {
       cont.innerHTML = "";
       grupo.forEach(function (f, i) {
         var img = el("img");
-        img.src = f.archivo;
+        ponerMini(img, f);
         img.alt = textoSeguro(f.titulo);
         img.loading = "eager";
         if (heroGrupo === 0 && i === 0) img.fetchPriority = "high";
@@ -189,23 +203,7 @@
     var lista = (DATOS.novedades || []).map(buscarFoto).filter(Boolean);
     if (!lista.length) { $("#novedades").hidden = true; return; }
     lista.forEach(function (f) {
-      var tarjeta = el("figure", "tarjeta");
-      var img = el("img");
-      img.src = f.archivo; img.alt = textoSeguro(f.titulo); img.loading = "lazy"; img.decoding = "async";
-      tarjeta.appendChild(img);
-      var cap = el("figcaption");
-      cap.appendChild(el("p", "nombre", textoSeguro(f.titulo)));
-      cap.appendChild(el("span", "chip2", textoSeguro(f.categoriaNombre)));
-      cap.appendChild(el("span", "chip-unica", "Pieza única"));
-      var pedir = el("a", "pedir", "Preguntar por WhatsApp");
-      pedir.href = enlaceWa(f); pedir.target = "_blank"; pedir.rel = "noopener";
-      pedir.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        track("wa", { pieza: f.titulo, categoria: f.categoriaSlug, boton: "novedades" });
-      });
-      cap.appendChild(pedir);
-      tarjeta.appendChild(cap);
-      tarjeta.addEventListener("click", function () { abrirVisor(f.indice); });
+      var tarjeta = tarjetaDe(f, "novedades");
       carrusel.appendChild(tarjeta);
     });
     function paso() {
@@ -262,58 +260,132 @@
     if (boton) boton.classList.add("activo");
     renderCatalogo();
   }
+  /* buscador que entiende sinónimos y no exige acentos:
+     «pendientes» encuentra los aretes, «peluche» los amigurumis… */
+  var SINONIMOS = {
+    flor: ["ramo"], flores: ["ramo"], tulipan: ["tulipanes"], tulipanes: ["tulipanes"],
+    pendiente: ["aretes"], pendientes: ["aretes"], zarcillo: ["aretes"], zarcillos: ["aretes"],
+    peluche: ["amigurumis"], muneco: ["amigurumis"], muneca: ["amigurumis"],
+    gorra: ["gorro"], sombrero: ["gorro", "pescador"],
+    mochila: ["bolso", "bolsita"], cartera: ["bolso", "bolsita"], bolsa: ["bolsita", "bolso"],
+    bebe: ["patucos"], zapato: ["patucos"], zapatos: ["patucos"], escarpin: ["patucos"],
+    gato: ["gatitos", "jiji", "chimuelo"], gatito: ["gatitos"],
+    champinon: ["honguitos"], seta: ["honguitos"], hongo: ["honguitos"], honguito: ["honguitos"],
+    pollo: ["pollitos"], pollito: ["pollitos"],
+    diadema: ["bandana"], liga: ["scrunchies", "coleteros"], ligas: ["scrunchies", "coleteros"],
+    labial: ["labiales"], futbol: ["ronaldo"], cr7: ["ronaldo"], bicho: ["ronaldo"]
+  };
+  function sinAcentos(t) {
+    return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
   function fotoVisible(foto) {
     if (filtroActual !== "todos" && foto.categoriaSlug !== filtroActual) return false;
     if (!textoBusqueda) return true;
-    var hay = (foto.titulo + " " + foto.categoriaNombre + " " + foto.descripcion).toLowerCase();
-    return textoBusqueda.split(/\s+/).every(function (pal) { return hay.indexOf(pal) !== -1; });
+    var hay = sinAcentos((foto.titulo + " " + foto.categoriaNombre + " " + foto.descripcion).toLowerCase());
+    return textoBusqueda.split(/\s+/).every(function (pal) {
+      if (hay.indexOf(pal) !== -1) return true;
+      if (pal.length > 3 && pal.endsWith("s") && hay.indexOf(pal.slice(0, -1)) !== -1) return true;
+      var sin = SINONIMOS[pal] || [];
+      return sin.some(function (s) { return hay.indexOf(s) !== -1; });
+    });
   }
 
-  /* ---------- catálogo ---------- */
+  /* ---------- catálogo: por tandas, con orden «más pedidos» ---------- */
+  var TANDA = 16;
+  var mostradas = TANDA;
+  var visiblesCache = [];
+  var ordenActual = "catalogo";
+  var ranking = null;    /* titulo -> {wa, abiertas, vistas} de las estadísticas */
+  var masPedidos = {};   /* titulo -> true, para la etiqueta «Más pedido» */
+  function cargarRanking() {
+    fetch("https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        ranking = {};
+        (d.piezas || []).forEach(function (p) { ranking[p.pieza] = p; });
+        /* etiqueta solo con señal real: 2+ preguntas y entre las 6 primeras */
+        (d.piezas || []).filter(function (p) { return p.wa >= 2; }).slice(0, 6)
+          .forEach(function (p) { masPedidos[p.pieza] = true; });
+        pintarRejilla();
+      })
+      .catch(function () { ranking = {}; });
+  }
+  function compararPedidos(a, b) {
+    var ra = (ranking && ranking[a.titulo]) || { wa: 0, abiertas: 0, vistas: 0 };
+    var rb = (ranking && ranking[b.titulo]) || { wa: 0, abiertas: 0, vistas: 0 };
+    return (rb.wa - ra.wa) || (rb.abiertas - ra.abiertas) || (rb.vistas - ra.vistas) || (a.indice - b.indice);
+  }
+  function tarjetaDe(foto, botonWa) {
+    var tarjeta = el("figure", "tarjeta");
+    var img = el("img");
+    ponerMini(img, foto);
+    img.alt = textoSeguro(foto.titulo);
+    img.loading = "lazy";
+    img.decoding = "async";
+    tarjeta.appendChild(img);
+    var cap = el("figcaption");
+    cap.appendChild(el("p", "nombre", textoSeguro(foto.titulo)));
+    cap.appendChild(el("span", "chip2", textoSeguro(foto.categoriaNombre)));
+    if (masPedidos[foto.titulo]) cap.appendChild(el("span", "chip-pedido", "Más pedido"));
+    else cap.appendChild(el("span", "chip-unica", "Pieza única"));
+    var pedir = el("a", "pedir", "Preguntar por WhatsApp");
+    pedir.href = enlaceWa(foto);
+    pedir.target = "_blank";
+    pedir.rel = "noopener";
+    pedir.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      track("wa", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: botonWa });
+    });
+    cap.appendChild(pedir);
+    tarjeta.appendChild(cap);
+    tarjeta.addEventListener("click", function () { abrirVisor(foto.indice); });
+    var obs = obtenerObservador();
+    if (obs) { tarjeta.dataset.indice = foto.indice; obs.observe(tarjeta); }
+    return tarjeta;
+  }
   function renderCatalogo() {
+    visiblesCache = PLANO.filter(fotoVisible);
+    if (ordenActual === "pedidos") visiblesCache.sort(compararPedidos);
+    mostradas = TANDA;
+    pintarRejilla();
+  }
+  function pintarRejilla() {
     var rejilla = $("#rejilla");
+    if (!rejilla) return;
     rejilla.innerHTML = "";
-    var visibles = PLANO.filter(fotoVisible);
-    visibles.forEach(function (foto) {
-      var tarjeta = el("figure", "tarjeta");
-      var img = el("img");
-      img.src = foto.archivo;
-      img.alt = textoSeguro(foto.titulo);
-      img.loading = "lazy";
-      img.decoding = "async";
-      tarjeta.appendChild(img);
-      var cap = el("figcaption");
-      cap.appendChild(el("p", "nombre", textoSeguro(foto.titulo)));
-      cap.appendChild(el("span", "chip2", textoSeguro(foto.categoriaNombre)));
-      cap.appendChild(el("span", "chip-unica", "Pieza única"));
-      var pedir = el("a", "pedir", "Preguntar por WhatsApp");
-      pedir.href = enlaceWa(foto);
-      pedir.target = "_blank";
-      pedir.rel = "noopener";
-      pedir.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        track("wa", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: "tarjeta" });
-      });
-      cap.appendChild(pedir);
-      tarjeta.appendChild(cap);
-      tarjeta.addEventListener("click", function () { abrirVisor(foto.indice); });
-      var obs = obtenerObservador();
-      if (obs) { tarjeta.dataset.indice = foto.indice; obs.observe(tarjeta); }
-      rejilla.appendChild(tarjeta);
+    visiblesCache.slice(0, mostradas).forEach(function (foto) {
+      rejilla.appendChild(tarjetaDe(foto, "tarjeta"));
     });
     $("#catalogo-cuenta").textContent =
-      visibles.length === PLANO.length
+      visiblesCache.length === PLANO.length
         ? PLANO.length + " piezas en el catálogo"
-        : visibles.length + " de " + PLANO.length + " piezas";
-    $("#catalogo-vacio").hidden = visibles.length !== 0;
+        : visiblesCache.length + " de " + PLANO.length + " piezas";
+    $("#catalogo-vacio").hidden = visiblesCache.length !== 0;
+    var verMas = $("#ver-mas");
+    if (verMas) {
+      var quedan = visiblesCache.length - mostradas;
+      verMas.hidden = quedan <= 0;
+      if (quedan > 0) verMas.textContent = "Ver más piezas (quedan " + quedan + ")";
+    }
   }
 
   /* ---------- visor ---------- */
+  function sincronizarUrlPieza(foto) {
+    /* la dirección lleva la pieza abierta (?pieza=llavero-totoro) para
+       poder compartirla; se conservan los utm de origen */
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (foto) params.set("pieza", foto.slug); else params.delete("pieza");
+      var qs = params.toString();
+      history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+    } catch (e) { /* sin URL bonita, el visor sigue igual */ }
+  }
   function abrirVisor(idx) {
     if (idx < 0 || idx >= PLANO.length) return;
     visorIdx = idx;
     var f = PLANO[idx];
     track("visor", { pieza: f.titulo, categoria: f.categoriaSlug });
+    sincronizarUrlPieza(f);
     $("#visor-img").src = f.archivo;
     $("#visor-img").alt = textoSeguro(f.titulo);
     $("#visor-titulo").textContent = textoSeguro(f.titulo);
@@ -328,6 +400,7 @@
     $("#visor").hidden = true;
     $("#visor-img").src = "";
     document.body.style.overflow = "";
+    sincronizarUrlPieza(null);
   }
   function moverVisor(delta) {
     abrirVisor((visorIdx + delta + PLANO.length) % PLANO.length);
@@ -377,8 +450,41 @@
       construirFiltros();
       renderCatalogo();
       atarVisor();
+      cargarRanking();
+      /* enlace directo a una pieza (?pieza=llavero-totoro): abrirla */
+      try {
+        var piezaParam = new URLSearchParams(window.location.search).get("pieza");
+        if (piezaParam) {
+          var destino = PLANO.filter(function (f) { return f.slug === piezaParam; })[0];
+          if (destino) abrirVisor(destino.indice);
+        }
+      } catch (e) { /* sin pieza en la dirección, catálogo normal */ }
+      var ordenSel = $("#orden");
+      if (ordenSel) {
+        ordenSel.addEventListener("change", function () {
+          ordenActual = ordenSel.value;
+          renderCatalogo();
+        });
+      }
+      var verMas = $("#ver-mas");
+      if (verMas) {
+        verMas.addEventListener("click", function () {
+          mostradas += TANDA;
+          pintarRejilla();
+        });
+      }
+      /* botón flotante: aparece cuando el botón principal ya no se ve */
+      var flotante = $(".wa-flotante");
+      var heroCta = $(".hero-cta");
+      if (flotante && heroCta && "IntersectionObserver" in window) {
+        new IntersectionObserver(function (entradas) {
+          flotante.classList.toggle("visible", !entradas[0].isIntersecting);
+        }, { threshold: 0 }).observe(heroCta);
+      } else if (flotante) {
+        flotante.classList.add("visible");
+      }
       $("#buscador").addEventListener("input", function (ev) {
-        textoBusqueda = ev.target.value.trim().toLowerCase();
+        textoBusqueda = sinAcentos(ev.target.value.trim().toLowerCase());
         renderCatalogo();
         var termino = textoBusqueda;
         if (termino.length >= 2 && !terminosBuscados[termino]) {

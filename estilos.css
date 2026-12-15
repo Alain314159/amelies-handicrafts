@@ -167,6 +167,17 @@ section,main{scroll-margin-top:84px}
 }
 .filtro:hover{border-color:var(--rosa)}
 .filtro.activo{background:var(--rosa); border-color:var(--rosa); color:#fff}
+.orden-fila{
+  display:flex; gap:8px; align-items:center; justify-content:center; margin-top:14px;
+  font-size:13.5px; font-weight:800; color:var(--muted);
+}
+.orden-fila select{
+  padding:8px 14px; border-radius:999px; border:2px solid var(--rosa-claro);
+  background:#fff; font-family:inherit; font-weight:800; font-size:13.5px; color:var(--texto); cursor:pointer;
+}
+.orden-fila select:focus{outline:none; border-color:var(--rosa)}
+.ver-mas{margin-top:26px; min-height:48px}
+.ver-mas[hidden]{display:none}
 .catalogo-cuenta{color:var(--muted); font-size:13.5px; font-weight:700; margin:18px 0 0}
 .rejilla{
   display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px;
@@ -188,6 +199,11 @@ section,main{scroll-margin-top:84px}
 .tarjeta .chip-unica{
   display:inline-block; margin-top:6px; margin-left:6px; padding:2px 10px; border-radius:999px;
   background:#fff; color:var(--rosa-fuerte); border:1.5px solid var(--rosa-claro);
+  font-size:11.5px; font-weight:900; letter-spacing:1px; text-transform:uppercase;
+}
+.tarjeta .chip-pedido{
+  display:inline-block; margin-top:6px; margin-left:6px; padding:2px 10px; border-radius:999px;
+  background:var(--rosa-fuerte); color:#fff;
   font-size:11.5px; font-weight:900; letter-spacing:1px; text-transform:uppercase;
 }
 .tarjeta .pedir{
@@ -254,10 +270,15 @@ section,main{scroll-margin-top:84px}
 
 /* ---------- flotante y pie ---------- */
 .wa-flotante{
-  position:fixed; right:18px; bottom:18px; z-index:60; width:58px; height:58px;
-  border-radius:50%; background:var(--wa); color:#fff; font-size:28px; text-decoration:none;
-  display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(37,211,102,.45);
+  position:fixed; right:18px; bottom:18px; z-index:60; min-height:52px;
+  border-radius:999px; background:var(--wa); color:#fff; font-size:24px; text-decoration:none;
+  display:flex; align-items:center; gap:8px; padding:10px 20px 10px 16px;
+  box-shadow:0 8px 22px rgba(37,211,102,.45);
+  opacity:0; pointer-events:none; transform:translateY(12px);
+  transition:opacity .25s ease, transform .25s ease;
 }
+.wa-flotante span{font-size:15px; font-weight:900}
+.wa-flotante.visible{opacity:1; pointer-events:auto; transform:none}
 .pie{text-align:center; padding:22px; font-size:13px; color:var(--muted); border-top:1px solid var(--borde)}
 
 /* ---------- responsive ---------- */

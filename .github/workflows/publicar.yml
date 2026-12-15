@@ -32,8 +32,10 @@ jobs:
         run: |
           mkdir -p _sitio
           cp index.html estilos.css app.js logo.jpg favicon.svg sitemap.xml robots.txt sw.js estadisticas.html _sitio/
-          cp -r fotos _sitio/fotos
           python3 herramientas/generar.py _sitio/datos.json
+          cp -r fotos _sitio/fotos
+          cp -r fotos-mini _sitio/fotos-mini
+          cp -r pieza _sitio/pieza
           # La copia de GitHub solo redirige: la principal es Cloudflare
           cp herramientas/redirigir.html _sitio/index.html
           cp herramientas/redirigir.html _sitio/404.html
