@@ -43,6 +43,30 @@
 
   <div id="contenido" hidden>
     <div id="resumen"></div>
+    <h2>Qué hacer</h2>
+    <div id="que-hacer"></div>
+    <h2>Embudo de venta</h2>
+    <p class="nota">Dispositivos distintos en cada paso y qué parte pasa al siguiente. El código de dispositivo existe desde el 4 de diciembre; los toques anteriores no cuentan en el embudo.</p>
+    <div id="embudo"></div>
+    <h2>Piezas que venden o interesan</h2>
+    <p class="nota">Conversión: toques de WhatsApp por cada 100 vistas.</p>
+    <div id="piezas-venden"></div>
+    <h2>Se ven mucho y nadie pregunta</h2>
+    <p class="nota">Vistas sin ningún toque de WhatsApp: señal de revisar foto, título o descripción.</p>
+    <div id="vistas-sin-wa"></div>
+    <h2>Categorías que funcionan</h2>
+    <div id="categorias"></div>
+    <h2>Origen que vende</h2>
+    <p class="nota">De dónde llega la gente y si pregunta. «directo» es entrar sin enlace de otra página (por ejemplo, desde Facebook si la app no manda el origen; con enlaces con ?utm_source=facebook se distingue).</p>
+    <div id="origenes"></div>
+    <h2>Tendencia por día (últimos 30 días)</h2>
+    <div id="tendencia"></div>
+    <h2>Hora del día</h2>
+    <p class="nota">Actividad por hora de Cuba, para saber cuándo publicar.</p>
+    <div id="por-hora"></div>
+    <h2>Piezas sin interés y Novedades</h2>
+    <div id="sin-interes"></div>
+    <div id="novedades"></div>
     <h2>Lo más preguntado por WhatsApp</h2>
     <div id="wa-pieza"></div>
     <h2>Por botón de WhatsApp</h2>
@@ -130,6 +154,7 @@
       bloque("Total desde el 3 de diciembre", t, v.dispositivos) +
       '<p class="nota" style="margin-top:.6rem">' + (v.ips || 0) + " IPs distintas · " +
       (d.porDia || []).length + " días con actividad</p>";
+    pintarAccionable(d);
     $("wa-pieza").innerHTML = tabla(d.waPieza || [], [
       ["Pieza", function (f) { return f.pieza; }],
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
@@ -162,6 +187,128 @@
     $("cargando").hidden = true;
     $("carga-error").hidden = true;
     $("contenido").hidden = false;
+  }
+  function pct(a, b) { return b ? Math.round((a / b) * 100) + "%" : "—"; }
+  function conv(wa, vistas) { return vistas ? Math.round((wa / vistas) * 100) + "%" : "—"; }
+  function pintarAccionable(d) {
+    var piezas = d.piezas || [];
+    var cats = d.categorias || [];
+    var origenes = d.origenes || [];
+    var horas = d.porHora || [];
+    /* Embudo */
+    function embudoHtml(titulo, e) {
+      if (!e) return "";
+      var pasos = [
+        ["Entraron (dispositivos)", e.dispositivos],
+        ["Vieron piezas", e.vieron],
+        ["Abrieron foto grande", e.abrieron],
+        ["Tocaron WhatsApp", e.wa],
+        ["Tocaron unirse al grupo", e.grupo]
+      ];
+      var html = '<p class="periodo">' + titulo + '</p><table><tbody>';
+      pasos.forEach(function (p, i) {
+        var paso = i === 0 ? "" : pct(p[1], pasos[i - 1][1]) + " del paso anterior";
+        html += "<tr><td>" + p[0] + "</td><td>" + p[1] + "</td><td>" + paso + "</td></tr>";
+      });
+      return html + "</tbody></table>";
+    }
+    var emb = d.embudo || {};
+    $("embudo").innerHTML = embudoHtml("Hoy", emb.hoy) + embudoHtml("Últimos 7 días", emb.ultimos7) + embudoHtml("Total", emb.total);
+    /* Piezas */
+    var venden = piezas.filter(function (p) { return p.wa > 0 || p.abiertas > 0; }).slice(0, 15);
+    if (!venden.length) venden = piezas.slice(0, 10);
+    $("piezas-venden").innerHTML = tabla(venden, [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Vistas", function (f) { return f.vistas; }],
+      ["Abiertas", function (f) { return f.abiertas; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Conversión", function (f) { return conv(f.wa, f.vistas); }]
+    ]);
+    var sinWa = piezas.filter(function (p) { return p.wa === 0 && p.vistas >= 3; })
+      .sort(function (a, b) { return b.vistas - a.vistas; }).slice(0, 10);
+    $("vistas-sin-wa").innerHTML = tabla(sinWa, [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Vistas", function (f) { return f.vistas; }],
+      ["Abiertas", function (f) { return f.abiertas; }]
+    ]);
+    $("categorias").innerHTML = tabla(cats, [
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Vistas", function (f) { return f.vistas; }],
+      ["Abiertas", function (f) { return f.abiertas; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Conversión", function (f) { return conv(f.wa, f.vistas); }]
+    ]);
+    $("origenes").innerHTML = tabla(origenes, [
+      ["Origen", function (f) { return f.origen; }],
+      ["Dispositivos", function (f) { return f.dispositivos; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Conversión", function (f) { return conv(f.wa, f.dispositivos); }]
+    ]);
+    $("tendencia").innerHTML = tabla(d.tendencia || [], [
+      ["Día", function (f) { return f.dia; }],
+      ["Dispositivos", function (f) { return f.dispositivos; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Toques", function (f) { return f.total; }]
+    ]);
+    $("por-hora").innerHTML = barras(
+      horas.map(function (h) { return { n: h.total, hora: h.hora, wa: h.wa }; }),
+      function (f) { return f.hora + ":00" + (f.wa ? " · WA " + f.wa : ""); });
+    /* Qué hacer */
+    var ideas = [];
+    var totalWa = (d.totales && d.totales.wa) || 0;
+    var disp = (d.visitantes && d.visitantes.dispositivos) || 0;
+    if (disp < 5 || totalWa < 3) {
+      ideas.push("Todavía hay pocos datos (" + disp + " dispositivos con código y " + totalWa + " toques de WhatsApp): las conclusiones de abajo son pistas, no certezas. Lo primero es traer más visitas con las publicaciones diarias.");
+    }
+    var catFuerte = cats.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.vistas - a.vistas); })[0];
+    if (catFuerte) ideas.push("Categoría más fuerte: " + (CATEGORIAS[catFuerte.categoria] || catFuerte.categoria) + " (" + catFuerte.vistas + " vistas, " + catFuerte.wa + " toques de WhatsApp). Publica más piezas de esa categoría.");
+    var estrella = piezas.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.abiertas - a.abiertas) || (b.vistas - a.vistas); })[0];
+    if (estrella) ideas.push("Pieza estrella: " + estrella.pieza + " (" + estrella.vistas + " vistas, " + estrella.abiertas + " abiertas, " + estrella.wa + " WhatsApp). Repítela en las publicaciones y haz variantes.");
+    if (sinWa.length) ideas.push("A revisar: " + sinWa[0].pieza + " se vio " + sinWa[0].vistas + " veces y nadie preguntó. Prueba otra foto principal o un título más claro.");
+    var mejorHora = horas.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.total - a.total); })[0];
+    if (mejorHora) ideas.push("Mejor hora: sobre las " + mejorHora.hora + ":00 (hora de Cuba) hay más actividad" + (mejorHora.wa ? " y toques de WhatsApp" : "") + ". Publica un poco antes de esa hora.");
+    var origenFuerte = origenes.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.dispositivos - a.dispositivos); })[0];
+    if (origenFuerte && origenFuerte.wa > 0) ideas.push("Origen que más pregunta: " + origenFuerte.origen + " (" + origenFuerte.wa + " toques de WhatsApp). Refuerza ese canal.");
+    $("que-hacer").innerHTML = ideas.length
+      ? "<ul>" + ideas.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>"
+      : '<p class="vacio">Todavía no hay datos suficientes para concluir nada.</p>';
+    pintarSinInteres(piezas);
+  }
+  function pintarSinInteres(piezas) {
+    fetch("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
+      var porClave = {};
+      piezas.forEach(function (p) { porClave[p.categoria + "|" + p.pieza] = p; });
+      var nunca = [], vistasSinWa = [], novedades = [];
+      var archivosNovedad = {};
+      (cat.novedades || []).forEach(function (a) { archivosNovedad[a] = true; });
+      (cat.categorias || []).forEach(function (c) {
+        (c.fotos || []).forEach(function (f) {
+          var datos = porClave[c.slug + "|" + f.titulo];
+          var vistas = datos ? datos.vistas : 0;
+          var wa = datos ? datos.wa : 0;
+          if (!vistas) nunca.push(f.titulo);
+          else if (!wa) vistasSinWa.push(f.titulo + " (" + vistas + " vistas)");
+          var archivo = (f.archivo || "").split("/").pop();
+          if (archivosNovedad[archivo]) novedades.push({ pieza: f.titulo, vistas: vistas, wa: wa });
+        });
+      });
+      function lista(titulo, arr) {
+        if (!arr.length) return "<p><b>" + titulo + ":</b> ninguna.</p>";
+        var muestra = arr.slice(0, 15).join(", ");
+        return "<p><b>" + titulo + " (" + arr.length + "):</b> " + muestra + (arr.length > 15 ? "… y " + (arr.length - 15) + " más." : ".") + "</p>";
+      }
+      $("sin-interes").innerHTML =
+        lista("Nunca vistas", nunca) +
+        lista("Vistas sin ningún WhatsApp", vistasSinWa);
+      $("novedades").innerHTML = "<p class=\"periodo\">Cómo van las Novedades</p>" + tabla(novedades, [
+        ["Pieza", function (f) { return f.pieza; }],
+        ["Vistas", function (f) { return f.vistas; }],
+        ["WhatsApp", function (f) { return f.wa; }]
+      ]);
+    }).catch(function () {
+      $("sin-interes").innerHTML = '<p class="vacio">No se pudo cruzar con el catálogo ahora mismo.</p>';
+    });
   }
   function cargar() {
     $("carga-error").hidden = true;

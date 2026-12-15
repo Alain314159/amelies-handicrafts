@@ -39,10 +39,19 @@
   } catch (e) { visitanteId = null; }
   var origenVisita = "directo";
   try {
-    if (document.referrer) {
+    /* Si el enlace trae ?utm_source=facebook (o similar), ese es el
+       origen: la app de Facebook muchas veces no manda referrer. */
+    var utm = new URLSearchParams(window.location.search).get("utm_source");
+    if (utm) {
+      origenVisita = utm.toLowerCase().slice(0, 40);
+    } else if (document.referrer) {
       var a = document.createElement("a");
       a.href = document.referrer;
-      origenVisita = a.hostname || "directo";
+      var host = a.hostname || "";
+      if (/facebook\.|fb\.com|fb\.me/.test(host)) origenVisita = "facebook";
+      else if (/instagram\./.test(host)) origenVisita = "instagram";
+      else if (/whatsapp\.|wa\.me/.test(host)) origenVisita = "whatsapp";
+      else origenVisita = host || "directo";
     }
   } catch (e) { /* sin origen, no pasa nada */ }
   function track(tipo, datos) {
