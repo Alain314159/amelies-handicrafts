@@ -122,7 +122,7 @@
   function textoSeguro(t) { return (t === undefined || t === null) ? "" : String(t); }
   function enlaceWa(foto) {
     var msg = "Hola Amélie, me interesa *" + foto.titulo + "* (" + foto.categoriaNombre + "). ¿Me dices el precio?" +
-      "\nhttps://amelies-handicrafts.pages.dev/pieza/" + foto.slug + ".html";
+      "\nhttps://amelies-handicrafts.pages.dev/pieza/" + foto.slug;
     return "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
   }
   /* la rejilla usa la miniatura ligera; si falta, cae a la foto completa */

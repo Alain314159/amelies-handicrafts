@@ -167,7 +167,7 @@ def generar_paginas_pieza(categorias, nombres):
                 titulo=html.escape(p["titulo"], quote=True),
                 descripcion=html.escape(descripcion, quote=True),
                 slug=p["slug"],
-                url_pieza="%s/pieza/%s.html" % (SITIO, p["slug"]),
+                url_pieza="%s/pieza/%s" % (SITIO, p["slug"]),
                 url_foto="%s/%s" % (SITIO, p["archivo"]),
             )
             nombre = p["slug"] + ".html"
