@@ -1,5 +1,5 @@
 {
-  "total": 96,
+  "total": 101,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -18,7 +18,12 @@
     "llaveros-pollitos-lazo-gorro.jpg",
     "llaveros-honguitos-conejo-uva.jpg",
     "llaveros-honguitos-seta-rana.jpg",
-    "porta-labiales.jpg"
+    "porta-labiales.jpg",
+    "llavero-ositos-corazon.jpg",
+    "appa.jpg",
+    "bolsita-manzana.jpg",
+    "bolsita-uva.jpg",
+    "bolsita-fresa.jpg"
   ],
   "categorias": [
     {
@@ -94,6 +99,12 @@
           "titulo": "Totoro · Studio Ghibli",
           "descripcion": "Figurilla de Totoro, de Studio Ghibli, con su sombrilla roja y los duendecillos del polvo encima, sobre su base verde. Perfecta para tu escritorio.",
           "orden": 11
+        },
+        {
+          "archivo": "fotos/amigurumis/appa.jpg",
+          "titulo": "Appa · Avatar",
+          "descripcion": "Appa, el bisonte volador de Avatar, tejido a mano con sus cuernos, su flecha en la espalda y sus seis patitas. Un pedido que ya encontró su hogar; se hacen por encargo.",
+          "orden": 12
         }
       ]
     },
@@ -574,6 +585,12 @@
           "titulo": "Llaveros · honguitos con disfraz",
           "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
           "orden": 56
+        },
+        {
+          "archivo": "fotos/llaveros/llavero-ositos-corazon.jpg",
+          "titulo": "Pareja de ositos con corazón",
+          "descripcion": "Dos ositos llavero, uno blanco y uno marrón, cada uno con media mitad de un corazón rojo: al juntarlos, el corazón se completa. Para parejas que se llevan a todas partes.",
+          "orden": 57
         }
       ]
     },
@@ -624,6 +641,24 @@
           "titulo": "Pokebolsa",
           "descripcion": "Bolsita con cordón en forma de Poké Ball: mitad roja y mitad blanca con su botón al centro. Para guardar tesoros pequeños, como buen entrenador.",
           "orden": 2
+        },
+        {
+          "archivo": "fotos/bolsos/bolsita-manzana.jpg",
+          "titulo": "Bolsita manzana",
+          "descripcion": "Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Temática de frutillas, tejida a mano.",
+          "orden": 3
+        },
+        {
+          "archivo": "fotos/bolsos/bolsita-uva.jpg",
+          "titulo": "Bolsita uva",
+          "descripcion": "Bolsita redonda morada en forma de uva, con su hojita y cierre de velcro: pequeña por fuera, perfecta para guardar tus esenciales. Temática de frutillas, tejida a mano.",
+          "orden": 4
+        },
+        {
+          "archivo": "fotos/bolsos/bolsita-fresa.jpg",
+          "titulo": "Bolsita fresa · Hello Kitty",
+          "descripcion": "Bolsita redonda de fresa con detalle de Hello Kitty y cierre de velcro: para tus esenciales con un toque kawaii. Temática de frutillas, tejida a mano.",
+          "orden": 5
         }
       ]
     },
