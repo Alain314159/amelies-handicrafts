@@ -336,11 +336,15 @@
       "Content-Type": "application/json"
     };
     if (opciones.prefer) cab["Prefer"] = opciones.prefer;
+    var corte = ("AbortController" in window) ? new AbortController() : null;
+    var reloj = corte ? setTimeout(function () { corte.abort(); }, 12000) : null;
     return fetch(SUPA + ruta, {
       method: opciones.method || "GET",
       headers: cab,
+      signal: corte ? corte.signal : undefined,
       body: opciones.body ? JSON.stringify(opciones.body) : undefined
-    }).then(function (r) {
+    }).then(function (r) { if (reloj) clearTimeout(reloj); return r; },
+            function (e) { if (reloj) clearTimeout(reloj); throw e; }).then(function (r) {
       return r.text().then(function (t) {
         var d = null;
         try { d = t ? JSON.parse(t) : null; } catch (e) { /* sin json */ }
