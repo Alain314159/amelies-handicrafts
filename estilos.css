@@ -452,3 +452,5 @@ section,main{scroll-margin-top:84px}
 .preview-comentario{min-height:1.35em;line-height:1.35}
 
 .insignia-taller{display:inline-flex;vertical-align:-2px;margin-left:5px}
+
+[hidden]{display:none !important}
