@@ -52,10 +52,12 @@
   </a>
   <nav class="barra-links" aria-label="Navegación principal">
     <a href="#novedades">Novedades</a>
+    <a href="#eventos" id="nav-eventos" hidden>Eventos</a>
     <a href="#catalogo">Catálogo</a>
     <a href="#como-pedir">Cómo pedir</a>
     <a href="#preguntas">Preguntas</a>
   </nav>
+  <button class="btn-cuenta" id="cuenta-btn" type="button">Entrar</button>
   <a class="btn btn-wa btn-wa-chico" data-boton="cabecera" data-tipo="wa" href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20quiero%20pedir%20una%20pieza%20tejida." target="_blank" rel="noopener">WhatsApp</a>
 </header>
 
@@ -85,6 +87,15 @@
     <div class="novedades-carrusel" id="novedades-carrusel"></div>
     <button class="novedades-flecha" id="novedades-sig" type="button" aria-label="Ver más novedades">›</button>
   </div>
+</section>
+
+<!-- ══════════ EVENTOS DEL TALLER ══════════ -->
+<section class="eventos" id="eventos" aria-label="Eventos del taller" hidden>
+  <p class="etiqueta">Pasa en el taller</p>
+  <h2>Eventos</h2>
+  <p class="eventos-sub">Cajitas sorpresa, rifas y ediciones especiales. En el evento abierto puedes comentar; los cerrados quedan guardados para verlos.</p>
+  <div id="eventos-lista"></div>
+  <div id="eventos-anteriores"></div>
 </section>
 
 <!-- ══════════ BENEFICIOS ══════════ -->
@@ -207,7 +218,9 @@
       <div class="visor-chip" id="visor-chip"></div>
       <p class="visor-desc" id="visor-desc"></p>
       <p class="visor-tamano" id="visor-tamano" hidden></p>
+      <div class="social-fila" id="visor-social"></div>
       <a class="btn btn-wa visor-wa" id="visor-wa" href="#" target="_blank" rel="noopener">Preguntar por esta pieza</a>
+      <div class="comentarios" id="visor-comentarios"></div>
       <div class="visor-contador" id="visor-contador"></div>
     </figcaption>
   </figure>
@@ -216,6 +229,40 @@
 
 <!-- Botón flotante de WhatsApp: aparece al bajar, cuando el principal ya no se ve -->
 <a class="wa-flotante" data-boton="flotante" data-tipo="wa" href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20quiero%20pedir%20una%20pieza%20tejida." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">💬<span>WhatsApp</span></a>
+
+<!-- ══════════ CUENTA: ENTRAR / CREAR ══════════ -->
+<div class="cuenta-fondo" id="cuenta-fondo" hidden>
+  <div class="cuenta-caja" role="dialog" aria-modal="true" aria-label="Tu cuenta">
+    <button class="cuenta-cerrar" id="cuenta-cerrar" type="button" aria-label="Cerrar">✕</button>
+    <div id="cuenta-sesion" hidden>
+      <h2 id="cuenta-saludo">Hola</h2>
+      <p class="cuenta-nota">Con tu cuenta puedes dar me gusta y comentar en las piezas y los eventos.</p>
+      <button class="btn btn-sec" id="cuenta-salir" type="button">Cerrar sesión</button>
+    </div>
+    <div id="cuenta-formularios">
+      <h2>Tu cuenta</h2>
+      <p class="cuenta-nota">Para dar me gusta y comentar. Tu usuario es único y queda atado a tu correo.</p>
+      <div class="cuenta-pestanas" role="tablist">
+        <button type="button" id="pestana-entrar" class="activa">Entrar</button>
+        <button type="button" id="pestana-crear">Crear cuenta</button>
+      </div>
+      <form id="form-entrar">
+        <label>Correo<input type="email" id="entrar-correo" required autocomplete="email" placeholder="tucorreo@ejemplo.com"></label>
+        <label>Contraseña<input type="password" id="entrar-clave" required autocomplete="current-password" placeholder="Tu contraseña"></label>
+        <p class="cuenta-error" id="entrar-error" hidden></p>
+        <button class="btn btn-grupo cuenta-enviar" type="submit">Entrar</button>
+      </form>
+      <form id="form-crear" hidden>
+        <label>Nombre de usuario<input type="text" id="crear-usuario" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" placeholder="Ej.: maria_crochet"></label>
+        <label>Correo<input type="email" id="crear-correo" required autocomplete="email" placeholder="tucorreo@ejemplo.com"></label>
+        <label>Contraseña<input type="password" id="crear-clave" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+        <p class="cuenta-aviso">Guarda bien tu contraseña: no se puede recuperar. Si la olvidas, ese usuario se pierde.</p>
+        <p class="cuenta-error" id="crear-error" hidden></p>
+        <button class="btn btn-grupo cuenta-enviar" type="submit">Crear mi cuenta</button>
+      </form>
+    </div>
+  </div>
+</div>
 
 <footer class="pie">
   <span>Amélie's Handicrafts · tejido a mano · 2026</span>

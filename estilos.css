@@ -282,6 +282,106 @@ section,main{scroll-margin-top:84px}
 .wa-flotante.visible{opacity:1; pointer-events:auto; transform:none}
 .pie{text-align:center; padding:22px; font-size:13px; color:var(--muted); border-top:1px solid var(--borde)}
 
+/* ---------- cuenta, me gusta, comentarios y eventos ---------- */
+.btn-cuenta{
+  margin-left:auto; padding:9px 18px; border-radius:999px; cursor:pointer; flex:none;
+  border:2px solid var(--rosa-claro); background:#fff; color:var(--rosa-fuerte);
+  font-family:inherit; font-weight:900; font-size:13.5px; max-width:180px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.btn-cuenta:hover{background:var(--rosa-suave)}
+.barra-links{margin-left:0}
+.barra .btn-wa-chico{flex:none}
+@media (max-width:760px){
+  .btn-cuenta{margin-left:auto; padding:9px 14px}
+  .barra{gap:10px; padding:10px 14px}
+  .barra-marca{font-size:15px; min-width:0}
+  .barra-marca span{line-height:1.2}
+}
+.social-fila{display:flex; align-items:center; gap:14px; margin-top:10px}
+.tarjeta .social-fila{margin-top:8px}
+.btn-corazon{
+  display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  border:none; background:none; padding:6px 4px; min-height:40px;
+  font-family:inherit; font-weight:900; font-size:15px; color:var(--muted);
+}
+.btn-corazon .corazon{font-size:20px; line-height:1; color:var(--rosa-claro)}
+.btn-corazon.mio{color:var(--rosa-fuerte)}
+.btn-corazon.mio .corazon{color:var(--rosa-fuerte)}
+.conteo-comentarios{font-weight:800; font-size:13.5px; color:var(--muted)}
+.comentarios{margin-top:18px; text-align:left; border-top:1px solid var(--borde); padding-top:14px}
+.comentarios h3{margin:0 0 10px; font-size:16px}
+.comentario{margin:0 0 12px; font-size:14.5px}
+.comentario .quien{font-weight:900; color:var(--rosa-fuerte)}
+.comentario .cuando{color:var(--muted); font-size:12px; font-weight:700}
+.comentario p{margin:2px 0 0; color:var(--texto); overflow-wrap:anywhere}
+.comentarios .sin-comentarios{color:var(--muted); font-size:14px; margin:0 0 12px}
+.form-comentario{display:flex; gap:8px; margin-top:6px}
+.form-comentario input{
+  flex:1; min-width:0; padding:11px 16px; border-radius:999px;
+  border:2px solid var(--rosa-claro); font-family:inherit; font-size:14.5px; color:var(--texto);
+}
+.form-comentario input:focus{outline:none; border-color:var(--rosa)}
+.form-comentario button{
+  flex:none; padding:11px 20px; border-radius:999px; border:none; cursor:pointer;
+  background:var(--rosa); color:#fff; font-family:inherit; font-weight:900; font-size:14px;
+}
+.form-comentario button:hover{background:var(--rosa-fuerte)}
+.comentar-entrar{
+  width:100%; padding:11px; border-radius:999px; cursor:pointer;
+  border:2px dashed var(--rosa-claro); background:var(--rosa-suave);
+  color:var(--rosa-fuerte); font-family:inherit; font-weight:900; font-size:14px;
+}
+.eventos{max-width:860px; margin:0 auto; padding:8px 20px 48px}
+.eventos-sub{color:var(--muted); margin:8px 0 0; max-width:620px}
+.evento{
+  background:#fff; border:1px solid var(--borde); border-radius:24px;
+  box-shadow:var(--sombra); padding:24px; margin-top:20px;
+}
+.evento .evento-img{border-radius:16px; margin-bottom:16px; width:100%; max-height:340px; object-fit:cover}
+.evento h3{margin:0; font-size:24px}
+.evento .evento-estado{
+  display:inline-block; margin-top:8px; padding:2px 12px; border-radius:999px;
+  font-size:11.5px; font-weight:900; letter-spacing:1px; text-transform:uppercase;
+}
+.evento .evento-estado.abierto{background:#e3f7ea; color:#137a3d}
+.evento .evento-estado.cerrado{background:var(--rosa-suave); color:var(--muted)}
+.evento .evento-desc{color:var(--muted); margin:12px 0 0; white-space:pre-line}
+.evento .evento-cta{margin-top:18px}
+.eventos-anteriores-titulo{margin-top:36px; font-size:20px; font-weight:900}
+.cuenta-fondo{
+  position:fixed; inset:0; z-index:110; background:rgba(74,43,51,.7);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.cuenta-fondo[hidden]{display:none}
+.cuenta-caja{
+  position:relative; background:#fff; border-radius:24px; padding:28px 26px;
+  width:100%; max-width:400px; max-height:92vh; overflow:auto;
+}
+.cuenta-caja h2{font-size:26px}
+.cuenta-cerrar{
+  position:absolute; top:12px; right:12px; width:40px; height:40px; border-radius:50%;
+  border:none; background:var(--rosa-suave); color:var(--rosa-fuerte); font-size:17px; cursor:pointer;
+}
+.cuenta-nota{color:var(--muted); font-size:14.5px; margin:8px 0 0}
+.cuenta-pestanas{display:flex; gap:8px; margin:18px 0 6px}
+.cuenta-pestanas button{
+  flex:1; padding:10px; border-radius:999px; cursor:pointer; font-family:inherit;
+  font-weight:900; font-size:14.5px; border:2px solid var(--rosa-claro);
+  background:#fff; color:var(--muted);
+}
+.cuenta-pestanas button.activa{background:var(--rosa); border-color:var(--rosa); color:#fff}
+.cuenta-caja form label{display:block; font-weight:900; font-size:14px; margin-top:14px}
+.cuenta-caja form input{
+  display:block; width:100%; margin-top:6px; padding:12px 16px; border-radius:14px;
+  border:2px solid var(--rosa-claro); font-family:inherit; font-size:15px; color:var(--texto);
+}
+.cuenta-caja form input:focus{outline:none; border-color:var(--rosa)}
+.cuenta-enviar{width:100%; margin-top:20px; min-height:50px}
+.cuenta-aviso{color:var(--muted); font-size:13px; margin:12px 0 0}
+.cuenta-error{color:#b3261e; font-weight:800; font-size:14px; margin:12px 0 0}
+#cuenta-salir{margin-top:18px}
+
 /* ---------- responsive ---------- */
 @media (max-width:760px){
   .beneficios,.pasos-lista{grid-template-columns:1fr}

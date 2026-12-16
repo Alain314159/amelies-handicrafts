@@ -1,0 +1,38 @@
+name: Mantener despierto Supabase
+
+# El plan gratis de Supabase pausa un proyecto tras unos 7 días con poca
+# actividad de base de datos. Esta tarea lee una fila real cada día por la
+# API, que es lo que Supabase cuenta como actividad. La clave es la pública
+# del sitio (la misma que lleva app.js): la seguridad la ponen las reglas
+# de la base de datos, no la clave.
+# Si el proyecto llegara a pausarse, la API responde 540 y esta tarea se
+# pone en rojo, para enterarnos enseguida.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leer una fila de la base de datos
+        env:
+          SUPA_URL: https://cjquipvwiccvimfyujxw.supabase.co
+          SUPA_CLAVE_PUBLICA: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k
+        run: |
+          codigo=$(curl -s -o /tmp/respuesta.json -w "%{http_code}" \
+            -H "apikey: $SUPA_CLAVE_PUBLICA" \
+            -H "Authorization: Bearer $SUPA_CLAVE_PUBLICA" \
+            "$SUPA_URL/rest/v1/perfiles?select=id&limit=1")
+          echo "Supabase respondió HTTP $codigo"
+          cat /tmp/respuesta.json
+          echo
+          if [ "$codigo" != "200" ]; then
+            echo "El proyecto no respondió bien (540 = pausado: hay que reactivarlo en el panel de Supabase)."
+            exit 1
+          fi

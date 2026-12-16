@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amélie's Handicrafts · Panel del taller</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  .panel { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .panel h1 { font-family: "Great Vibes", cursive; font-size: 2.6rem; color: #c24e74; margin: .5rem 0; font-weight: 400; }
+  .panel h2 { color: #5b3a46; margin: 2.4rem 0 .5rem; font-size: 1.35rem; }
+  .panel .nota { color: #7a5a64; }
+  .panel table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+  .panel th, .panel td { text-align: left; padding: .45rem .4rem; border-bottom: 1px solid #f6c9d4; }
+  .panel th:last-child, .panel td:last-child { text-align: right; }
+  .panel .barra-fila { display: flex; align-items: center; gap: .6rem; margin: .35rem 0; }
+  .panel .barra-etiqueta { width: 6.5rem; flex: none; }
+  .panel .barra-externa { flex: 1; background: #fdeef3; border-radius: 99px; height: .8rem; overflow: hidden; }
+  .panel .barra-interna { background: #d96a8b; height: 100%; border-radius: 99px; }
+  .panel .barra-num { width: 2.5rem; text-align: right; font-weight: 800; color: #c24e74; }
+  .panel .resumen { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; }
+  .panel .caja { background: #fdeef3; border-radius: 14px; padding: .8rem 1.1rem; }
+  .panel .caja b { display: block; font-size: 1.5rem; color: #c24e74; }
+  .panel .periodo { margin-top: 1.2rem; font-weight: 800; color: #5b3a46; }
+  .panel .vacio { color: #7a5a64; margin-top: .5rem; }
+  .panel .error { color: #b3261e; margin-top: .5rem; font-weight: 700; }
+  .panel .ok { color: #137a3d; margin-top: .5rem; font-weight: 800; }
+  .panel-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .panel-nav a {
+    padding: 8px 16px; border-radius: 999px; border: 2px solid #f6c9d4;
+    background: #fff; color: #c24e74; font-weight: 900; font-size: 13.5px; text-decoration: none;
+  }
+  .panel form label { display: block; font-weight: 900; font-size: 14px; margin-top: 14px; }
+  .panel form input, .panel form textarea, .panel form select {
+    display: block; width: 100%; margin-top: 6px; padding: 12px 16px; border-radius: 14px;
+    border: 2px solid #f6c9d4; font-family: inherit; font-size: 15px; color: #4a2b33; background: #fff;
+  }
+  .panel form input:focus, .panel form textarea:focus, .panel form select:focus { outline: none; border-color: #d96a8b; }
+  .panel .ayuda { color: #7a5a64; font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .tarjeta-panel {
+    background: #fff; border: 1px solid #f3dbe1; border-radius: 18px;
+    padding: 16px 18px; margin-top: 14px; box-shadow: 0 6px 24px rgba(194,78,116,.10);
+  }
+  .tarjeta-panel .cab { font-weight: 900; }
+  .tarjeta-panel .meta { color: #8a6a72; font-size: 13px; font-weight: 700; }
+  .tarjeta-panel p { margin: 8px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .acciones button, .btn-panel {
+    padding: 10px 18px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    font-weight: 900; font-size: 14px; border: 2px solid #f6c9d4; background: #fff; color: #c24e74;
+    min-height: 44px;
+  }
+  .acciones button.principal, .btn-panel.principal { background: #d96a8b; border-color: #d96a8b; color: #fff; }
+  .acciones button.peligro { border-color: #f0b8b8; color: #b3261e; }
+  .acciones button:disabled, .btn-panel:disabled { opacity: .55; cursor: default; }
+  .chip-estado {
+    display: inline-block; padding: 2px 12px; border-radius: 999px; margin-left: 8px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; vertical-align: middle;
+  }
+  .chip-estado.abierto, .chip-estado.publico { background: #e3f7ea; color: #137a3d; }
+  .chip-estado.cerrado, .chip-estado.oculto { background: #fdeef3; color: #8a6a72; }
+  .chip-estado.revision { background: #fff3d6; color: #8a6100; }
+  .foto-previa { max-width: 220px; border-radius: 14px; margin-top: 10px; }
+  .palabra-chip {
+    display: inline-flex; align-items: center; gap: 8px; margin: 6px 6px 0 0;
+    padding: 7px 8px 7px 14px; border-radius: 999px; background: #fdeef3;
+    color: #c24e74; font-weight: 900; font-size: 14px;
+  }
+  .palabra-chip button {
+    border: none; background: #fff; color: #b3261e; border-radius: 50%;
+    width: 26px; height: 26px; cursor: pointer; font-weight: 900;
+  }
+  .fila-form { display: flex; gap: 8px; margin-top: 14px; }
+  .fila-form input { flex: 1; min-width: 0; }
+  .prod-mini { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; float: left; margin-right: 14px; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <p class="etiqueta">Solo para el taller</p>
+  <h1>Panel del taller</h1>
+  <p class="nota">Desde aquí controlas todo: comentarios, eventos, productos nuevos, el filtro de palabras y las estadísticas. Esta página no está enlazada en el sitio ni sale en buscadores.</p>
+
+  <!-- Entrada -->
+  <div id="panel-login" hidden>
+    <h2>Entra con tu cuenta del taller</h2>
+    <p class="nota">La cuenta del taller es la registrada con tu correo <b>alaincruz446@gmail.com</b>. Si todavía no la has creado, créala primero en el sitio con el botón «Entrar» y vuelve aquí.</p>
+    <form id="form-login">
+      <label>Correo<input type="email" id="login-correo" required autocomplete="email" value="alaincruz446@gmail.com"></label>
+      <label>Contraseña<input type="password" id="login-clave" required autocomplete="current-password" placeholder="Tu contraseña"></label>
+      <p class="error" id="login-error" hidden></p>
+      <p><button class="btn-panel principal" type="submit">Entrar al panel</button></p>
+    </form>
+  </div>
+  <p class="nota" id="panel-cargando">Cargando el panel…</p>
+
+  <div id="panel-contenido" hidden>
+    <p class="nota">Sesión de <b id="panel-usuario"></b> · <button class="btn-panel" id="panel-salir" type="button" style="min-height:36px;padding:6px 14px">Cerrar sesión</button>
+    <button class="btn-panel" id="panel-actualizar" type="button" style="min-height:36px;padding:6px 14px">Actualizar datos</button></p>
+    <nav class="panel-nav" aria-label="Secciones del panel">
+      <a href="#sec-resumen">Resumen</a>
+      <a href="#sec-moderacion">Comentarios</a>
+      <a href="#sec-eventos">Eventos</a>
+      <a href="#sec-productos">Productos</a>
+      <a href="#sec-filtro">Filtro</a>
+      <a href="#sec-estadisticas">Estadísticas</a>
+    </nav>
+
+    <!-- Resumen de lo nuevo -->
+    <h2 id="sec-resumen">Resumen</h2>
+    <div id="datos-resumen"></div>
+    <div id="datos-detalle"></div>
+
+    <!-- Moderación -->
+    <h2 id="sec-moderacion">Comentarios</h2>
+    <p class="nota">Los comentarios se publican al momento. Si uno trae una palabra del filtro, queda <b>en revisión</b>: lo ve quien lo publicó, pero no el público, hasta que decidas. <b>Ocultar</b> hace lo mismo sin que la persona se entere; <b>Eliminar</b> lo borra para todos.</p>
+    <h3>En revisión <span id="mod-revision-n"></span></h3>
+    <div id="mod-revision"></div>
+    <h3>Ocultos <span id="mod-ocultos-n"></span></h3>
+    <div id="mod-ocultos"></div>
+    <h3>Últimos publicados</h3>
+    <div id="mod-publicos"></div>
+
+    <!-- Eventos -->
+    <h2 id="sec-eventos">Eventos</h2>
+    <p class="nota">Crea un evento (cajitas sorpresa, una rifa, una edición especial…). Mientras esté abierto, la gente puede comentar. Al cerrarlo ya nadie comenta, pero queda visible con sus comentarios en «Eventos anteriores».</p>
+    <form id="form-evento" class="tarjeta-panel">
+      <div class="cab" id="evento-form-titulo">Nuevo evento</div>
+      <label>Título<input type="text" id="ev-titulo" required maxlength="80" placeholder="Ej.: Cajitas sorpresa de diciembre"></label>
+      <label>Explicación<textarea id="ev-descripcion" rows="4" maxlength="1000" placeholder="Qué es, qué puede salir, cómo se pide, cuándo se recoge…"></textarea></label>
+      <label>Texto del botón de WhatsApp<input type="text" id="ev-cta-texto" maxlength="40" placeholder="Pedir mi cajita por WhatsApp"></label>
+      <label>Mensaje que llega por WhatsApp <span class="ayuda">(si lo dejas vacío, se escribe solo con el título)</span><input type="text" id="ev-cta-mensaje" maxlength="200" placeholder="Hola Amélie, quiero una cajita sorpresa."></label>
+      <label>Foto del evento <span class="ayuda">(opcional)</span><input type="file" id="ev-foto" accept="image/*"></label>
+      <img class="foto-previa" id="ev-foto-previa" alt="" hidden>
+      <p class="error" id="ev-error" hidden></p>
+      <p class="ok" id="ev-ok" hidden></p>
+      <div class="acciones">
+        <button class="principal" type="submit" id="ev-guardar">Crear evento</button>
+        <button type="button" id="ev-cancelar" hidden>Cancelar edición</button>
+      </div>
+    </form>
+    <div id="eventos-lista-panel"></div>
+
+    <!-- Productos -->
+    <h2 id="sec-productos">Productos</h2>
+    <p class="nota">Añade una pieza nueva al catálogo con esta plantilla: foto, nombre, categoría y descripción. Sale al momento en el catálogo y en Novedades, con su corazón y sus comentarios. La foto se reduce sola antes de subirse, para que el sitio siga ligero.</p>
+    <form id="form-producto" class="tarjeta-panel">
+      <div class="cab" id="prod-form-titulo">Nueva pieza</div>
+      <label>Foto de la pieza<input type="file" id="prod-foto" accept="image/*"></label>
+      <img class="foto-previa" id="prod-foto-previa" alt="" hidden>
+      <label>Nombre<input type="text" id="prod-titulo" required maxlength="80" placeholder="Ej.: Llavero de capibara con bufanda"></label>
+      <label>Categoría
+        <select id="prod-categoria">
+          <option value="amigurumis|Amigurumis">Amigurumis</option>
+          <option value="ramos|Ramos eternos">Ramos eternos</option>
+          <option value="aretes|Aretes">Aretes</option>
+          <option value="llaveros|Llaveros">Llaveros</option>
+          <option value="gorros|Gorros">Gorros</option>
+          <option value="bolsos|Bolsos">Bolsos</option>
+          <option value="patucos|Patucos">Patucos</option>
+          <option value="accesorios|Accesorios">Accesorios</option>
+          <option value="otra">Otra categoría…</option>
+        </select>
+      </label>
+      <label id="prod-categoria-otra-caja" hidden>Nombre de la categoría nueva<input type="text" id="prod-categoria-otra" maxlength="40" placeholder="Ej.: Diademas"></label>
+      <label>Descripción<textarea id="prod-descripcion" rows="3" maxlength="600" placeholder="Qué es, para quién, qué se puede personalizar…"></textarea></label>
+      <label>Tamaño <span class="ayuda">(opcional, ej.: 8 cm de alto)</span><input type="text" id="prod-tamano" maxlength="60" placeholder="Ej.: 8 cm de alto"></label>
+      <p class="error" id="prod-error" hidden></p>
+      <p class="ok" id="prod-ok" hidden></p>
+      <div class="acciones">
+        <button class="principal" type="submit" id="prod-guardar">Publicar pieza</button>
+        <button type="button" id="prod-cancelar" hidden>Cancelar edición</button>
+      </div>
+    </form>
+    <h3>Piezas añadidas desde el panel</h3>
+    <div id="productos-lista-panel"></div>
+
+    <!-- Filtro -->
+    <h2 id="sec-filtro">Filtro de palabras</h2>
+    <p class="nota">Si un comentario trae una de estas palabras o frases, no sale al público hasta que lo apruebes en Comentarios. La persona que lo publicó sí lo ve, como si nada.</p>
+    <div id="filtro-lista"></div>
+    <form id="form-filtro" class="fila-form">
+      <input type="text" id="filtro-nueva" maxlength="60" placeholder="Palabra o frase a filtrar" aria-label="Palabra o frase a filtrar">
+      <button class="btn-panel principal" type="submit">Añadir</button>
+    </form>
+
+    <!-- Estadísticas (las de antes, ahora dentro del panel) -->
+    <h2 id="sec-estadisticas">Estadísticas de visitas</h2>
+    <p class="nota">Qué tocan las visitas: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan.</p>
+    <p class="error" id="carga-error" hidden>No se pudieron cargar las estadísticas. Revisa la conexión y toca «Actualizar datos».</p>
+    <p class="nota" id="cargando">Cargando estadísticas…</p>
+    <div id="contenido" hidden>
+      <div id="resumen"></div>
+      <h2>Qué hacer</h2>
+      <div id="que-hacer"></div>
+      <h2>Embudo de venta</h2>
+      <p class="nota">Dispositivos distintos en cada paso y qué parte pasa al siguiente. El código de dispositivo existe desde el 4 de diciembre; los toques anteriores no cuentan en el embudo.</p>
+      <div id="embudo"></div>
+      <h2>Piezas que venden o interesan</h2>
+      <p class="nota">Conversión: toques de WhatsApp por cada 100 vistas.</p>
+      <div id="piezas-venden"></div>
+      <h2>Se ven mucho y nadie pregunta</h2>
+      <p class="nota">Vistas sin ningún toque de WhatsApp: señal de revisar foto, título o descripción.</p>
+      <div id="vistas-sin-wa"></div>
+      <h2>Categorías que funcionan</h2>
+      <div id="categorias"></div>
+      <h2>Origen que vende</h2>
+      <p class="nota">De dónde llega la gente y hasta dónde llega: entraron, abrieron una pieza y preguntaron por WhatsApp. «directo» es entrar sin enlace de otra página. Con enlaces con ?utm_source=facebook&amp;utm_campaign=nombre-del-grupo se distingue además de qué grupo vino cada visita.</p>
+      <div id="origenes"></div>
+      <h2>Tendencia por día (últimos 30 días)</h2>
+      <div id="tendencia"></div>
+      <h2>Hora del día</h2>
+      <p class="nota">Actividad por hora de Cuba, para saber cuándo publicar.</p>
+      <div id="por-hora"></div>
+      <h2>Piezas sin interés y Novedades</h2>
+      <div id="sin-interes"></div>
+      <div id="novedades"></div>
+      <h2>Lo más preguntado por WhatsApp</h2>
+      <div id="wa-pieza"></div>
+      <h2>Por botón de WhatsApp</h2>
+      <div id="wa-boton"></div>
+      <h2>Piezas más abiertas (foto grande)</h2>
+      <div id="abiertas"></div>
+      <h2>Piezas más vistas en el catálogo</h2>
+      <div id="vistas"></div>
+      <h2>Categorías que más se filtran</h2>
+      <div id="filtros"></div>
+      <h2>Lo que buscan</h2>
+      <div id="busquedas"></div>
+      <h2>Hasta dónde llegan</h2>
+      <div id="scroll"></div>
+      <h2>Unirse al grupo</h2>
+      <div id="grupo"></div>
+      <h2>Por día (últimos 30 días)</h2>
+      <div id="por-dia"></div>
+      <h2>Dispositivos distintos</h2>
+      <p class="nota">Cada teléfono o computadora guarda un código anónimo en su navegador: eso es lo que cuenta un dispositivo, aunque varias personas compartan la misma IP. La IP nunca se guarda, solo un código hecho con ella.</p>
+      <div id="por-dispositivo"></div>
+      <h2>Tamaño de pantalla</h2>
+      <div id="por-pantalla"></div>
+      <h2>Idioma del teléfono</h2>
+      <div id="por-idioma"></div>
+      <h2>De dónde vienen</h2>
+      <div id="por-origen"></div>
+      <h2>Dispositivos distintos por día (últimos 30 días)</h2>
+      <div id="visitantes-por-dia"></div>
+      <p class="nota" style="margin-top:2rem">Los datos empiezan el 3 de diciembre de 2026, cuando se encendió el registro.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SUPA = "https://cjquipvwiccvimfyujxw.supabase.co";
+  var SUPA_CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k";
+  var sesion = null;
+  var datos = { perfiles: [], comentarios: [], likes: [], eventos: [], productos: [], filtro: [] };
+  var slugsCatalogo = {};
+  var editandoEvento = null;
+  var editandoProducto = null;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, clase, texto) {
+    var e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function supaFetch(ruta, opciones) {
+    opciones = opciones || {};
+    var cab = {
+      "apikey": SUPA_CLAVE,
+      "Authorization": "Bearer " + (sesion ? sesion.token : SUPA_CLAVE),
+      "Content-Type": "application/json"
+    };
+    if (opciones.prefer) cab["Prefer"] = opciones.prefer;
+    return fetch(SUPA + ruta, {
+      method: opciones.method || "GET",
+      headers: cab,
+      body: opciones.body ? JSON.stringify(opciones.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) { /* sin json */ }
+        if (!r.ok) { var err = new Error("supabase " + r.status); err.datos = d; throw err; }
+        return d;
+      });
+    });
+  }
+  function guardarSesion() {
+    try {
+      if (sesion) localStorage.setItem("amelies-sesion", JSON.stringify(sesion));
+      else localStorage.removeItem("amelies-sesion");
+    } catch (e) { /* en memoria */ }
+  }
+  function slugify(t) {
+    return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "pieza";
+  }
+  function slugUnico(base, usados) {
+    var s = base, n = 2;
+    while (usados[s]) { s = base + "-" + n; n++; }
+    return s;
+  }
+  function fecha(iso) {
+    try { return new Date(iso).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+
+  /* ----- foto: reducir en el teléfono y subir a Supabase ----- */
+  function reducirFoto(archivo) {
+    return new Promise(function (resolver, rechazar) {
+      var img = new Image();
+      var url = URL.createObjectURL(archivo);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var max = 1000;
+        var escala = Math.min(1, max / Math.max(img.width, img.height));
+        var lienzo = document.createElement("canvas");
+        lienzo.width = Math.round(img.width * escala);
+        lienzo.height = Math.round(img.height * escala);
+        lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        lienzo.toBlob(function (blob) {
+          if (blob) resolver(blob); else rechazar(new Error("foto"));
+        }, "image/jpeg", 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rechazar(new Error("foto")); };
+      img.src = url;
+    });
+  }
+  function subirFoto(archivo, nombreBase) {
+    return reducirFoto(archivo).then(function (blob) {
+      var nombre = nombreBase + "-" + Date.now() + ".jpg";
+      return fetch(SUPA + "/storage/v1/object/fotos/" + nombre, {
+        method: "POST",
+        headers: {
+          "apikey": SUPA_CLAVE,
+          "Authorization": "Bearer " + sesion.token,
+          "Content-Type": "image/jpeg"
+        },
+        body: blob
+      }).then(function (r) {
+        if (!r.ok) throw new Error("subida " + r.status);
+        return SUPA + "/storage/v1/object/public/fotos/" + nombre;
+      });
+    });
+  }
+  function borrarFoto(url) {
+    var marca = "/storage/v1/object/public/fotos/";
+    var i = (url || "").indexOf(marca);
+    if (i === -1) return Promise.resolve();
+    var nombre = url.slice(i + marca.length);
+    return supaFetch("/storage/v1/object/fotos", {
+      method: "DELETE", body: { prefixes: [nombre] }
+    }).catch(function () { /* si no se borra, no pasa nada grave */ });
+  }
+  function previaFoto(input, img) {
+    input.addEventListener("change", function () {
+      if (input.files && input.files[0]) {
+        img.src = URL.createObjectURL(input.files[0]);
+        img.hidden = false;
+      }
+    });
+  }
+
+  /* ----- entrada ----- */
+  function mostrarLogin(mensaje) {
+    $("panel-cargando").hidden = true;
+    $("panel-contenido").hidden = true;
+    $("panel-login").hidden = false;
+    if (mensaje) {
+      var e = $("login-error");
+      e.textContent = mensaje;
+      e.hidden = false;
+    }
+  }
+  function comprobarAdmin() {
+    /* solo la cuenta del taller puede leer la lista del filtro */
+    return supaFetch("/rest/v1/palabras_filtro?select=palabra&limit=1")
+      .then(function (filas) { return !!(filas && filas.length); })
+      .catch(function () { return false; });
+  }
+  function entrar() {
+    return comprobarAdmin().then(function (esAdmin) {
+      if (!esAdmin) {
+        mostrarLogin("Esa cuenta no es la del taller. Entra con alaincruz446@gmail.com.");
+        return;
+      }
+      $("panel-cargando").hidden = true;
+      $("panel-login").hidden = true;
+      $("panel-contenido").hidden = false;
+      $("panel-usuario").textContent = "@" + (sesion.usuario || "");
+      cargarTodo();
+      if (window.cargarEstadisticas) window.cargarEstadisticas();
+    });
+  }
+  function iniciar() {
+    try {
+      var cruda = localStorage.getItem("amelies-sesion");
+      if (cruda) sesion = JSON.parse(cruda);
+    } catch (e) { sesion = null; }
+    var seguir = function () {
+      if (sesion) entrar();
+      else mostrarLogin();
+    };
+    if (sesion && sesion.expira - Date.now() < 5 * 60 * 1000) {
+      supaFetch("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST", body: { refresh_token: sesion.refresh }
+      }).then(function (d) {
+        sesion.token = d.access_token;
+        sesion.refresh = d.refresh_token;
+        sesion.expira = Date.now() + (d.expires_in || 3600) * 1000;
+        guardarSesion();
+        seguir();
+      }).catch(function () { sesion = null; guardarSesion(); seguir(); });
+    } else seguir();
+
+    $("form-login").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var error = $("login-error");
+      error.hidden = true;
+      supaFetch("/auth/v1/token?grant_type=password", {
+        method: "POST",
+        body: { email: $("login-correo").value.trim().toLowerCase(), password: $("login-clave").value }
+      }).then(function (d) {
+        sesion = {
+          token: d.access_token, refresh: d.refresh_token,
+          expira: Date.now() + (d.expires_in || 3600) * 1000,
+          id: d.user.id, usuario: ""
+        };
+        guardarSesion();
+        return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
+      }).then(function (filas) {
+        if (filas && filas[0]) { sesion.usuario = filas[0].usuario; guardarSesion(); }
+        entrar();
+      }).catch(function () {
+        error.textContent = "Correo o contraseña incorrectos. Si aún no tienes la cuenta, créala primero en el sitio.";
+        error.hidden = false;
+      });
+    });
+    $("panel-salir").addEventListener("click", function () {
+      if (sesion) supaFetch("/auth/v1/logout", { method: "POST" }).catch(function () {});
+      sesion = null;
+      guardarSesion();
+      mostrarLogin();
+    });
+    $("panel-actualizar").addEventListener("click", function () {
+      cargarTodo();
+      if (window.cargarEstadisticas) window.cargarEstadisticas();
+    });
+    atarFormularios();
+    /* slugs ya usados por el catálogo fijo, para no repetir al crear piezas */
+    fetch("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
+      (cat.categorias || []).forEach(function (c) {
+        (c.fotos || []).forEach(function (f) { if (f.slug) slugsCatalogo[f.slug] = true; });
+      });
+    }).catch(function () {});
+  }
+
+  /* ----- cargar y pintar todo ----- */
+  function cargarTodo() {
+    Promise.all([
+      supaFetch("/rest/v1/perfiles?select=id,usuario,creado_en&order=creado_en.desc"),
+      supaFetch("/rest/v1/comentarios?select=id,pieza,evento_id,texto,estado,creado_en,perfiles(usuario)&order=creado_en.desc&limit=300"),
+      supaFetch("/rest/v1/conteos_me_gusta?select=pieza,n&order=n.desc"),
+      supaFetch("/rest/v1/eventos?select=*&order=creado_en.desc"),
+      supaFetch("/rest/v1/productos?select=*&order=creado_en.desc"),
+      supaFetch("/rest/v1/palabras_filtro?select=palabra&order=palabra.asc")
+    ]).then(function (r) {
+      datos = { perfiles: r[0] || [], comentarios: r[1] || [], likes: r[2] || [], eventos: r[3] || [], productos: r[4] || [], filtro: r[5] || [] };
+      pintarResumen();
+      pintarModeracion();
+      pintarEventos();
+      pintarProductos();
+      pintarFiltro();
+    }).catch(function () {
+      $("datos-resumen").innerHTML = '<p class="error">No se pudieron cargar los datos. Revisa la conexión y toca «Actualizar datos».</p>';
+    });
+  }
+  function tituloEvento(id) {
+    var ev = datos.eventos.filter(function (e) { return e.id === id; })[0];
+    return ev ? ev.titulo : "evento";
+  }
+  function pintarResumen() {
+    var enRevision = datos.comentarios.filter(function (c) { return c.estado === "revision"; }).length;
+    var ocultos = datos.comentarios.filter(function (c) { return c.estado === "oculto"; }).length;
+    var totalLikes = datos.likes.reduce(function (s, f) { return s + f.n; }, 0);
+    var abiertos = datos.eventos.filter(function (e) { return e.estado === "abierto"; }).length;
+    function caja(n, texto) { return '<div class="caja"><b>' + n + "</b>" + texto + "</div>"; }
+    $("datos-resumen").innerHTML = '<div class="resumen">' +
+      caja(datos.perfiles.length, "cuentas creadas") +
+      caja(datos.comentarios.length, "comentarios") +
+      caja(enRevision, "en revisión") +
+      caja(ocultos, "ocultos") +
+      caja(totalLikes, "me gusta") +
+      caja(abiertos, "eventos abiertos") +
+      caja(datos.productos.length, "piezas del panel") +
+      "</div>";
+    var html = "";
+    if (datos.likes.length) {
+      html += '<p class="periodo">Lo que más gusta (corazones)</p><table><tbody>' +
+        datos.likes.slice(0, 10).map(function (f) {
+          var nombre = f.pieza.indexOf("evento:") === 0 ? "Evento: " + f.pieza.slice(7) : f.pieza;
+          return "<tr><td>" + nombre + "</td><td>♥ " + f.n + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+    if (datos.eventos.length) {
+      html += '<p class="periodo">Comentarios por evento</p><table><tbody>' +
+        datos.eventos.map(function (ev) {
+          var n = datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length;
+          return "<tr><td>" + ev.titulo + " (" + ev.estado + ")</td><td>" + n + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+    if (datos.perfiles.length) {
+      html += '<p class="periodo">Cuentas más nuevas</p><p class="nota">' +
+        datos.perfiles.slice(0, 10).map(function (p) { return "@" + p.usuario; }).join(", ") + "</p>";
+    }
+    $("datos-detalle").innerHTML = html || '<p class="vacio">Todavía no hay cuentas, comentarios ni me gusta. En cuanto la gente empiece, aquí se verá todo.</p>';
+  }
+
+  /* ----- moderación ----- */
+  function tarjetaComentario(c) {
+    var caja = el("div", "tarjeta-panel");
+    var donde = c.evento_id ? "Evento: " + tituloEvento(c.evento_id) : "Pieza: " + c.pieza;
+    var cab = el("div", "cab", "@" + ((c.perfiles && c.perfiles.usuario) || "alguien"));
+    var chip = el("span", "chip-estado " + c.estado,
+      c.estado === "revision" ? "en revisión" : c.estado);
+    cab.appendChild(chip);
+    caja.appendChild(cab);
+    caja.appendChild(el("div", "meta", donde + " · " + fecha(c.creado_en)));
+    caja.appendChild(el("p", null, c.texto));
+    var acciones = el("div", "acciones");
+    function boton(texto, clase, accion) {
+      var b = el("button", clase, texto);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        accion().then(cargarTodo).catch(function () { b.disabled = false; });
+      });
+      acciones.appendChild(b);
+    }
+    function cambiarEstado(estado) {
+      return supaFetch("/rest/v1/comentarios?id=eq." + c.id, {
+        method: "PATCH", body: { estado: estado }
+      });
+    }
+    if (c.estado !== "publico") boton("Publicar", "principal", function () { return cambiarEstado("publico"); });
+    if (c.estado !== "oculto") boton("Ocultar", null, function () { return cambiarEstado("oculto"); });
+    boton("Eliminar", "peligro", function () {
+      if (!window.confirm("¿Eliminar este comentario para todos?")) return Promise.reject(new Error("no"));
+      return supaFetch("/rest/v1/comentarios?id=eq." + c.id, { method: "DELETE" });
+    });
+    caja.appendChild(acciones);
+    return caja;
+  }
+  function pintarModeracion() {
+    var revision = datos.comentarios.filter(function (c) { return c.estado === "revision"; });
+    var ocultos = datos.comentarios.filter(function (c) { return c.estado === "oculto"; });
+    var publicos = datos.comentarios.filter(function (c) { return c.estado === "publico"; }).slice(0, 30);
+    $("mod-revision-n").textContent = revision.length ? "(" + revision.length + ")" : "";
+    $("mod-ocultos-n").textContent = ocultos.length ? "(" + ocultos.length + ")" : "";
+    function llenar(id, lista, vacio) {
+      var cont = $(id);
+      cont.innerHTML = "";
+      if (!lista.length) cont.appendChild(el("p", "vacio", vacio));
+      lista.forEach(function (c) { cont.appendChild(tarjetaComentario(c)); });
+    }
+    llenar("mod-revision", revision, "Nada en revisión. El filtro no ha detenido ningún comentario.");
+    llenar("mod-ocultos", ocultos, "No hay comentarios ocultos.");
+    llenar("mod-publicos", publicos, "Todavía no hay comentarios publicados.");
+  }
+
+  /* ----- eventos ----- */
+  function pintarEventos() {
+    var cont = $("eventos-lista-panel");
+    cont.innerHTML = "";
+    if (!datos.eventos.length) {
+      cont.appendChild(el("p", "vacio", "Todavía no hay eventos. Crea el primero arriba, por ejemplo el de las cajitas sorpresa."));
+      return;
+    }
+    datos.eventos.forEach(function (ev) {
+      var caja = el("div", "tarjeta-panel");
+      var cab = el("div", "cab", ev.titulo);
+      cab.appendChild(el("span", "chip-estado " + ev.estado, ev.estado));
+      caja.appendChild(cab);
+      var n = datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length;
+      caja.appendChild(el("div", "meta", "Creado el " + fecha(ev.creado_en) + " · " + n + " comentarios"));
+      if (ev.descripcion) caja.appendChild(el("p", null, ev.descripcion));
+      var acciones = el("div", "acciones");
+      function boton(texto, clase, accion) {
+        var b = el("button", clase, texto);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          accion().then(cargarTodo).catch(function () { b.disabled = false; });
+        });
+        acciones.appendChild(b);
+      }
+      if (ev.estado === "abierto") {
+        boton("Cerrar evento", "principal", function () {
+          return supaFetch("/rest/v1/eventos?id=eq." + ev.id, {
+            method: "PATCH", body: { estado: "cerrado", cerrado_en: new Date().toISOString() }
+          });
+        });
+      } else {
+        boton("Reabrir evento", null, function () {
+          return supaFetch("/rest/v1/eventos?id=eq." + ev.id, {
+            method: "PATCH", body: { estado: "abierto", cerrado_en: null }
+          });
+        });
+      }
+      var editar = el("button", null, "Editar");
+      editar.type = "button";
+      editar.addEventListener("click", function () {
+        editandoEvento = ev;
+        $("evento-form-titulo").textContent = "Editar evento";
+        $("ev-titulo").value = ev.titulo;
+        $("ev-descripcion").value = ev.descripcion || "";
+        $("ev-cta-texto").value = ev.cta_texto || "";
+        $("ev-cta-mensaje").value = ev.cta_mensaje || "";
+        $("ev-guardar").textContent = "Guardar cambios";
+        $("ev-cancelar").hidden = false;
+        $("form-evento").scrollIntoView({ behavior: "smooth" });
+      });
+      acciones.appendChild(editar);
+      boton("Eliminar", "peligro", function () {
+        if (!window.confirm("¿Eliminar el evento «" + ev.titulo + "» con todos sus comentarios?")) return Promise.reject(new Error("no"));
+        return supaFetch("/rest/v1/eventos?id=eq." + ev.id, { method: "DELETE" })
+          .then(function () { return borrarFoto(ev.imagen); });
+      });
+      caja.appendChild(acciones);
+      cont.appendChild(caja);
+    });
+  }
+
+  /* ----- productos ----- */
+  function pintarProductos() {
+    var cont = $("productos-lista-panel");
+    cont.innerHTML = "";
+    if (!datos.productos.length) {
+      cont.appendChild(el("p", "vacio", "Todavía no has añadido piezas desde el panel. Las 101 del catálogo fijo siguen como siempre."));
+      return;
+    }
+    datos.productos.forEach(function (p) {
+      var caja = el("div", "tarjeta-panel");
+      var img = el("img", "prod-mini");
+      img.src = p.foto_url;
+      img.alt = p.titulo;
+      caja.appendChild(img);
+      var cab = el("div", "cab", p.titulo);
+      cab.appendChild(el("span", "chip-estado " + (p.activo ? "abierto" : "cerrado"), p.activo ? "visible" : "oculta"));
+      caja.appendChild(cab);
+      caja.appendChild(el("div", "meta", p.categoria_nombre + (p.tamano ? " · " + p.tamano : "") + " · " + fecha(p.creado_en)));
+      if (p.descripcion) caja.appendChild(el("p", null, p.descripcion));
+      var acciones = el("div", "acciones");
+      acciones.style.clear = "both";
+      function boton(texto, clase, accion) {
+        var b = el("button", clase, texto);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          accion().then(cargarTodo).catch(function () { b.disabled = false; });
+        });
+        acciones.appendChild(b);
+      }
+      boton(p.activo ? "Ocultar del catálogo" : "Mostrar en el catálogo", null, function () {
+        return supaFetch("/rest/v1/productos?id=eq." + p.id, {
+          method: "PATCH", body: { activo: !p.activo }
+        });
+      });
+      var editar = el("button", null, "Editar");
+      editar.type = "button";
+      editar.addEventListener("click", function () {
+        editandoProducto = p;
+        $("prod-form-titulo").textContent = "Editar pieza";
+        $("prod-titulo").value = p.titulo;
+        $("prod-descripcion").value = p.descripcion || "";
+        $("prod-tamano").value = p.tamano || "";
+        var sel = $("prod-categoria");
+        var valor = p.categoria_slug + "|" + p.categoria_nombre;
+        var existe = Array.prototype.some.call(sel.options, function (o) { return o.value === valor; });
+        sel.value = existe ? valor : "otra";
+        $("prod-categoria-otra-caja").hidden = existe;
+        if (!existe) $("prod-categoria-otra").value = p.categoria_nombre;
+        var previa = $("prod-foto-previa");
+        previa.src = p.foto_url;
+        previa.hidden = false;
+        $("prod-guardar").textContent = "Guardar cambios";
+        $("prod-cancelar").hidden = false;
+        $("form-producto").scrollIntoView({ behavior: "smooth" });
+      });
+      acciones.appendChild(editar);
+      boton("Eliminar", "peligro", function () {
+        if (!window.confirm("¿Eliminar la pieza «" + p.titulo + "» del catálogo?")) return Promise.reject(new Error("no"));
+        return supaFetch("/rest/v1/productos?id=eq." + p.id, { method: "DELETE" })
+          .then(function () { return borrarFoto(p.foto_url); });
+      });
+      caja.appendChild(acciones);
+      cont.appendChild(caja);
+    });
+  }
+
+  /* ----- filtro ----- */
+  function pintarFiltro() {
+    var cont = $("filtro-lista");
+    cont.innerHTML = "";
+    if (!datos.filtro.length) {
+      cont.appendChild(el("p", "vacio", "La lista está vacía: ningún comentario se detendrá."));
+      return;
+    }
+    datos.filtro.forEach(function (f) {
+      var chip = el("span", "palabra-chip", f.palabra);
+      var quitar = el("button", null, "✕");
+      quitar.type = "button";
+      quitar.setAttribute("aria-label", "Quitar " + f.palabra + " del filtro");
+      quitar.addEventListener("click", function () {
+        supaFetch("/rest/v1/palabras_filtro?palabra=eq." + encodeURIComponent(f.palabra), { method: "DELETE" })
+          .then(cargarTodo).catch(function () {});
+      });
+      chip.appendChild(quitar);
+      cont.appendChild(chip);
+    });
+  }
+
+  /* ----- formularios ----- */
+  function atarFormularios() {
+    previaFoto($("ev-foto"), $("ev-foto-previa"));
+    previaFoto($("prod-foto"), $("prod-foto-previa"));
+    $("prod-categoria").addEventListener("change", function () {
+      $("prod-categoria-otra-caja").hidden = this.value !== "otra";
+    });
+
+    $("form-filtro").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var palabra = $("filtro-nueva").value.trim().toLowerCase();
+      if (!palabra) return;
+      supaFetch("/rest/v1/palabras_filtro", { method: "POST", body: { palabra: palabra } })
+        .then(function () { $("filtro-nueva").value = ""; cargarTodo(); })
+        .catch(function () {});
+    });
+
+    function limpiarEvento() {
+      editandoEvento = null;
+      $("form-evento").reset();
+      $("ev-foto-previa").hidden = true;
+      $("evento-form-titulo").textContent = "Nuevo evento";
+      $("ev-guardar").textContent = "Crear evento";
+      $("ev-cancelar").hidden = true;
+    }
+    $("ev-cancelar").addEventListener("click", limpiarEvento);
+    $("form-evento").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var error = $("ev-error"), ok = $("ev-ok"), guardar = $("ev-guardar");
+      error.hidden = true; ok.hidden = true;
+      guardar.disabled = true;
+      var titulo = $("ev-titulo").value.trim();
+      var cuerpo = {
+        titulo: titulo,
+        descripcion: $("ev-descripcion").value.trim(),
+        cta_texto: $("ev-cta-texto").value.trim() || "Pedir por WhatsApp",
+        cta_mensaje: $("ev-cta-mensaje").value.trim()
+      };
+      var archivo = $("ev-foto").files && $("ev-foto").files[0];
+      var promesa = archivo
+        ? subirFoto(archivo, "evento-" + slugify(titulo)).then(function (url) { cuerpo.imagen = url; })
+        : Promise.resolve();
+      promesa.then(function () {
+        if (editandoEvento) {
+          return supaFetch("/rest/v1/eventos?id=eq." + editandoEvento.id, { method: "PATCH", body: cuerpo });
+        }
+        var usados = {};
+        datos.eventos.forEach(function (e) { usados[e.slug] = true; });
+        cuerpo.slug = slugUnico(slugify(titulo), usados);
+        return supaFetch("/rest/v1/eventos", { method: "POST", body: cuerpo });
+      }).then(function () {
+        guardar.disabled = false;
+        ok.textContent = editandoEvento ? "Evento actualizado." : "Evento creado: ya se ve en la web, abierto para comentarios.";
+        ok.hidden = false;
+        limpiarEvento();
+        cargarTodo();
+      }).catch(function () {
+        guardar.disabled = false;
+        error.textContent = "No se pudo guardar el evento. Revisa la conexión y prueba de nuevo.";
+        error.hidden = false;
+      });
+    });
+
+    function limpiarProducto() {
+      editandoProducto = null;
+      $("form-producto").reset();
+      $("prod-foto-previa").hidden = true;
+      $("prod-categoria-otra-caja").hidden = true;
+      $("prod-form-titulo").textContent = "Nueva pieza";
+      $("prod-guardar").textContent = "Publicar pieza";
+      $("prod-cancelar").hidden = true;
+    }
+    $("prod-cancelar").addEventListener("click", limpiarProducto);
+    $("form-producto").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var error = $("prod-error"), ok = $("prod-ok"), guardar = $("prod-guardar");
+      error.hidden = true; ok.hidden = true;
+      var titulo = $("prod-titulo").value.trim();
+      var archivo = $("prod-foto").files && $("prod-foto").files[0];
+      if (!editandoProducto && !archivo) {
+        error.textContent = "Elige la foto de la pieza.";
+        error.hidden = false;
+        return;
+      }
+      var selValor = $("prod-categoria").value;
+      var catSlug, catNombre;
+      if (selValor === "otra") {
+        catNombre = $("prod-categoria-otra").value.trim();
+        if (!catNombre) {
+          error.textContent = "Escribe el nombre de la categoría nueva.";
+          error.hidden = false;
+          return;
+        }
+        catSlug = slugify(catNombre);
+      } else {
+        var partes = selValor.split("|");
+        catSlug = partes[0];
+        catNombre = partes[1];
+      }
+      guardar.disabled = true;
+      var cuerpo = {
+        titulo: titulo,
+        categoria_slug: catSlug,
+        categoria_nombre: catNombre,
+        descripcion: $("prod-descripcion").value.trim(),
+        tamano: $("prod-tamano").value.trim() || null
+      };
+      var promesa = archivo
+        ? subirFoto(archivo, slugify(titulo)).then(function (url) { cuerpo.foto_url = url; })
+        : Promise.resolve();
+      promesa.then(function () {
+        if (editandoProducto) {
+          return supaFetch("/rest/v1/productos?id=eq." + editandoProducto.id, { method: "PATCH", body: cuerpo });
+        }
+        var usados = {};
+        Object.keys(slugsCatalogo).forEach(function (s) { usados[s] = true; });
+        datos.productos.forEach(function (p) { usados[p.slug] = true; });
+        cuerpo.slug = slugUnico(slugify(titulo), usados);
+        return supaFetch("/rest/v1/productos", { method: "POST", body: cuerpo });
+      }).then(function () {
+        guardar.disabled = false;
+        ok.textContent = editandoProducto ? "Pieza actualizada." : "Pieza publicada: ya se ve en el catálogo y en Novedades.";
+        ok.hidden = false;
+        limpiarProducto();
+        cargarTodo();
+      }).catch(function () {
+        guardar.disabled = false;
+        error.textContent = "No se pudo guardar la pieza. Revisa la conexión y prueba de nuevo.";
+        error.hidden = false;
+      });
+    });
+  }
+
+  iniciar();
+})();
+</script>
+
+<script>
+/* Estadísticas de visitas: el mismo código de la página de antes */
+window.cargarEstadisticas = (function () {
+  "use strict";
+  var URL_RESUMEN = "https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen";
+  var BOTONES = {
+    tarjeta: "Botón de la pieza", visor: "Botón de la foto grande",
+    cabecera: "Botón de arriba", hero: "Botón del inicio",
+    cierre: "Botón del final", flotante: "Botón flotante",
+    grupo: "Botón del grupo", "grupo-cierre": "Botón del grupo (final)"
+  };
+  var CATEGORIAS = {
+    todos: "Todas", amigurumis: "Amigurumis", ramos: "Ramos",
+    aretes: "Aretes", llaveros: "Llaveros", gorros: "Gorros",
+    bolsos: "Bolsos", patucos: "Patucos", accesorios: "Accesorios"
+  };
+  function $(id) { return document.getElementById(id); }
+  function texto(t) { return String(t === null || t === undefined ? "" : t); }
+  function tabla(filas, columnas) {
+    if (!filas.length) return '<p class="vacio">Todavía no hay datos aquí.</p>';
+    var html = "<table><thead><tr>";
+    columnas.forEach(function (c) { html += "<th>" + c[0] + "</th>"; });
+    html += "</tr></thead><tbody>";
+    filas.forEach(function (f) {
+      html += "<tr>";
+      columnas.forEach(function (c) { html += "<td>" + texto(c[1](f)) + "</td>"; });
+      html += "</tr>";
+    });
+    return html + "</tbody></table>";
+  }
+  function barras(filas, etiqueta, max) {
+    if (!filas.length) return '<p class="vacio">Todavía no hay datos aquí.</p>';
+    var tope = max || Math.max.apply(null, filas.map(function (f) { return f.n; }));
+    return filas.map(function (f) {
+      var pct = tope ? Math.round((f.n / tope) * 100) : 0;
+      return '<div class="barra-fila"><span class="barra-etiqueta">' + texto(etiqueta(f)) +
+        '</span><span class="barra-externa"><span class="barra-interna" style="width:' + pct + '%"></span></span>' +
+        '<span class="barra-num">' + f.n + "</span></div>";
+    }).join("");
+  }
+  function bloque(titulo, x, dispositivos) {
+    return '<p class="periodo">' + titulo + '</p><div class="resumen">' +
+      '<div class="caja"><b>' + (dispositivos || 0) + "</b>dispositivos distintos</div>" +
+      '<div class="caja"><b>' + ((x && x.wa) || 0) + "</b>toques en WhatsApp</div>" +
+      '<div class="caja"><b>' + ((x && x.total) || 0) + "</b>toques en total</div></div>";
+  }
+  function pintar(d) {
+    var t = d.totales || {};
+    var v = d.visitantes || {};
+    $("resumen").innerHTML =
+      bloque("Hoy", d.hoy, d.hoy && d.hoy.dispositivos) +
+      bloque("Últimos 7 días", d.ultimos7, d.ultimos7 && d.ultimos7.dispositivos) +
+      bloque("Total desde el 3 de diciembre", t, v.dispositivos) +
+      '<p class="nota" style="margin-top:.6rem">' + (v.ips || 0) + " IPs distintas · " +
+      (d.porDia || []).length + " días con actividad</p>";
+    pintarAccionable(d);
+    $("wa-pieza").innerHTML = tabla(d.waPieza || [], [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Toques", function (f) { return f.n; }]
+    ]);
+    $("wa-boton").innerHTML = barras(d.waBoton || [], function (f) { return BOTONES[f.boton] || f.boton; });
+    $("abiertas").innerHTML = tabla(d.masAbiertas || [], [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Veces", function (f) { return f.n; }]
+    ]);
+    $("vistas").innerHTML = tabla(d.masVistas || [], [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Veces", function (f) { return f.n; }]
+    ]);
+    $("filtros").innerHTML = barras(d.filtros || [], function (f) { return CATEGORIAS[f.categoria] || f.categoria; });
+    $("busquedas").innerHTML = tabla(d.busquedas || [], [
+      ["Palabra", function (f) { return f.valor; }],
+      ["Veces", function (f) { return f.n; }]
+    ]);
+    $("scroll").innerHTML = barras(d.scroll || [], function (f) { return "Hasta el " + f.valor + "%"; });
+    $("grupo").innerHTML = barras(d.grupo || [], function (f) { return BOTONES[f.boton] || f.boton; });
+    $("por-dia").innerHTML = barras(d.porDia || [], function (f) { return f.dia.slice(5); });
+    $("por-dispositivo").innerHTML = barras(d.porDispositivo || [], function (f) { return f.valor || "Otro"; });
+    $("por-pantalla").innerHTML = barras(d.porPantalla || [], function (f) { return f.valor; });
+    $("por-idioma").innerHTML = barras(d.porIdioma || [], function (f) { return f.valor; });
+    $("por-origen").innerHTML = barras(d.porOrigen || [], function (f) { return f.valor; });
+    $("visitantes-por-dia").innerHTML = barras(d.visitantesPorDia || [], function (f) { return f.dia.slice(5); });
+    $("cargando").hidden = true;
+    $("carga-error").hidden = true;
+    $("contenido").hidden = false;
+  }
+  function pct(a, b) { return b ? Math.round((a / b) * 100) + "%" : "—"; }
+  function conv(wa, vistas) { return vistas ? Math.round((wa / vistas) * 100) + "%" : "—"; }
+  function pintarAccionable(d) {
+    var piezas = d.piezas || [];
+    var cats = d.categorias || [];
+    var origenes = d.origenes || [];
+    var horas = d.porHora || [];
+    /* Embudo */
+    function embudoHtml(titulo, e) {
+      if (!e) return "";
+      var pasos = [
+        ["Entraron (dispositivos)", e.dispositivos],
+        ["Vieron piezas", e.vieron],
+        ["Abrieron foto grande", e.abrieron],
+        ["Tocaron WhatsApp", e.wa],
+        ["Tocaron unirse al grupo", e.grupo]
+      ];
+      var html = '<p class="periodo">' + titulo + '</p><table><tbody>';
+      pasos.forEach(function (p, i) {
+        var paso = i === 0 ? "" : pct(p[1], pasos[i - 1][1]) + " del paso anterior";
+        html += "<tr><td>" + p[0] + "</td><td>" + p[1] + "</td><td>" + paso + "</td></tr>";
+      });
+      return html + "</tbody></table>";
+    }
+    var emb = d.embudo || {};
+    $("embudo").innerHTML = embudoHtml("Hoy", emb.hoy) + embudoHtml("Últimos 7 días", emb.ultimos7) + embudoHtml("Total", emb.total);
+    /* Piezas */
+    var venden = piezas.filter(function (p) { return p.wa > 0 || p.abiertas > 0; }).slice(0, 15);
+    if (!venden.length) venden = piezas.slice(0, 10);
+    $("piezas-venden").innerHTML = tabla(venden, [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Vistas", function (f) { return f.vistas; }],
+      ["Abiertas", function (f) { return f.abiertas; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Conversión", function (f) { return conv(f.wa, f.vistas); }]
+    ]);
+    var sinWa = piezas.filter(function (p) { return p.wa === 0 && p.vistas >= 3; })
+      .sort(function (a, b) { return b.vistas - a.vistas; }).slice(0, 10);
+    $("vistas-sin-wa").innerHTML = tabla(sinWa, [
+      ["Pieza", function (f) { return f.pieza; }],
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Vistas", function (f) { return f.vistas; }],
+      ["Abiertas", function (f) { return f.abiertas; }]
+    ]);
+    $("categorias").innerHTML = tabla(cats, [
+      ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
+      ["Vistas", function (f) { return f.vistas; }],
+      ["Abiertas", function (f) { return f.abiertas; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Conversión", function (f) { return conv(f.wa, f.vistas); }]
+    ]);
+    $("origenes").innerHTML = tabla(origenes, [
+      ["Origen", function (f) { return f.origen; }],
+      ["Dispositivos", function (f) { return f.dispositivos; }],
+      ["Abrieron pieza", function (f) { return f.abrieron || 0; }],
+      ["Preguntaron", function (f) { return f.preguntaron || 0; }],
+      ["Toques WhatsApp", function (f) { return f.wa; }],
+      ["Conversión", function (f) { return conv(f.wa, f.dispositivos); }]
+    ]);
+    $("tendencia").innerHTML = tabla(d.tendencia || [], [
+      ["Día", function (f) { return f.dia; }],
+      ["Dispositivos", function (f) { return f.dispositivos; }],
+      ["WhatsApp", function (f) { return f.wa; }],
+      ["Toques", function (f) { return f.total; }]
+    ]);
+    $("por-hora").innerHTML = barras(
+      horas.map(function (h) { return { n: h.total, hora: h.hora, wa: h.wa }; }),
+      function (f) { return f.hora + ":00" + (f.wa ? " · WA " + f.wa : ""); });
+    /* Qué hacer */
+    var ideas = [];
+    var totalWa = (d.totales && d.totales.wa) || 0;
+    var disp = (d.visitantes && d.visitantes.dispositivos) || 0;
+    if (disp < 5 || totalWa < 3) {
+      ideas.push("Todavía hay pocos datos (" + disp + " dispositivos con código y " + totalWa + " toques de WhatsApp): las conclusiones de abajo son pistas, no certezas. Lo primero es traer más visitas con las publicaciones diarias.");
+    }
+    var catFuerte = cats.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.vistas - a.vistas); })[0];
+    if (catFuerte) ideas.push("Categoría más fuerte: " + (CATEGORIAS[catFuerte.categoria] || catFuerte.categoria) + " (" + catFuerte.vistas + " vistas, " + catFuerte.wa + " toques de WhatsApp). Publica más piezas de esa categoría.");
+    var estrella = piezas.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.abiertas - a.abiertas) || (b.vistas - a.vistas); })[0];
+    if (estrella) ideas.push("Pieza estrella: " + estrella.pieza + " (" + estrella.vistas + " vistas, " + estrella.abiertas + " abiertas, " + estrella.wa + " WhatsApp). Repítela en las publicaciones y haz variantes.");
+    if (sinWa.length) ideas.push("A revisar: " + sinWa[0].pieza + " se vio " + sinWa[0].vistas + " veces y nadie preguntó. Prueba otra foto principal o un título más claro.");
+    var mejorHora = horas.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.total - a.total); })[0];
+    if (mejorHora) ideas.push("Mejor hora: sobre las " + mejorHora.hora + ":00 (hora de Cuba) hay más actividad" + (mejorHora.wa ? " y toques de WhatsApp" : "") + ". Publica un poco antes de esa hora.");
+    var origenFuerte = origenes.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.dispositivos - a.dispositivos); })[0];
+    if (origenFuerte && origenFuerte.wa > 0) ideas.push("Origen que más pregunta: " + origenFuerte.origen + " (" + origenFuerte.wa + " toques de WhatsApp). Refuerza ese canal.");
+    $("que-hacer").innerHTML = ideas.length
+      ? "<ul>" + ideas.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>"
+      : '<p class="vacio">Todavía no hay datos suficientes para concluir nada.</p>';
+    pintarSinInteres(piezas);
+  }
+  function pintarSinInteres(piezas) {
+    fetch("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
+      var porClave = {};
+      piezas.forEach(function (p) { porClave[p.categoria + "|" + p.pieza] = p; });
+      var nunca = [], vistasSinWa = [], novedades = [];
+      var archivosNovedad = {};
+      (cat.novedades || []).forEach(function (a) { archivosNovedad[a] = true; });
+      (cat.categorias || []).forEach(function (c) {
+        (c.fotos || []).forEach(function (f) {
+          var datos = porClave[c.slug + "|" + f.titulo];
+          var vistas = datos ? datos.vistas : 0;
+          var wa = datos ? datos.wa : 0;
+          if (!vistas) nunca.push(f.titulo);
+          else if (!wa) vistasSinWa.push(f.titulo + " (" + vistas + " vistas)");
+          var archivo = (f.archivo || "").split("/").pop();
+          if (archivosNovedad[archivo]) novedades.push({ pieza: f.titulo, vistas: vistas, wa: wa });
+        });
+      });
+      function lista(titulo, arr) {
+        if (!arr.length) return "<p><b>" + titulo + ":</b> ninguna.</p>";
+        var muestra = arr.slice(0, 15).join(", ");
+        return "<p><b>" + titulo + " (" + arr.length + "):</b> " + muestra + (arr.length > 15 ? "… y " + (arr.length - 15) + " más." : ".") + "</p>";
+      }
+      $("sin-interes").innerHTML =
+        lista("Nunca vistas", nunca) +
+        lista("Vistas sin ningún WhatsApp", vistasSinWa);
+      $("novedades").innerHTML = "<p class=\"periodo\">Cómo van las Novedades</p>" + tabla(novedades, [
+        ["Pieza", function (f) { return f.pieza; }],
+        ["Vistas", function (f) { return f.vistas; }],
+        ["WhatsApp", function (f) { return f.wa; }]
+      ]);
+    }).catch(function () {
+      $("sin-interes").innerHTML = '<p class="vacio">No se pudo cruzar con el catálogo ahora mismo.</p>';
+    });
+  }
+  function cargar() {
+    $("carga-error").hidden = true;
+    $("cargando").hidden = false;
+    fetch(URL_RESUMEN)
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error("datos");
+        pintar(d);
+      })
+      .catch(function () {
+        $("cargando").hidden = true;
+        $("carga-error").hidden = false;
+      });
+  }
+  return cargar;
+})();
+</script>
+</body>
+</html>

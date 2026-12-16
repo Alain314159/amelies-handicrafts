@@ -121,8 +121,13 @@
   }
   function textoSeguro(t) { return (t === undefined || t === null) ? "" : String(t); }
   function enlaceWa(foto) {
+    /* las piezas del panel no tienen página propia generada: su enlace
+       abre el catálogo con la pieza ya abierta */
+    var enlace = foto.delPanel
+      ? "https://amelies-handicrafts.pages.dev/?pieza=" + foto.slug
+      : "https://amelies-handicrafts.pages.dev/pieza/" + foto.slug;
     var msg = "Hola Amélie, me interesa *" + foto.titulo + "* (" + foto.categoriaNombre + "). ¿Me dices el precio?" +
-      "\nhttps://amelies-handicrafts.pages.dev/pieza/" + foto.slug;
+      "\n" + enlace;
     return "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
   }
   /* la rejilla usa la miniatura ligera; si falta, cae a la foto completa */
@@ -155,7 +160,7 @@
     heroPool = primeros.concat(resto);
     heroGrupo = 0;
     pintarHeroGrupo(cont);
-    var total = DATOS.total || PLANO.length;
+    var total = PLANO.length;
     var heroTotal = $("#hero-total");
     if (heroTotal) heroTotal.textContent = total + " piezas";
     if (heroPool.length > 3 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -200,7 +205,7 @@
   function construirNovedades() {
     var carrusel = $("#novedades-carrusel");
     if (!carrusel) return;
-    var lista = (DATOS.novedades || []).map(buscarFoto).filter(Boolean);
+    var lista = novedadesPanel.concat((DATOS.novedades || []).map(buscarFoto).filter(Boolean));
     if (!lista.length) { $("#novedades").hidden = true; return; }
     lista.forEach(function (f) {
       var tarjeta = tarjetaDe(f, "novedades");
@@ -328,6 +333,12 @@
     cap.appendChild(el("span", "chip2", textoSeguro(foto.categoriaNombre)));
     if (masPedidos[foto.titulo]) cap.appendChild(el("span", "chip-pedido", "Más pedido"));
     else cap.appendChild(el("span", "chip-unica", "Pieza única"));
+    var social = el("div", "social-fila");
+    social.appendChild(botonCorazon(foto.slug));
+    var conteo = el("span", "conteo-comentarios");
+    conteo.dataset.conteoComentarios = foto.slug;
+    social.appendChild(conteo);
+    cap.appendChild(social);
     var pedir = el("a", "pedir", "Preguntar por WhatsApp");
     pedir.href = enlaceWa(foto);
     pedir.target = "_blank";
@@ -397,6 +408,17 @@
       tam.textContent = f.tamano ? "Tamaño: " + f.tamano : "";
     }
     $("#visor-wa").href = enlaceWa(f);
+    var vs = $("#visor-social");
+    if (vs) {
+      vs.innerHTML = "";
+      vs.appendChild(botonCorazon(f.slug));
+      var vc = el("span", "conteo-comentarios");
+      vc.dataset.conteoComentarios = f.slug;
+      vs.appendChild(vc);
+      pintarConteos();
+    }
+    var vcom = $("#visor-comentarios");
+    if (vcom) montarComentarios(vcom, { pieza: f.slug, abierto: true });
     $("#visor-contador").textContent = (idx + 1) + " / " + PLANO.length;
     $("#visor").hidden = false;
     document.body.style.overflow = "hidden";
@@ -429,6 +451,452 @@
     });
   }
 
+  /* ---------- cuentas, me gusta, comentarios y eventos (Supabase) ----------
+     La clave de abajo es pública a propósito: lo que cada quien puede
+     hacer lo deciden las reglas de la base de datos (RLS), no la clave.
+     Si Supabase no responde, el catálogo sigue funcionando sin esto. */
+  var SUPA = "https://cjquipvwiccvimfyujxw.supabase.co";
+  var SUPA_CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k";
+  var sesion = null; /* {token, refresh, expira, id, usuario} */
+  var conteosLikes = {};
+  var misLikes = {};
+  var conteosComentarios = {};
+  var novedadesPanel = [];
+  var registroComentarios = [];
+
+  function supaFetch(ruta, opciones) {
+    opciones = opciones || {};
+    var cab = {
+      "apikey": SUPA_CLAVE,
+      "Authorization": "Bearer " + (sesion ? sesion.token : SUPA_CLAVE),
+      "Content-Type": "application/json"
+    };
+    if (opciones.prefer) cab["Prefer"] = opciones.prefer;
+    return fetch(SUPA + ruta, {
+      method: opciones.method || "GET",
+      headers: cab,
+      body: opciones.body ? JSON.stringify(opciones.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var datos = null;
+        try { datos = t ? JSON.parse(t) : null; } catch (e) { /* sin json */ }
+        if (!r.ok) {
+          var err = new Error("supabase " + r.status);
+          err.estado = r.status;
+          err.datos = datos;
+          throw err;
+        }
+        return datos;
+      });
+    });
+  }
+
+  /* ----- sesión ----- */
+  function guardarSesion() {
+    try {
+      if (sesion) localStorage.setItem("amelies-sesion", JSON.stringify(sesion));
+      else localStorage.removeItem("amelies-sesion");
+    } catch (e) { /* sin guardado, la sesión vive en memoria */ }
+  }
+  function aplicarSesion(datos, usuario) {
+    sesion = {
+      token: datos.access_token,
+      refresh: datos.refresh_token,
+      expira: Date.now() + (datos.expires_in || 3600) * 1000,
+      id: datos.user.id,
+      usuario: usuario || (sesion && sesion.usuario) || ""
+    };
+    guardarSesion();
+    pintarCuenta();
+  }
+  function cerrarSesion() {
+    if (sesion) supaFetch("/auth/v1/logout", { method: "POST" }).catch(function () {});
+    sesion = null;
+    misLikes = {};
+    guardarSesion();
+    pintarCuenta();
+    refrescarCorazones();
+    remontarComentarios();
+  }
+  function cargarSesionGuardada() {
+    try {
+      var cruda = localStorage.getItem("amelies-sesion");
+      if (!cruda) return;
+      sesion = JSON.parse(cruda);
+    } catch (e) { sesion = null; return; }
+    pintarCuenta();
+    if (sesion && sesion.expira - Date.now() < 5 * 60 * 1000) {
+      supaFetch("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST", body: { refresh_token: sesion.refresh }
+      }).then(function (d) { aplicarSesion(d); cargarMisLikes(); })
+        .catch(function () { sesion = null; guardarSesion(); pintarCuenta(); });
+    }
+  }
+  function pintarCuenta() {
+    var b = $("#cuenta-btn");
+    if (b) b.textContent = sesion ? "@" + sesion.usuario : "Entrar";
+    var saludo = $("#cuenta-saludo");
+    if (saludo && sesion) saludo.textContent = "Hola, @" + sesion.usuario;
+    var bloqueSesion = $("#cuenta-sesion");
+    var bloqueForm = $("#cuenta-formularios");
+    if (bloqueSesion) bloqueSesion.hidden = !sesion;
+    if (bloqueForm) bloqueForm.hidden = !!sesion;
+  }
+  function abrirCuenta() {
+    pintarCuenta();
+    $("#cuenta-fondo").hidden = false;
+  }
+  function mensajeErrorAuth(err, creando) {
+    var d = err && err.datos;
+    var m = (d && (d.msg || d.message || d.error_description || d.error)) || "";
+    if (/invalid login credentials/i.test(m)) return "Correo o contraseña incorrectos.";
+    if (/already registered|already exists/i.test(m)) return "Ese correo ya tiene una cuenta. Entra con tu contraseña.";
+    if (/password/i.test(m) && /short|least/i.test(m)) return "La contraseña debe tener al menos 6 caracteres.";
+    if (/database error/i.test(m)) return creando ? "Ese nombre de usuario ya está usado. Prueba con otro." : "Algo falló. Prueba de nuevo.";
+    if (/rate limit|too many/i.test(m)) return "Demasiados intentos seguidos. Espera un poco y prueba de nuevo.";
+    return "Algo falló. Revisa tu conexión y prueba de nuevo.";
+  }
+  function iniciarCuenta() {
+    cargarSesionGuardada();
+    var fondo = $("#cuenta-fondo");
+    if (!fondo) return;
+    $("#cuenta-btn").addEventListener("click", abrirCuenta);
+    $("#cuenta-cerrar").addEventListener("click", function () { fondo.hidden = true; });
+    fondo.addEventListener("click", function (ev) { if (ev.target === fondo) fondo.hidden = true; });
+    $("#cuenta-salir").addEventListener("click", function () { cerrarSesion(); fondo.hidden = true; });
+    var pEntrar = $("#pestana-entrar"), pCrear = $("#pestana-crear");
+    function pestana(crear) {
+      pEntrar.classList.toggle("activa", !crear);
+      pCrear.classList.toggle("activa", crear);
+      $("#form-entrar").hidden = crear;
+      $("#form-crear").hidden = !crear;
+    }
+    pEntrar.addEventListener("click", function () { pestana(false); });
+    pCrear.addEventListener("click", function () { pestana(true); });
+    $("#form-entrar").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var error = $("#entrar-error");
+      error.hidden = true;
+      supaFetch("/auth/v1/token?grant_type=password", {
+        method: "POST",
+        body: { email: $("#entrar-correo").value.trim().toLowerCase(), password: $("#entrar-clave").value }
+      }).then(function (d) {
+        aplicarSesion(d, "");
+        return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
+      }).then(function (filas) {
+        if (filas && filas[0]) { sesion.usuario = filas[0].usuario; guardarSesion(); pintarCuenta(); }
+        fondo.hidden = true;
+        cargarMisLikes();
+        remontarComentarios();
+      }).catch(function (err) {
+        error.textContent = mensajeErrorAuth(err, false);
+        error.hidden = false;
+      });
+    });
+    $("#form-crear").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var error = $("#crear-error");
+      error.hidden = true;
+      var usuario = $("#crear-usuario").value.trim().toLowerCase();
+      var correo = $("#crear-correo").value.trim().toLowerCase();
+      supaFetch("/rest/v1/perfiles?usuario=eq." + encodeURIComponent(usuario) + "&select=id")
+        .then(function (filas) {
+          if (filas && filas.length) throw { datos: { msg: "database error" } };
+          return supaFetch("/auth/v1/signup", {
+            method: "POST",
+            body: { email: correo, password: $("#crear-clave").value, data: { usuario: usuario } }
+          });
+        }).then(function (d) {
+          if (!d.access_token) throw { datos: { msg: "already registered" } };
+          aplicarSesion(d, usuario);
+          fondo.hidden = true;
+          cargarMisLikes();
+          remontarComentarios();
+        }).catch(function (err) {
+          error.textContent = mensajeErrorAuth(err, true);
+          error.hidden = false;
+        });
+    });
+  }
+
+  /* ----- me gusta ----- */
+  function botonCorazon(clave) {
+    var b = el("button", "btn-corazon");
+    b.type = "button";
+    b.dataset.corazon = clave;
+    b.setAttribute("aria-label", "Me gusta");
+    b.innerHTML = '<span class="corazon">♡</span><span class="num"></span>';
+    b.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      alternarLike(clave);
+    });
+    pintarCorazon(b);
+    return b;
+  }
+  function pintarCorazon(b) {
+    var clave = b.dataset.corazon;
+    var n = conteosLikes[clave] || 0;
+    var mio = !!misLikes[clave];
+    b.classList.toggle("mio", mio);
+    b.querySelector(".corazon").textContent = mio ? "♥" : "♡";
+    b.querySelector(".num").textContent = n > 0 ? n : "";
+  }
+  function refrescarCorazones() {
+    document.querySelectorAll("[data-corazon]").forEach(pintarCorazon);
+  }
+  function pintarConteos() {
+    document.querySelectorAll("[data-conteo-comentarios]").forEach(function (s) {
+      var n = conteosComentarios[s.dataset.conteoComentarios] || 0;
+      s.textContent = n > 0 ? "💬 " + n : "";
+    });
+  }
+  function alternarLike(clave) {
+    if (!sesion) { abrirCuenta(); return; }
+    var mio = !!misLikes[clave];
+    /* cambio optimista: se ve al momento y se revierte si falla */
+    if (mio) { delete misLikes[clave]; conteosLikes[clave] = Math.max(0, (conteosLikes[clave] || 1) - 1); }
+    else { misLikes[clave] = true; conteosLikes[clave] = (conteosLikes[clave] || 0) + 1; }
+    refrescarCorazones();
+    var peticion = mio
+      ? supaFetch("/rest/v1/me_gusta?pieza=eq." + encodeURIComponent(clave) + "&usuario_id=eq." + sesion.id, { method: "DELETE" })
+      : supaFetch("/rest/v1/me_gusta", { method: "POST", body: { pieza: clave, usuario_id: sesion.id } });
+    peticion.catch(function () {
+      if (mio) { misLikes[clave] = true; conteosLikes[clave] = (conteosLikes[clave] || 0) + 1; }
+      else { delete misLikes[clave]; conteosLikes[clave] = Math.max(0, (conteosLikes[clave] || 1) - 1); }
+      refrescarCorazones();
+    });
+  }
+  function cargarMisLikes() {
+    if (!sesion) return;
+    supaFetch("/rest/v1/me_gusta?select=pieza").then(function (filas) {
+      misLikes = {};
+      (filas || []).forEach(function (f) { misLikes[f.pieza] = true; });
+      refrescarCorazones();
+    }).catch(function () { /* sin conexión, corazones sin marcar */ });
+  }
+  function cargarSocial() {
+    supaFetch("/rest/v1/conteos_me_gusta?select=pieza,n").then(function (filas) {
+      conteosLikes = {};
+      (filas || []).forEach(function (f) { conteosLikes[f.pieza] = f.n; });
+      refrescarCorazones();
+    }).catch(function () {});
+    supaFetch("/rest/v1/conteos_comentarios?select=pieza,evento_id,n").then(function (filas) {
+      conteosComentarios = {};
+      (filas || []).forEach(function (f) {
+        if (f.pieza) conteosComentarios[f.pieza] = f.n;
+        if (f.evento_id) conteosComentarios["evento-" + f.evento_id] = f.n;
+      });
+      pintarConteos();
+    }).catch(function () {});
+    cargarMisLikes();
+  }
+
+  /* ----- comentarios ----- */
+  function fechaCorta(iso) {
+    try {
+      return new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" });
+    } catch (e) { return ""; }
+  }
+  function pintarComentario(c) {
+    var caja = el("div", "comentario");
+    var cab = el("div");
+    cab.appendChild(el("span", "quien", "@" + ((c.perfiles && c.perfiles.usuario) || "alguien")));
+    cab.appendChild(el("span", "cuando", " · " + fechaCorta(c.creado_en)));
+    if (sesion && c.autor_id === sesion.id) {
+      var borrar = el("button", "cuando", " · Borrar");
+      borrar.type = "button";
+      borrar.style.cssText = "border:none;background:none;cursor:pointer;font-family:inherit;padding:0";
+      borrar.addEventListener("click", function () {
+        supaFetch("/rest/v1/comentarios?id=eq." + c.id, { method: "DELETE" })
+          .then(function () { caja.remove(); })
+          .catch(function () {});
+      });
+      cab.appendChild(borrar);
+    }
+    caja.appendChild(cab);
+    caja.appendChild(el("p", null, c.texto));
+    return caja;
+  }
+  function montarComentarios(cont, destino) {
+    registroComentarios = registroComentarios.filter(function (r) { return r.cont !== cont; });
+    registroComentarios.push({ cont: cont, destino: destino });
+    cont.innerHTML = "";
+    cont.appendChild(el("h3", null, "Comentarios"));
+    var lista = el("div");
+    lista.appendChild(el("p", "sin-comentarios", "Cargando…"));
+    cont.appendChild(lista);
+    var filtro = destino.pieza
+      ? "pieza=eq." + encodeURIComponent(destino.pieza)
+      : "evento_id=eq." + destino.evento_id;
+    supaFetch("/rest/v1/comentarios?" + filtro +
+      "&order=creado_en.asc&select=id,texto,creado_en,autor_id,perfiles(usuario)")
+      .then(function (filas) {
+        lista.innerHTML = "";
+        if (!filas || !filas.length) {
+          lista.appendChild(el("p", "sin-comentarios",
+            destino.abierto ? "Sé la primera persona en comentar." : "Nadie comentó en este evento."));
+        } else {
+          filas.forEach(function (c) { lista.appendChild(pintarComentario(c)); });
+        }
+      })
+      .catch(function () {
+        lista.innerHTML = "";
+        lista.appendChild(el("p", "sin-comentarios", "No se pudieron cargar los comentarios."));
+      });
+    if (!destino.abierto) {
+      cont.appendChild(el("p", "sin-comentarios", "Evento cerrado: ya no se puede comentar, pero los comentarios quedan aquí."));
+      return;
+    }
+    if (!sesion) {
+      var entrar = el("button", "comentar-entrar", "Entra con tu cuenta para comentar");
+      entrar.type = "button";
+      entrar.addEventListener("click", abrirCuenta);
+      cont.appendChild(entrar);
+      return;
+    }
+    var form = el("form", "form-comentario");
+    var input = el("input");
+    input.type = "text";
+    input.maxLength = 500;
+    input.placeholder = destino.pieza ? "Escribe tu comentario…" : "Cuéntanos qué te salió…";
+    input.setAttribute("aria-label", "Tu comentario");
+    var enviar = el("button", null, "Comentar");
+    enviar.type = "submit";
+    form.appendChild(input);
+    form.appendChild(enviar);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var texto = input.value.trim();
+      if (texto.length < 2) return;
+      enviar.disabled = true;
+      var cuerpo = { autor_id: sesion.id, texto: texto };
+      if (destino.pieza) cuerpo.pieza = destino.pieza;
+      else cuerpo.evento_id = destino.evento_id;
+      supaFetch("/rest/v1/comentarios", {
+        method: "POST", body: cuerpo, prefer: "return=representation"
+      }).then(function (filas) {
+        var c = filas[0];
+        c.perfiles = { usuario: sesion.usuario };
+        var vacio = lista.querySelector(".sin-comentarios");
+        if (vacio) vacio.remove();
+        lista.appendChild(pintarComentario(c));
+        input.value = "";
+        enviar.disabled = false;
+      }).catch(function () {
+        enviar.disabled = false;
+        input.placeholder = "No se pudo publicar. Prueba de nuevo.";
+      });
+    });
+    cont.appendChild(form);
+  }
+  function remontarComentarios() {
+    registroComentarios.slice().forEach(function (r) {
+      if (document.body.contains(r.cont)) montarComentarios(r.cont, r.destino);
+    });
+  }
+
+  /* ----- eventos del taller ----- */
+  function tarjetaEvento(ev) {
+    var caja = el("article", "evento");
+    if (ev.imagen) {
+      var img = el("img", "evento-img");
+      img.src = ev.imagen;
+      img.alt = ev.titulo;
+      img.loading = "lazy";
+      caja.appendChild(img);
+    }
+    caja.appendChild(el("h3", null, ev.titulo));
+    var estado = el("span", "evento-estado " + ev.estado,
+      ev.estado === "abierto" ? "Evento abierto" : "Evento cerrado");
+    caja.appendChild(estado);
+    if (ev.descripcion) caja.appendChild(el("p", "evento-desc", ev.descripcion));
+    var social = el("div", "social-fila");
+    social.appendChild(botonCorazon("evento:" + ev.slug));
+    var conteo = el("span", "conteo-comentarios");
+    conteo.dataset.conteoComentarios = "evento-" + ev.id;
+    social.appendChild(conteo);
+    caja.appendChild(social);
+    if (ev.estado === "abierto") {
+      var msg = ev.cta_mensaje || ("Hola Amélie, quiero participar en *" + ev.titulo + "*.");
+      var cta = el("a", "btn btn-wa evento-cta", ev.cta_texto || "Pedir por WhatsApp");
+      cta.href = "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
+      cta.target = "_blank";
+      cta.rel = "noopener";
+      cta.addEventListener("click", function () {
+        track("wa", { pieza: ev.titulo, boton: "evento" });
+      });
+      caja.appendChild(cta);
+      var comentarios = el("div", "comentarios");
+      caja.appendChild(comentarios);
+      montarComentarios(comentarios, { evento_id: ev.id, abierto: true });
+    } else {
+      var ver = el("button", "comentar-entrar", "Ver los comentarios de este evento");
+      ver.type = "button";
+      ver.style.marginTop = "14px";
+      var comentariosCerrado = el("div", "comentarios");
+      comentariosCerrado.hidden = true;
+      var montado = false;
+      ver.addEventListener("click", function () {
+        comentariosCerrado.hidden = !comentariosCerrado.hidden;
+        ver.textContent = comentariosCerrado.hidden
+          ? "Ver los comentarios de este evento" : "Ocultar comentarios";
+        if (!montado) {
+          montado = true;
+          montarComentarios(comentariosCerrado, { evento_id: ev.id, abierto: false });
+        }
+      });
+      caja.appendChild(ver);
+      caja.appendChild(comentariosCerrado);
+    }
+    return caja;
+  }
+  function cargarEventos() {
+    supaFetch("/rest/v1/eventos?order=creado_en.desc&select=*").then(function (eventos) {
+      if (!eventos || !eventos.length) return;
+      $("#eventos").hidden = false;
+      var nav = $("#nav-eventos");
+      if (nav) nav.hidden = false;
+      var abiertos = eventos.filter(function (e) { return e.estado === "abierto"; });
+      var cerrados = eventos.filter(function (e) { return e.estado !== "abierto"; });
+      var lista = $("#eventos-lista");
+      abiertos.forEach(function (ev) { lista.appendChild(tarjetaEvento(ev)); });
+      if (cerrados.length) {
+        var anteriores = $("#eventos-anteriores");
+        anteriores.appendChild(el("h3", "eventos-anteriores-titulo", "Eventos anteriores"));
+        cerrados.forEach(function (ev) { anteriores.appendChild(tarjetaEvento(ev)); });
+      }
+      refrescarCorazones();
+      pintarConteos();
+    }).catch(function () { /* sin eventos, la sección queda oculta */ });
+  }
+
+  /* ----- productos añadidos desde el panel ----- */
+  function cargarProductosPanel() {
+    return supaFetch("/rest/v1/productos?activo=eq.true&order=creado_en.desc&select=*")
+      .then(function (productos) {
+        (productos || []).forEach(function (p) {
+          var cat = DATOS.categorias.filter(function (c) { return c.slug === p.categoria_slug; })[0];
+          if (!cat) {
+            cat = { slug: p.categoria_slug, nombre: p.categoria_nombre, fotos: [] };
+            DATOS.categorias.push(cat);
+          }
+          var foto = {
+            titulo: p.titulo,
+            descripcion: p.descripcion || "",
+            tamano: p.tamano || "",
+            archivo: p.foto_url,
+            mini: p.foto_url,
+            slug: p.slug,
+            delPanel: true
+          };
+          cat.fotos.unshift(foto);
+          novedadesPanel.push(foto);
+        });
+      })
+      .catch(function () { /* sin productos del panel, catálogo normal */ });
+  }
+  iniciarCuenta();
+
   /* ---------- arranque ---------- */
   function aplanar() {
     DATOS.categorias.forEach(function (cat) {
@@ -449,6 +917,9 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (datos) {
       DATOS = datos;
+      return cargarProductosPanel();
+    })
+    .then(function () {
       aplanar();
       construirHero();
       construirNovedades();
@@ -456,6 +927,8 @@
       renderCatalogo();
       atarVisor();
       cargarRanking();
+      cargarSocial();
+      cargarEventos();
       /* enlace directo a una pieza (?pieza=llavero-totoro): abrirla */
       try {
         var piezaParam = new URLSearchParams(window.location.search).get("pieza");
