@@ -136,8 +136,9 @@
   var BASE_FOTOS = "https://cjquipvwiccvimfyujxw.supabase.co/storage/v1/object/public/catalogo/";
   var WORKER_FOTOS = "https://amelies-fotos.tienda-ul5r2q.workers.dev/foto";
   function urlFoto(ruta, ancho) {
-    if (!ruta || ruta.indexOf("http") === 0) return ruta;
-    return WORKER_FOTOS + "?w=" + ancho + "&src=" + encodeURIComponent(BASE_FOTOS + ruta);
+    if (!ruta) return ruta;
+    var origen = ruta.indexOf("http") === 0 ? ruta : BASE_FOTOS + ruta;
+    return WORKER_FOTOS + "?w=" + ancho + "&src=" + encodeURIComponent(origen);
   }
   /* la rejilla pide la foto a 400 px al Worker; si falla, el original */
   function ponerMini(img, foto) {

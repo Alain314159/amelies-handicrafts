@@ -390,7 +390,7 @@
   function subirFoto(archivo, nombreBase) {
     return reducirFoto(archivo).then(function (blob) {
       var nombre = nombreBase + "-" + Date.now() + ".jpg";
-      return fetch(SUPA + "/storage/v1/object/fotos/" + nombre, {
+      return fetch(SUPA + "/storage/v1/object/catalogo/panel/" + nombre, {
         method: "POST",
         headers: {
           "apikey": SUPA_CLAVE,
@@ -400,16 +400,16 @@
         body: blob
       }).then(function (r) {
         if (!r.ok) throw new Error("subida " + r.status);
-        return SUPA + "/storage/v1/object/public/fotos/" + nombre;
+        return SUPA + "/storage/v1/object/public/catalogo/panel/" + nombre;
       });
     });
   }
   function borrarFoto(url) {
-    var marca = "/storage/v1/object/public/fotos/";
+    var marca = "/storage/v1/object/public/catalogo/";
     var i = (url || "").indexOf(marca);
     if (i === -1) return Promise.resolve();
     var nombre = url.slice(i + marca.length);
-    return supaFetch("/storage/v1/object/fotos", {
+    return supaFetch("/storage/v1/object/catalogo", {
       method: "DELETE", body: { prefixes: [nombre] }
     }).catch(function () { /* si no se borra, no pasa nada grave */ });
   }
