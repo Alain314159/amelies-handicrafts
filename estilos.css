@@ -448,3 +448,5 @@ section,main{scroll-margin-top:84px}
 /* X del visor bien visible */
 .visor-cerrar{background:#fff;color:var(--rosa-fuerte);width:52px;height:52px;font-size:26px;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:5}
 .visor-flecha{background:rgba(255,255,255,.92);color:var(--rosa-fuerte);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+
+.preview-comentario{min-height:1.35em;line-height:1.35}

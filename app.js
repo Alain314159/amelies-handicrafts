@@ -346,7 +346,8 @@
     cap.appendChild(social);
     var preview = el("p", "preview-comentario");
     preview.dataset.previewComentario = foto.slug;
-    preview.hidden = true;
+    preview.textContent = " ";
+    preview.style.visibility = "hidden";
     preview.addEventListener("click", function (ev) {
       ev.stopPropagation();
       abrirHojaComentarios(foto);
@@ -706,9 +707,10 @@
       var u = ultimosComentarios[p.dataset.previewComentario];
       if (u) {
         p.textContent = "@" + u.usuario + " " + u.texto;
-        p.hidden = false;
+        p.style.visibility = "visible";
       } else {
-        p.hidden = true;
+        p.textContent = " ";
+        p.style.visibility = "hidden";
       }
     });
   }
