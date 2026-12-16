@@ -617,7 +617,9 @@
     "appa.jpg": {
       "titulo": "Appa · Avatar",
       "descripcion": "Appa, el bisonte volador de Avatar, tejido a mano con sus cuernos, su flecha en la espalda y sus seis patitas. Un pedido que ya encontró su hogar; se hacen por encargo.",
-      "orden": 12
+      "orden": 12,
+      "video": "https://www.instagram.com/p/DgnQecBHHUk/",
+      "video_texto": "Ver cómo se hizo en Instagram"
     },
     "bolsita-manzana.jpg": {
       "titulo": "Bolsita manzana",
