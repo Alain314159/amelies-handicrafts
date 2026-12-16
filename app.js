@@ -296,7 +296,7 @@
   }
 
   /* ---------- catálogo: por tandas, con orden «más pedidos» ---------- */
-  var TANDA = 16;
+  var TANDA = 10000;
   var mostradas = TANDA;
   var visiblesCache = [];
   var ordenActual = "catalogo";
@@ -721,7 +721,7 @@
     document.querySelectorAll("[data-preview-comentario]").forEach(function (p) {
       var u = ultimosComentarios[p.dataset.previewComentario];
       if (u) {
-        p.textContent = "@" + u.usuario + " " + u.texto;
+        p.textContent = "@" + u.usuario + (u.taller ? " 🧶" : "") + " " + u.texto;
         p.style.visibility = "visible";
       } else {
         p.textContent = " ";
@@ -769,12 +769,13 @@
       pintarConteos();
     }).catch(function () {});
     supaFetch("/rest/v1/comentarios?pieza=not.is.null&order=creado_en.desc&limit=300" +
-      "&select=pieza,texto,perfiles(usuario)").then(function (filas) {
+      "&select=pieza,texto,perfiles(usuario,es_taller)").then(function (filas) {
       ultimosComentarios = {};
       (filas || []).forEach(function (f) {
         if (!ultimosComentarios[f.pieza]) {
           ultimosComentarios[f.pieza] = {
             usuario: (f.perfiles && f.perfiles.usuario) || "alguien",
+            taller: !!(f.perfiles && f.perfiles.es_taller),
             texto: f.texto
           };
         }
@@ -790,11 +791,23 @@
       return new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" });
     } catch (e) { return ""; }
   }
+
+  function insigniaTaller() {
+    var s = el("span", "insignia-taller");
+    s.title = "Del taller";
+    s.setAttribute("aria-label", "Del taller");
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="10" fill="#d96a8b"/>' +
+      '<path d="M4 9 Q12 4 20 9 M4 15 Q12 20 20 15 M8 3.5 Q14 12 8 20.5 M16 3.5 Q10 12 16 20.5" ' +
+      'fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    return s;
+  }
   function pintarComentario(c, destino, lista) {
     var caja = el("div", "comentario" + (c.respuesta_a ? " respuesta" : ""));
     caja.dataset.comentarioId = c.id;
     var cab = el("div");
     cab.appendChild(el("span", "quien", "@" + ((c.perfiles && c.perfiles.usuario) || "alguien")));
+    if (c.perfiles && c.perfiles.es_taller) cab.appendChild(insigniaTaller());
     cab.appendChild(el("span", "cuando", " · " + fechaCorta(c.creado_en)));
     if (sesion && c.autor_id === sesion.id) {
       var borrar = el("button", "cuando", " · Borrar");
@@ -893,7 +906,7 @@
       ? "pieza=eq." + encodeURIComponent(destino.pieza)
       : "evento_id=eq." + destino.evento_id;
     supaFetch("/rest/v1/comentarios?" + filtro +
-      "&order=creado_en.asc&select=id,texto,creado_en,autor_id,respuesta_a,perfiles(usuario)")
+      "&order=creado_en.asc&select=id,texto,creado_en,autor_id,respuesta_a,perfiles(usuario,es_taller)")
       .then(function (filas) {
         lista.innerHTML = "";
         if (!filas || !filas.length) {

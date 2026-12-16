@@ -830,6 +830,10 @@
     if (!correo || correo.indexOf("@") === -1) return;
     supaFetch("/rest/v1/admins", { method: "POST", body: { email: correo } })
       .then(function () {
+        return supaFetch("/rest/v1/perfiles?email=eq." + encodeURIComponent(correo),
+          { method: "PATCH", body: { es_taller: true } }).catch(function () {});
+      })
+      .then(function () {
         $("admin-nuevo").value = "";
         $("admin-ok").textContent = correo + " ya tiene acceso completo al panel.";
         $("admin-ok").hidden = false;

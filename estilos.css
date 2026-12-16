@@ -450,3 +450,5 @@ section,main{scroll-margin-top:84px}
 .visor-flecha{background:rgba(255,255,255,.92);color:var(--rosa-fuerte);box-shadow:0 4px 16px rgba(0,0,0,.3)}
 
 .preview-comentario{min-height:1.35em;line-height:1.35}
+
+.insignia-taller{display:inline-flex;vertical-align:-2px;margin-left:5px}
