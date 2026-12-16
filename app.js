@@ -1293,7 +1293,13 @@
       } else if (flotante) {
         flotante.classList.add("visible");
       }
-      $("#buscador").addEventListener("input", function (ev) {
+      var lupa = $("#btn-lupa");
+    if (lupa) lupa.addEventListener("click", function () {
+      var buscador = $("#buscador");
+      buscador.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function () { buscador.focus(); }, 450);
+    });
+    $("#buscador").addEventListener("input", function (ev) {
         textoBusqueda = sinAcentos(ev.target.value.trim().toLowerCase());
         renderCatalogo();
         var termino = textoBusqueda;

@@ -59,8 +59,11 @@
     <a href="#preguntas">Preguntas</a>
   </nav>
   <button class="btn-cuenta" id="cuenta-btn" type="button">Entrar</button>
-  <a class="btn btn-wa btn-wa-chico" id="enlace-panel" href="panel.html" hidden>Panel</a>
-  <a class="btn btn-wa btn-wa-chico" id="wa-cabecera" data-boton="cabecera" data-tipo="wa" href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20quiero%20pedir%20una%20pieza%20tejida." target="_blank" rel="noopener">WhatsApp</a>
+  <div class="barra-derecha">
+    <a class="btn btn-wa btn-wa-chico" id="enlace-panel" href="panel.html" hidden>Panel</a>
+    <a class="btn btn-wa btn-wa-chico" id="wa-cabecera" data-boton="cabecera" data-tipo="wa" href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20quiero%20pedir%20una%20pieza%20tejida." target="_blank" rel="noopener">WhatsApp</a>
+    <button class="btn-lupa" id="btn-lupa" type="button" aria-label="Buscar en el catálogo">🔍</button>
+  </div>
 </header>
 
 <!-- ══════════ HERO ══════════ -->
@@ -148,7 +151,7 @@
   <h2>Catálogo</h2>
   <p class="catalogo-sub">Todas las piezas se hacen por encargo o están listas para entregar: pregúntame por la tuya por WhatsApp y te digo precio y tiempo.</p>
   <div class="catalogo-controles">
-    <input type="search" id="buscador" placeholder="🔍 Buscar: totoro, rosas, capibara…" aria-label="Buscar en el catálogo">
+    <input type="search" id="buscador" placeholder="Buscar: totoro, rosas, capibara…" aria-label="Buscar en el catálogo">
     <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
     <div class="orden-fila">
       <label for="orden">Ordenar por</label>
