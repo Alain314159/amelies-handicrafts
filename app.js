@@ -571,6 +571,8 @@
   function pintarCuenta() {
     var b = $("#cuenta-btn");
     if (b) b.textContent = sesion && sesion.usuario ? "@" + sesion.usuario : "Entrar";
+    var enlacePanel = $("#enlace-panel");
+    if (enlacePanel) enlacePanel.hidden = !(sesion && sesion.correo === "alaincruz446@gmail.com");
     var saludo = $("#cuenta-saludo");
     if (saludo && sesion) saludo.textContent = "Hola, @" + sesion.usuario;
     var bloqueSesion = $("#cuenta-sesion");
