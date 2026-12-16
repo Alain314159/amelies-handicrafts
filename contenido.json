@@ -74,7 +74,9 @@
     "ronaldo.jpg": {
       "titulo": "Cristiano Ronaldo",
       "descripcion": "Cristiano Ronaldo, el crack del fútbol, tejido a crochet con su camiseta blanca del Real Madrid y el 7 en la espalda. El amigurumi que pedían los fans del fútbol.",
-      "orden": 1
+      "orden": 1,
+      "video": "https://www.instagram.com/reel/DfNKGbuvito/",
+      "video_texto": "▶ Ver cómo se hizo en Instagram"
     },
     "pochita.jpg": {
       "titulo": "Pochita",
@@ -466,7 +468,9 @@
     "junimo.jpg": {
       "titulo": "Junimo · Stardew Valley",
       "descripcion": "Un Junimo de Stardew Valley: la criaturita verde manzana del taller, con patitas y antenitas de limpia pipas, ojitos de seguridad y un pompón en la punta. Explora escritorios y conquista corazones.",
-      "orden": 7
+      "orden": 7,
+      "video": "https://www.instagram.com/reel/De99RMYhejO/",
+      "video_texto": "▶ Ver cómo se hizo en Instagram"
     },
     "llavero-campanillas.jpg": {
       "titulo": "Mini ramo de campanillas",
