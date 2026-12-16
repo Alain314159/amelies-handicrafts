@@ -721,8 +721,10 @@
     document.querySelectorAll("[data-preview-comentario]").forEach(function (p) {
       var u = ultimosComentarios[p.dataset.previewComentario];
       if (u) {
-        p.textContent = "@" + u.usuario + " " + u.texto;
-        if (u.taller) p.insertBefore(insigniaTaller(), p.firstChild.nextSibling);
+        p.innerHTML = "";
+        p.appendChild(document.createTextNode("@" + u.usuario));
+        if (u.taller) p.appendChild(insigniaTaller());
+        p.appendChild(document.createTextNode(" " + u.texto));
         p.style.visibility = "visible";
       } else {
         p.textContent = " ";
