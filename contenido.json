@@ -275,9 +275,14 @@
       "orden": 17
     },
     "llavero-pareja-pollitos.jpg": {
-      "titulo": "Llavero pareja de pollitos",
-      "descripcion": "Pareja de pollitos tejidos con argolla: él con moño verde y corbatín negro, ella con moño morado y girasol naranja abrazado. El par de llaveros más romántico del corral.",
-      "orden": 18
+      "titulo": "Pareja de pollitos",
+      "descripcion": "Pareja de pollitos tejidos con argolla para compartir: con moños y girasol, o con sombreritos lila y azul. Elige la versión que más te guste.",
+      "orden": 18,
+      "galeria": [
+        "fotos/llaveros/llavero-pareja-pollitos-sombreros.jpg"
+      ],
+      "video": "https://www.instagram.com/reel/Dc_zvXqRQ4T/",
+      "video_texto": "▶ Ver el video en Instagram"
     },
     "llavero-perro.jpg": {
       "titulo": "Llavero perrito",
@@ -356,12 +361,17 @@
       "descripcion": "Pareja de pollitos con sombreritos, uno lila y uno azul: listos para la foto y para las llaves.",
       "orden": 35,
       "video": "https://www.instagram.com/reel/Dc_zvXqRQ4T/",
-      "video_texto": "▶ Ver el video en Instagram"
+      "video_texto": "▶ Ver el video en Instagram",
+      "oculta": true
     },
     "llavero-pollitos.jpg": {
-      "titulo": "Llaveros · pollitos",
-      "descripcion": "Cinco pollitos con sombreros de colores: rojo, lila, verde, naranja y rosa. El corral entero en la mano.",
-      "orden": 36
+      "titulo": "Pollito con disfraz",
+      "descripcion": "Pollito amarillo tejido con el disfraz que pidas: sombreros de colores, panda, rana, lazo o gorro. Mira las fotos y elige el tuyo.",
+      "orden": 36,
+      "galeria": [
+        "fotos/llaveros/llaveros-pollitos-panda-rana.jpg",
+        "fotos/llaveros/llaveros-pollitos-lazo-gorro.jpg"
+      ]
     },
     "llavero-ballenas-fresas.jpg": {
       "titulo": "Llaveros · ballenas fresa",
@@ -545,12 +555,14 @@
     "llaveros-pollitos-panda-rana.jpg": {
       "titulo": "Llaveros · pollitos con disfraz",
       "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
-      "orden": 53
+      "orden": 53,
+      "oculta": true
     },
     "llaveros-pollitos-lazo-gorro.jpg": {
       "titulo": "Llaveros · pollitos con disfraz",
       "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
-      "orden": 54
+      "orden": 54,
+      "oculta": true
     },
     "llaveros-honguitos-conejo-uva.jpg": {
       "titulo": "Llaveros · honguitos con disfraz",

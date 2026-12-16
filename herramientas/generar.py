@@ -73,6 +73,8 @@ def escanear_fotos(contenido):
                 print("AVISO: nombre duplicado «%s» (en %s y en %s) — renómbralo." % (nombre, vistos[nombre], slug))
             vistos[nombre] = slug
             meta = metadatos.get(nombre, {})
+            if meta.get("oculta"):
+                continue
             base = os.path.splitext(nombre)[0]
             piezas.append({
                 "archivo": "fotos/%s/%s" % (slug, nombre),
@@ -82,6 +84,7 @@ def escanear_fotos(contenido):
                 "tamano": meta.get("tamano", ""),
                 "video": meta.get("video", ""),
                 "video_texto": meta.get("video_texto", ""),
+                "galeria": meta.get("galeria", []),
                 "orden": meta.get("orden", 900),
             })
         if piezas:

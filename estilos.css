@@ -460,3 +460,9 @@ section,main{scroll-margin-top:84px}
 
 .visor-video{display:inline-block;margin:10px auto 0;padding:9px 18px;border:2px solid var(--rosa);border-radius:999px;color:var(--rosa-fuerte);font-weight:900;font-size:14px;text-decoration:none;background:#fff}
 .visor-video[hidden]{display:none}
+
+.visor-puntos{display:flex;gap:7px;justify-content:center;margin:8px 0 2px}
+.visor-puntos[hidden]{display:none}
+.visor-punto{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#f0c3d2;cursor:pointer}
+.visor-punto.activo{background:var(--rosa-fuerte);transform:scale(1.25)}
+.pista-fotos{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--rosa-fuerte);font-size:12px;font-weight:900;padding:4px 9px;border-radius:999px}

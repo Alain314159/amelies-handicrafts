@@ -362,6 +362,9 @@
     var fotoCaja = el("div", "foto-caja");
     fotoCaja.appendChild(img);
     fotoCaja.appendChild(el("span", "pista-grande", "⤢ Ver en grande"));
+    if (foto.galeria && foto.galeria.length) {
+      fotoCaja.appendChild(el("span", "pista-fotos", "▦ " + (foto.galeria.length + 1) + " fotos"));
+    }
     tarjeta.appendChild(fotoCaja);
     var cap = el("figcaption");
     cap.appendChild(el("p", "nombre", textoSeguro(foto.titulo)));
@@ -475,7 +478,7 @@
     var f = PLANO[idx];
     track("visor", { pieza: f.titulo, categoria: f.categoriaSlug });
     sincronizarUrlPieza(f);
-    $("#visor-img").src = urlFoto(f.archivo, 1000);
+    pintarFotoVisor(f, 0);
     $("#visor-img").alt = textoSeguro(f.titulo);
     $("#visor-titulo").textContent = textoSeguro(f.titulo);
     $("#visor-chip").textContent = textoSeguro(f.categoriaNombre);
@@ -511,6 +514,24 @@
     $("#visor").hidden = false;
     document.body.style.overflow = "hidden";
   }
+  var fotoVisorIdx = 0;
+  function pintarFotoVisor(f, i) {
+    var todas = [f.archivo].concat(f.galeria || []);
+    fotoVisorIdx = ((i % todas.length) + todas.length) % todas.length;
+    $("#visor-img").src = urlFoto(todas[fotoVisorIdx], 1000);
+    var puntos = $("#visor-puntos");
+    if (puntos) {
+      puntos.innerHTML = "";
+      puntos.hidden = todas.length < 2;
+      todas.forEach(function (_, j) {
+        var p = el("button", "visor-punto" + (j === fotoVisorIdx ? " activo" : ""));
+        p.type = "button";
+        p.setAttribute("aria-label", "Foto " + (j + 1) + " de " + todas.length);
+        p.addEventListener("click", function () { pintarFotoVisor(f, j); });
+        puntos.appendChild(p);
+      });
+    }
+  }
   function cerrarVisorReal() {
     $("#visor").hidden = true;
     $("#visor-img").src = "";
@@ -530,6 +551,17 @@
       var f = PLANO[visorIdx];
       if (f) track("wa", { pieza: f.titulo, categoria: f.categoriaSlug, boton: "visor" });
     });
+    var toqueX = null;
+    $("#visor-img").addEventListener("touchstart", function (ev) { toqueX = ev.touches[0].clientX; }, { passive: true });
+    $("#visor-img").addEventListener("touchend", function (ev) {
+      if (toqueX === null) return;
+      var dx = ev.changedTouches[0].clientX - toqueX;
+      toqueX = null;
+      var f = PLANO[visorIdx];
+      if (Math.abs(dx) > 40 && f && f.galeria && f.galeria.length) {
+        pintarFotoVisor(f, fotoVisorIdx + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
     $("#visor-ant").addEventListener("click", function () { moverVisor(-1); });
     $("#visor-sig").addEventListener("click", function () { moverVisor(1); });
     $("#visor").addEventListener("click", function (ev) {

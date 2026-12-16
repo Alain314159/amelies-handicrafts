@@ -1,5 +1,5 @@
 {
-  "total": 102,
+  "total": 99,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -42,6 +42,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/reel/DfNKGbuvito/",
           "video_texto": "▶ Ver cómo se hizo en Instagram",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -52,6 +53,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/p/DfVhkuBn-ep/",
           "video_texto": "Ver más fotos en Instagram",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -62,6 +64,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         },
         {
@@ -72,6 +75,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/p/DesfM6wDjN-/",
           "video_texto": "Ver más fotos en Instagram",
+          "galeria": [],
           "orden": 4
         },
         {
@@ -82,6 +86,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 5
         },
         {
@@ -92,6 +97,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 6
         },
         {
@@ -102,6 +108,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/reel/De99RMYhejO/",
           "video_texto": "▶ Ver cómo se hizo en Instagram",
+          "galeria": [],
           "orden": 7
         },
         {
@@ -112,6 +119,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 8
         },
         {
@@ -122,6 +130,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 9
         },
         {
@@ -132,6 +141,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 10
         },
         {
@@ -142,6 +152,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 11
         },
         {
@@ -152,6 +163,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 12
         },
         {
@@ -162,6 +174,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/reel/DdHOzOrukCM/",
           "video_texto": "▶ Ver el video en Instagram",
+          "galeria": [],
           "orden": 13
         }
       ]
@@ -182,6 +195,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/p/Ddj5Ge7H1Un/",
           "video_texto": "Ver más fotos en Instagram",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -192,6 +206,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -202,6 +217,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         },
         {
@@ -212,6 +228,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 4
         },
         {
@@ -222,6 +239,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 5
         },
         {
@@ -232,6 +250,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 6
         },
         {
@@ -242,6 +261,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 7
         },
         {
@@ -252,6 +272,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 8
         }
       ]
@@ -272,6 +293,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -282,6 +304,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -292,6 +315,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         },
         {
@@ -302,6 +326,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 4
         },
         {
@@ -312,6 +337,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 5
         },
         {
@@ -322,6 +348,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 6
         },
         {
@@ -332,6 +359,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 7
         },
         {
@@ -342,6 +370,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 8
         },
         {
@@ -352,6 +381,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 9
         },
         {
@@ -362,6 +392,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 10
         },
         {
@@ -372,6 +403,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 11
         },
         {
@@ -382,6 +414,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 12
         }
       ]
@@ -402,6 +435,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -412,6 +446,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -422,6 +457,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         },
         {
@@ -432,6 +468,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 4
         },
         {
@@ -442,6 +479,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 5
         },
         {
@@ -452,6 +490,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 6
         },
         {
@@ -462,6 +501,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 8
         },
         {
@@ -472,6 +512,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 9
         },
         {
@@ -482,6 +523,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 10
         },
         {
@@ -492,6 +534,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 11
         },
         {
@@ -502,6 +545,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 12
         },
         {
@@ -512,6 +556,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 13
         },
         {
@@ -522,6 +567,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 14
         },
         {
@@ -532,6 +578,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 15
         },
         {
@@ -542,6 +589,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 16
         },
         {
@@ -552,16 +600,20 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 17
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-pollitos.jpg",
           "slug": "llavero-pareja-pollitos",
-          "titulo": "Llavero pareja de pollitos",
-          "descripcion": "Pareja de pollitos tejidos con argolla: él con moño verde y corbatín negro, ella con moño morado y girasol naranja abrazado. El par de llaveros más romántico del corral.",
+          "titulo": "Pareja de pollitos",
+          "descripcion": "Pareja de pollitos tejidos con argolla para compartir: con moños y girasol, o con sombreritos lila y azul. Elige la versión que más te guste.",
           "tamano": "",
-          "video": "",
-          "video_texto": "",
+          "video": "https://www.instagram.com/reel/Dc_zvXqRQ4T/",
+          "video_texto": "▶ Ver el video en Instagram",
+          "galeria": [
+            "fotos/llaveros/llavero-pareja-pollitos-sombreros.jpg"
+          ],
           "orden": 18
         },
         {
@@ -572,6 +624,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 19
         },
         {
@@ -582,6 +635,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 20
         },
         {
@@ -592,6 +646,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 21
         },
         {
@@ -602,6 +657,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 22
         },
         {
@@ -612,6 +668,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 23
         },
         {
@@ -622,6 +679,7 @@
           "tamano": "",
           "video": "https://www.instagram.com/p/DdqMRjhHILQ/",
           "video_texto": "Ver más fotos en Instagram",
+          "galeria": [],
           "orden": 24
         },
         {
@@ -632,6 +690,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 25
         },
         {
@@ -642,6 +701,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 26
         },
         {
@@ -652,6 +712,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 27
         },
         {
@@ -662,6 +723,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 28
         },
         {
@@ -672,6 +734,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 29
         },
         {
@@ -682,6 +745,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 30
         },
         {
@@ -692,6 +756,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 31
         },
         {
@@ -702,6 +767,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 32
         },
         {
@@ -712,6 +778,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 33
         },
         {
@@ -722,26 +789,21 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 34
-        },
-        {
-          "archivo": "fotos/llaveros/llavero-pareja-pollitos-sombreros.jpg",
-          "slug": "llavero-pareja-pollitos-sombreros",
-          "titulo": "Llaveros · pareja de pollitos",
-          "descripcion": "Pareja de pollitos con sombreritos, uno lila y uno azul: listos para la foto y para las llaves.",
-          "tamano": "",
-          "video": "https://www.instagram.com/reel/Dc_zvXqRQ4T/",
-          "video_texto": "▶ Ver el video en Instagram",
-          "orden": 35
         },
         {
           "archivo": "fotos/llaveros/llavero-pollitos.jpg",
           "slug": "llavero-pollitos",
-          "titulo": "Llaveros · pollitos",
-          "descripcion": "Cinco pollitos con sombreros de colores: rojo, lila, verde, naranja y rosa. El corral entero en la mano.",
+          "titulo": "Pollito con disfraz",
+          "descripcion": "Pollito amarillo tejido con el disfraz que pidas: sombreros de colores, panda, rana, lazo o gorro. Mira las fotos y elige el tuyo.",
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [
+            "fotos/llaveros/llaveros-pollitos-panda-rana.jpg",
+            "fotos/llaveros/llaveros-pollitos-lazo-gorro.jpg"
+          ],
           "orden": 36
         },
         {
@@ -752,6 +814,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 37
         },
         {
@@ -762,6 +825,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 38
         },
         {
@@ -772,6 +836,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 39
         },
         {
@@ -782,6 +847,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 40
         },
         {
@@ -792,6 +858,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 41
         },
         {
@@ -802,6 +869,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 42
         },
         {
@@ -812,6 +880,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 43
         },
         {
@@ -822,6 +891,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 44
         },
         {
@@ -832,6 +902,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 45
         },
         {
@@ -842,6 +913,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 46
         },
         {
@@ -852,6 +924,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 47
         },
         {
@@ -862,6 +935,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 48
         },
         {
@@ -872,6 +946,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 49
         },
         {
@@ -882,6 +957,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 50
         },
         {
@@ -892,6 +968,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 51
         },
         {
@@ -902,27 +979,8 @@
           "tamano": "",
           "video": "https://www.instagram.com/reel/DgQlY-4PoJu/",
           "video_texto": "▶ Ver cómo se hizo en Instagram",
+          "galeria": [],
           "orden": 52
-        },
-        {
-          "archivo": "fotos/llaveros/llaveros-pollitos-panda-rana.jpg",
-          "slug": "llaveros-pollitos-panda-rana",
-          "titulo": "Llaveros · pollitos con disfraz",
-          "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
-          "tamano": "",
-          "video": "",
-          "video_texto": "",
-          "orden": 53
-        },
-        {
-          "archivo": "fotos/llaveros/llaveros-pollitos-lazo-gorro.jpg",
-          "slug": "llaveros-pollitos-lazo-gorro",
-          "titulo": "Llaveros · pollitos con disfraz",
-          "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
-          "tamano": "",
-          "video": "",
-          "video_texto": "",
-          "orden": 54
         },
         {
           "archivo": "fotos/llaveros/llaveros-honguitos-conejo-uva.jpg",
@@ -932,6 +990,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 55
         },
         {
@@ -942,6 +1001,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 56
         },
         {
@@ -952,6 +1012,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 57
         }
       ]
@@ -972,6 +1033,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -982,6 +1044,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -992,6 +1055,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         }
       ]
@@ -1012,6 +1076,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -1022,6 +1087,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -1032,6 +1098,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         },
         {
@@ -1042,6 +1109,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 4
         },
         {
@@ -1052,6 +1120,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 5
         }
       ]
@@ -1072,6 +1141,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 1
         }
       ]
@@ -1092,6 +1162,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 1
         },
         {
@@ -1102,6 +1173,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 2
         },
         {
@@ -1112,6 +1184,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 3
         },
         {
@@ -1122,6 +1195,7 @@
           "tamano": "",
           "video": "",
           "video_texto": "",
+          "galeria": [],
           "orden": 4
         }
       ]
