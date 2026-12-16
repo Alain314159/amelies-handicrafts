@@ -485,6 +485,14 @@
       tam.hidden = !f.tamano;
       tam.textContent = f.tamano ? "Tamaño: " + f.tamano : "";
     }
+    var vid = $("#visor-video");
+    if (vid) {
+      vid.hidden = !f.video;
+      if (f.video) {
+        vid.href = f.video;
+        vid.onclick = function () { track("instagram", { pieza: f.titulo, categoria: f.categoriaSlug, boton: "video" }); };
+      }
+    }
     $("#visor-wa").href = enlaceWa(f);
     var vs = $("#visor-social");
     if (vs) {
@@ -1130,6 +1138,7 @@
             titulo: p.titulo,
             descripcion: p.descripcion || "",
             tamano: p.tamano || "",
+            video: p.video || "",
             archivo: p.foto_url,
             slug: p.slug,
             delPanel: true

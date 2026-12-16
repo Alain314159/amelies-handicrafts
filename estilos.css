@@ -457,3 +457,6 @@ section,main{scroll-margin-top:84px}
 
 .btn-compartir{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:19px;line-height:1;color:var(--muted);padding:6px 4px;margin-left:auto;min-width:36px;min-height:40px}
 .btn-compartir:active{color:var(--rosa-fuerte)}
+
+.visor-video{display:inline-block;margin:10px auto 0;padding:9px 18px;border:2px solid var(--rosa);border-radius:999px;color:var(--rosa-fuerte);font-weight:900;font-size:14px;text-decoration:none;background:#fff}
+.visor-video[hidden]{display:none}
