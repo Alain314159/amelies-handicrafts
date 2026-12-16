@@ -316,7 +316,7 @@ section,main{scroll-margin-top:84px}
 .comentario .cuando{color:var(--muted); font-size:12px; font-weight:700}
 .comentario p{margin:2px 0 0; color:var(--texto); overflow-wrap:anywhere}
 .comentarios .sin-comentarios{color:var(--muted); font-size:14px; margin:0 0 12px}
-.form-comentario{display:flex; gap:8px; margin-top:6px}
+.form-comentario{display:flex; gap:8px; margin-top:6px; align-items:flex-end}
 .form-comentario input{
   flex:1; min-width:0; padding:11px 16px; border-radius:999px;
   border:2px solid var(--rosa-claro); font-family:inherit; font-size:14.5px; color:var(--texto);
@@ -402,3 +402,6 @@ section,main{scroll-margin-top:84px}
 .btn-comentar{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--muted);padding:4px 2px;display:inline-flex;align-items:center;gap:4px}
 .comentarios-tarjeta{margin-top:10px;text-align:left}
 .comentarios-tarjeta h3{font-size:14px;margin:0 0 6px;color:var(--rosa-fuerte)}
+
+.form-comentario textarea{flex:1; min-width:0; font-family:inherit; font-size:15px; line-height:1.4; padding:10px 14px; border:1.5px solid var(--rosa-claro); border-radius:16px; resize:none; overflow-y:auto; background:#fff; color:inherit}
+.form-comentario textarea:focus{outline:none; border-color:var(--rosa)}

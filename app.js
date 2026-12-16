@@ -782,13 +782,19 @@
       return;
     }
     var form = el("form", "form-comentario");
-    var input = el("input");
-    input.type = "text";
+    var input = el("textarea");
+    input.rows = 3;
     input.maxLength = 500;
     input.placeholder = destino.pieza ? "Escribe tu comentario…" : "Cuéntanos qué te salió…";
     input.setAttribute("aria-label", "Tu comentario");
     var enviar = el("button", null, "Comentar");
     enviar.type = "submit";
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        form.requestSubmit();
+      }
+    });
     form.appendChild(input);
     form.appendChild(enviar);
     form.addEventListener("submit", function (ev) {
