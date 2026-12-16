@@ -7,20 +7,17 @@ Lee las imágenes de fotos/<carpeta-de-categoría>/ y las combina con los
 metadatos opcionales de contenido.json para producir datos.json, el único
 archivo que el sitio lee para montar toda la galería.
 
-Además genera, para que el catálogo pese poco y cada pieza tenga su
-enlace propio para compartir (Facebook, WhatsApp):
-  - fotos-mini/<categoría>/<pieza>.webp : miniatura ligera de cada foto
-    (la rejilla usa la miniatura; la foto grande solo se carga al abrirla).
-    Necesita Pillow; sin Pillow se conservan las miniaturas ya creadas.
-  - pieza/<pieza>.html : página por pieza con vista previa (Open Graph)
-    que lleva al catálogo con esa pieza abierta.
+Además genera pieza/<pieza>.html : página por pieza con vista previa
+(Open Graph) que lleva al catálogo con esa pieza abierta. Las fotos
+viven en Supabase Storage y el Worker amelies-fotos las entrega a
+medida en AVIF/WebP, así que ya no se generan miniaturas.
 
 Ejecución:
     python3 herramientas/generar.py                     → escribe datos.json en la raíz
     python3 herramientas/generar.py _sitio/datos.json   → escribe en la ruta indicada
 
 Para AÑADIR una foto nueva: colocarla en fotos/<categoría>/ y correr
-esta herramienta antes de subir (crea su miniatura y su página). Los
+esta herramienta antes de subir (crea su página) y subirla al bucket catalogo de Supabase. Los
 títulos y descripciones son OPCIONALES: si el archivo no figura en
 contenido.json, el título se deduce del nombre del archivo.
 """
@@ -33,7 +30,6 @@ import sys
 EXTENSIONES = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITIO = "https://amelies-handicrafts.pages.dev"
-ANCHO_MINI = 480
 
 
 def titulo_desde_nombre(nombre_archivo):
@@ -52,22 +48,6 @@ def cargar_contenido():
         return json.load(f)
 
 
-def crear_miniatura(origen, destino):
-    """Miniatura WebP ligera. Devuelve True si la creó o ya estaba al día."""
-    if os.path.isfile(destino) and os.path.getmtime(destino) >= os.path.getmtime(origen):
-        return True
-    try:
-        from PIL import Image
-    except ImportError:
-        return os.path.isfile(destino)
-    os.makedirs(os.path.dirname(destino), exist_ok=True)
-    with Image.open(origen) as im:
-        im = im.convert("RGB")
-        if im.width > ANCHO_MINI:
-            alto = round(im.height * ANCHO_MINI / im.width)
-            im = im.resize((ANCHO_MINI, alto), Image.LANCZOS)
-        im.save(destino, "WEBP", quality=72, method=6)
-    return True
 
 
 def escanear_fotos(contenido):
@@ -79,8 +59,6 @@ def escanear_fotos(contenido):
     metadatos = contenido.get("fotos", {})
     vistos = {}          # nombre de archivo → categoría (para detectar duplicados)
     categorias = {}
-    minis_creadas = 0
-    minis_faltantes = []
 
     for slug in sorted(os.listdir(fotos_dir)):
         carpeta = os.path.join(fotos_dir, slug)
@@ -95,15 +73,8 @@ def escanear_fotos(contenido):
             vistos[nombre] = slug
             meta = metadatos.get(nombre, {})
             base = os.path.splitext(nombre)[0]
-            mini_rel = "fotos-mini/%s/%s.webp" % (slug, base)
-            if crear_miniatura(os.path.join(carpeta, nombre), os.path.join(RAIZ, mini_rel)):
-                minis_creadas += 1
-            else:
-                minis_faltantes.append(mini_rel)
-                mini_rel = "fotos/%s/%s" % (slug, nombre)
             piezas.append({
                 "archivo": "fotos/%s/%s" % (slug, nombre),
-                "mini": mini_rel,
                 "slug": base,
                 "titulo": meta.get("titulo") or titulo_desde_nombre(nombre),
                 "descripcion": meta.get("descripcion", ""),
@@ -117,8 +88,6 @@ def escanear_fotos(contenido):
     if not categorias:
         print("ERROR: fotos/ está vacío (no hay imágenes en carpetas de categoría).")
         sys.exit(1)
-    if minis_faltantes:
-        print("AVISO: sin miniatura (falta Pillow) para %d fotos; se usa la foto completa." % len(minis_faltantes))
     return categorias
 
 

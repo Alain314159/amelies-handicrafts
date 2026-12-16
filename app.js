@@ -130,11 +130,21 @@
       "\n" + enlace;
     return "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
   }
-  /* la rejilla usa la miniatura ligera; si falta, cae a la foto completa */
+
+  /* Fotos en Supabase Storage servidas a medida por el Worker
+     amelies-fotos (AVIF/WebP según el teléfono). Rama futuro. */
+  var BASE_FOTOS = "https://cjquipvwiccvimfyujxw.supabase.co/storage/v1/object/public/catalogo/";
+  var WORKER_FOTOS = "https://amelies-fotos.tienda-ul5r2q.workers.dev/foto";
+  function urlFoto(ruta, ancho) {
+    if (!ruta) return ruta;
+    var origen = ruta.indexOf("http") === 0 ? ruta : BASE_FOTOS + ruta;
+    return WORKER_FOTOS + "?w=" + ancho + "&src=" + encodeURIComponent(origen);
+  }
+  /* la rejilla pide la foto a 400 px al Worker; si falla, el original */
   function ponerMini(img, foto) {
-    img.src = foto.mini || foto.archivo;
+    img.src = urlFoto(foto.archivo, 400);
     img.addEventListener("error", function () {
-      if (img.src.indexOf(foto.archivo) === -1) img.src = foto.archivo;
+      img.src = BASE_FOTOS + foto.archivo;
     }, { once: true });
   }
 
@@ -180,7 +190,7 @@
     for (var k = 0; k < 3; k++) grupo.push(heroPool[(heroGrupo * 3 + k) % heroPool.length]);
     var sig = [];
     for (var s = 0; s < 3; s++) sig.push(heroPool[((heroGrupo + 1) * 3 + s) % heroPool.length]);
-    sig.forEach(function (f) { var im = new Image(); im.src = f.mini || f.archivo; });
+    sig.forEach(function (f) { var im = new Image(); im.src = urlFoto(f.archivo, 400); });
     function pintar() {
       cont.innerHTML = "";
       grupo.forEach(function (f, i) {
@@ -430,7 +440,7 @@
     var f = PLANO[idx];
     track("visor", { pieza: f.titulo, categoria: f.categoriaSlug });
     sincronizarUrlPieza(f);
-    $("#visor-img").src = f.archivo;
+    $("#visor-img").src = urlFoto(f.archivo, 1000);
     $("#visor-img").alt = textoSeguro(f.titulo);
     $("#visor-titulo").textContent = textoSeguro(f.titulo);
     $("#visor-chip").textContent = textoSeguro(f.categoriaNombre);
@@ -974,7 +984,7 @@
       });
     }
     var mini = hojaComentarios.querySelector(".hoja-mini");
-    mini.src = foto.mini || foto.archivo;
+    mini.src = urlFoto(foto.archivo, 200);
     hojaComentarios.querySelector(".hoja-titulo").textContent = textoSeguro(foto.titulo);
     var cuerpo = hojaComentarios.querySelector(".hoja-cuerpo");
     montarComentarios(cuerpo, { pieza: foto.slug, abierto: true });
@@ -1086,7 +1096,6 @@
             descripcion: p.descripcion || "",
             tamano: p.tamano || "",
             archivo: p.foto_url,
-            mini: p.foto_url,
             slug: p.slug,
             delPanel: true
           };

@@ -36,7 +36,6 @@
       "fotos": [
         {
           "archivo": "fotos/amigurumis/ronaldo.jpg",
-          "mini": "fotos-mini/amigurumis/ronaldo.webp",
           "slug": "ronaldo",
           "titulo": "Cristiano Ronaldo",
           "descripcion": "Cristiano Ronaldo, el crack del fútbol, tejido a crochet con su camiseta blanca del Real Madrid y el 7 en la espalda. El amigurumi que pedían los fans del fútbol.",
@@ -45,7 +44,6 @@
         },
         {
           "archivo": "fotos/amigurumis/pochita.jpg",
-          "mini": "fotos-mini/amigurumis/pochita.webp",
           "slug": "pochita",
           "titulo": "Pochita",
           "descripcion": "Pochita, de Chainsaw Man: naranjita, con su sierra en la cabeza y esa carita que lo dice todo. Para fans del anime, en tamaño de abrazo.",
@@ -54,7 +52,6 @@
         },
         {
           "archivo": "fotos/amigurumis/jiji.jpg",
-          "mini": "fotos-mini/amigurumis/jiji.webp",
           "slug": "jiji",
           "titulo": "Jiji, el gatito de Kiki",
           "descripcion": "Jiji, el gatito negro de Nicky, la aprendiz de bruja: orejas rosadas, ojazos y su bufanda lila. El compañero perfecto para fans de Ghibli.",
@@ -63,7 +60,6 @@
         },
         {
           "archivo": "fotos/amigurumis/my-melody.jpg",
-          "mini": "fotos-mini/amigurumis/my-melody.webp",
           "slug": "my-melody",
           "titulo": "My Melody",
           "descripcion": "La conejita My Melody de Sanrio: capucha lila con orejas largas, moño morado y lacito al cuello. Ternura en estado puro.",
@@ -72,7 +68,6 @@
         },
         {
           "archivo": "fotos/amigurumis/pareja-pinguinos.jpg",
-          "mini": "fotos-mini/amigurumis/pareja-pinguinos.webp",
           "slug": "pareja-pinguinos",
           "titulo": "Pareja de pingüinos",
           "descripcion": "Pareja de pingüinitos, uno azul y uno rosa con su flor amarilla: se venden juntos, como se merecen. Ideales para regalar en pareja.",
@@ -81,7 +76,6 @@
         },
         {
           "archivo": "fotos/amigurumis/gatitos.jpg",
-          "mini": "fotos-mini/amigurumis/gatitos.webp",
           "slug": "gatitos",
           "titulo": "Gatitos",
           "descripcion": "Familia de gatitos grises con orejas y naricita rosa y bufandita verde a juego: el grande de exhibición y el mini con argolla para llaves, tamaño hermanito.",
@@ -90,7 +84,6 @@
         },
         {
           "archivo": "fotos/amigurumis/junimo.jpg",
-          "mini": "fotos-mini/amigurumis/junimo.webp",
           "slug": "junimo",
           "titulo": "Junimo · Stardew Valley",
           "descripcion": "Un Junimo de Stardew Valley: la criaturita verde manzana del taller, con patitas y antenitas de limpia pipas, ojitos de seguridad y un pompón en la punta. Explora escritorios y conquista corazones.",
@@ -99,7 +92,6 @@
         },
         {
           "archivo": "fotos/amigurumis/kodama.jpg",
-          "mini": "fotos-mini/amigurumis/kodama.webp",
           "slug": "kodama",
           "titulo": "Kodama",
           "descripcion": "El espíritu del bosque de «La princesa Mononoke» tejido a crochet: cuerpecito blanco hueso, ojitos ovalados negros y boquita redonda, bracitos abiertos y cabecita inclinada. Pequeño, silencioso y de buena suerte.",
@@ -108,7 +100,6 @@
         },
         {
           "archivo": "fotos/amigurumis/zanahoria.jpg",
-          "mini": "fotos-mini/amigurumis/zanahoria.webp",
           "slug": "zanahoria",
           "titulo": "Zanahoria",
           "descripcion": "Zanahoria naranja con sus hojitas verdes: tierna, firme y lista para decorar la cocina o acompañar a los más pequeños.",
@@ -117,7 +108,6 @@
         },
         {
           "archivo": "fotos/amigurumis/snorlax.jpg",
-          "mini": "fotos-mini/amigurumis/snorlax.webp",
           "slug": "snorlax",
           "titulo": "Snorlax · Pokémon",
           "descripcion": "Snorlax, el Pokémon dormilón: cuerpo azul con su gran panza crema, orejitas puntiagudas, ojitos cerrados y sus dos colmillitos. Siempre con sueño, siempre listo para abrazar.",
@@ -126,7 +116,6 @@
         },
         {
           "archivo": "fotos/amigurumis/totoro-figurilla.jpg",
-          "mini": "fotos-mini/amigurumis/totoro-figurilla.webp",
           "slug": "totoro-figurilla",
           "titulo": "Totoro · Studio Ghibli",
           "descripcion": "Figurilla de Totoro, de Studio Ghibli, con su sombrilla roja y los duendecillos del polvo encima, sobre su base verde. Perfecta para tu escritorio.",
@@ -135,7 +124,6 @@
         },
         {
           "archivo": "fotos/amigurumis/appa.jpg",
-          "mini": "fotos-mini/amigurumis/appa.webp",
           "slug": "appa",
           "titulo": "Appa · Avatar",
           "descripcion": "Appa, el bisonte volador de Avatar, tejido a mano con sus cuernos, su flecha en la espalda y sus seis patitas. Un pedido que ya encontró su hogar; se hacen por encargo.",
@@ -154,7 +142,6 @@
       "fotos": [
         {
           "archivo": "fotos/ramos/ramo-amarillo.jpg",
-          "mini": "fotos-mini/ramos/ramo-amarillo.webp",
           "slug": "ramo-amarillo",
           "titulo": "Ramo amarillo",
           "descripcion": "Ramo amarillo con girasol, abejita y tulipanes, envuelto en papel kraft con lazo: sol y alegría que no se marchitan.",
@@ -163,7 +150,6 @@
         },
         {
           "archivo": "fotos/ramos/ramo-tres-rosas.jpg",
-          "mini": "fotos-mini/ramos/ramo-tres-rosas.webp",
           "slug": "ramo-tres-rosas",
           "titulo": "Ramo de tres rosas",
           "descripcion": "Tres rosas rojas tejidas, envueltas en papel blanco y negro con lazo plateado: el clásico que nunca falla.",
@@ -172,7 +158,6 @@
         },
         {
           "archivo": "fotos/ramos/ramo-tulipanes-rosas.jpg",
-          "mini": "fotos-mini/ramos/ramo-tulipanes-rosas.webp",
           "slug": "ramo-tulipanes-rosas",
           "titulo": "Ramo de tulipanes rosas",
           "descripcion": "Tulipanes rosados y morados en ramo envuelto en rosa: delicado, romántico y para siempre.",
@@ -181,7 +166,6 @@
         },
         {
           "archivo": "fotos/ramos/ramo-tulipanes-morados.jpg",
-          "mini": "fotos-mini/ramos/ramo-tulipanes-morados.webp",
           "slug": "ramo-tulipanes-morados",
           "titulo": "Ramo de tulipanes morados",
           "descripcion": "Tulipanes morados tejidos con tallos verdes, listos para regalar: elegancia que dura años, no días.",
@@ -190,7 +174,6 @@
         },
         {
           "archivo": "fotos/ramos/ramo-rosa-sola.jpg",
-          "mini": "fotos-mini/ramos/ramo-rosa-sola.webp",
           "slug": "ramo-rosa-sola",
           "titulo": "Ramo de una rosa",
           "descripcion": "Una rosa roja sola, envuelta en kraft con lazo rojo: para decirlo todo con una sola flor.",
@@ -199,7 +182,6 @@
         },
         {
           "archivo": "fotos/ramos/maceta-tulipanes.jpg",
-          "mini": "fotos-mini/ramos/maceta-tulipanes.webp",
           "slug": "maceta-tulipanes",
           "titulo": "Maceta con tulipanes",
           "descripcion": "Maceta tejida con tres tulipanes, rojo, lila y azul: flores que no necesitan agua ni sol, solo un rinconcito.",
@@ -208,7 +190,6 @@
         },
         {
           "archivo": "fotos/ramos/girasol.jpg",
-          "mini": "fotos-mini/ramos/girasol.webp",
           "slug": "girasol",
           "titulo": "Girasol",
           "descripcion": "Girasol tejido en naranja con centro marrón y asa para colgar: un pedacito de sol para la pared o la puerta.",
@@ -217,7 +198,6 @@
         },
         {
           "archivo": "fotos/ramos/ramo-hello-kitty.jpg",
-          "mini": "fotos-mini/ramos/ramo-hello-kitty.webp",
           "slug": "ramo-hello-kitty",
           "titulo": "Ramo Hello Kitty",
           "descripcion": "Ramo con Hello Kitty en el centro: carita blanca con su lazo rojo, rodeada de rosas rojas y rosadas, envuelto en papel a rayas rosadas con lazo rosa. Para fans de Kitty, flores que no se marchitan.",
@@ -236,7 +216,6 @@
       "fotos": [
         {
           "archivo": "fotos/aretes/aretes-amarillo.jpg",
-          "mini": "fotos-mini/aretes/aretes-amarillo.webp",
           "slug": "aretes-amarillo",
           "titulo": "Aretes · girasol",
           "descripcion": "Florecitas de cinco pétalos en amarillo girasol, montadas en su tarjeta kraft con ganchos plateados y rodeadas de atardeceres dorados, girasoles frescos y aire cottagecore: un rayo de sol prendido en la oreja.",
@@ -245,7 +224,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-azul.jpg",
-          "mini": "fotos-mini/aretes/aretes-azul.webp",
           "slug": "aretes-azul",
           "titulo": "Aretes · azul mar",
           "descripcion": "Pétalos en azul cielo suave sobre su tarjeta kraft, en una lámina de sirenas, conchas y atardeceres de playa: la brisa del mar convertida en arete.",
@@ -254,7 +232,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-margarita.jpg",
-          "mini": "fotos-mini/aretes/aretes-margarita.webp",
           "slug": "aretes-margarita",
           "titulo": "Aretes · margarita",
           "descripcion": "Margaritas tejidas en crema con centro mostaza dorado: minimalistas, tiernas y combinan con todo.",
@@ -263,7 +240,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-marron.jpg",
-          "mini": "fotos-mini/aretes/aretes-marron.webp",
           "slug": "aretes-marron",
           "titulo": "Aretes · canela",
           "descripcion": "Flor en marrón canela sobre su tarjeta kraft, entre cafés helados, libros y tardes de otoño: el arete perfecto para días de suéter.",
@@ -272,7 +248,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-morado-oscuro.jpg",
-          "mini": "fotos-mini/aretes/aretes-morado-oscuro.webp",
           "slug": "aretes-morado-oscuro",
           "titulo": "Aretes · ciruela",
           "descripcion": "Pétalos en morado ciruela profundo sobre tarjeta kraft, en una lámina de aire parisino con Torre Eiffel y luces de vela: elegante y con carácter.",
@@ -281,7 +256,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-morado.jpg",
-          "mini": "fotos-mini/aretes/aretes-morado.webp",
           "slug": "aretes-morado",
           "titulo": "Aretes · lavanda",
           "descripcion": "Florecitas en violeta intenso sobre su tarjeta kraft, entre campos de lavanda al atardecer y noches de luna creciente: romantismo en estado puro.",
@@ -290,7 +264,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-rojo.jpg",
-          "mini": "fotos-mini/aretes/aretes-rojo.webp",
           "slug": "aretes-rojo",
           "titulo": "Aretes · carmesí",
           "descripcion": "Flor de cinco pétalos en rojo carmesí con ganchos plateados, entre rosas con rocío, labiales y cartas antiguas: la lámina más dramática y romántica del taller.",
@@ -299,7 +272,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-variados.jpg",
-          "mini": "fotos-mini/aretes/aretes-variados.webp",
           "slug": "aretes-variados",
           "titulo": "Aretes · variados",
           "descripcion": "Varios pares en una sola foto: girasoles, sandías y florecitas rosadas en sus tarjetas: un vistazo a la variedad de modelos posible.",
@@ -308,7 +280,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-rosa.jpg",
-          "mini": "fotos-mini/aretes/aretes-rosa.webp",
           "slug": "aretes-rosa",
           "titulo": "Aretes · fucsia",
           "descripcion": "Pétalos en fucsia intenso sobre su tarjeta kraft, entre tulipanes rosaditos, cremas de rosa y vainilla y un perrito a juego: ternura colorida para el día a día.",
@@ -317,7 +288,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-rosa-claro.jpg",
-          "mini": "fotos-mini/aretes/aretes-rosa-claro.webp",
           "slug": "aretes-rosa-claro",
           "titulo": "Aretes · rosa pastel",
           "descripcion": "Florecitas en rosa pastel durazno con hilo jaspeado en tonos suaves, sobre una lámina coquette de ositos, helados y cafeterías rosa: dulzura pura prendida en la oreja.",
@@ -326,7 +296,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-verde.jpg",
-          "mini": "fotos-mini/aretes/aretes-verde.webp",
           "slug": "aretes-verde",
           "titulo": "Aretes · bosque",
           "descripcion": "Florecitas en verde bosque profundo sobre su tarjeta kraft, entre hojas de pothos, montañas con río y rebanadas de pastel de matcha: la lámina más fresca y natural del taller.",
@@ -335,7 +304,6 @@
         },
         {
           "archivo": "fotos/aretes/aretes-lila.jpg",
-          "mini": "fotos-mini/aretes/aretes-lila.webp",
           "slug": "aretes-lila",
           "titulo": "Aretes · lila",
           "descripcion": "Pétalos lila claro sobre su tarjeta kraft, en una lámina de lavanda con torta de moras, lentes morados y la frase «good things take time»: paciencia tejida en flor.",
@@ -354,7 +322,6 @@
       "fotos": [
         {
           "archivo": "fotos/llaveros/llavero-bouquet.jpg",
-          "mini": "fotos-mini/llaveros/llavero-bouquet.webp",
           "slug": "llavero-bouquet",
           "titulo": "Llaveros · bouquet",
           "descripcion": "Tres mini bouquets convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
@@ -363,7 +330,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-haunter.jpg",
-          "mini": "fotos-mini/llaveros/llavero-haunter.webp",
           "slug": "llavero-haunter",
           "titulo": "Llavero Haunter",
           "descripcion": "El Pokémon fantasma tejido en morado intenso: manitas de garras, ojos de fieltro blanco, sonrisa rosa dentada y argolla plateada con cadena. Susto tierno garantizado.",
@@ -372,7 +338,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-cruasan.jpg",
-          "mini": "fotos-mini/llaveros/llavero-cruasan.webp",
           "slug": "llavero-cruasan",
           "titulo": "Cruasán & campanilla",
           "descripcion": "Dos colgantes en una sola foto: un cruasán beige con franjas blancas y argolla plateada, y una campanilla azul con hojitas verdes y asa tejida para colgar donde más guste.",
@@ -381,7 +346,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-campanillas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-campanillas.webp",
           "slug": "llavero-campanillas",
           "titulo": "Mini ramo de campanillas",
           "descripcion": "Cuatro campanillas tejidas —dos fucsia y dos lila— con tallos y hojas verdes atadas en moño y argolla para llevarlas colgando: el jardín que no se marchita en el bolsillo.",
@@ -390,7 +354,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-tata.jpg",
-          "mini": "fotos-mini/llaveros/llavero-tata.webp",
           "slug": "llavero-tata",
           "titulo": "Llavero Tata · BT21",
           "descripcion": "El corazón rojo de Tata con cuerpecito azul, pañuelo amarillo y cachetes rosados, con su argolla plateada: la pieza de los fans de BT21 y BTS.",
@@ -399,7 +362,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-chimuelo-furia.jpg",
-          "mini": "fotos-mini/llaveros/llavero-chimuelo-furia.webp",
           "slug": "llavero-chimuelo-furia",
           "titulo": "Chimuelo & Furia Luminosa",
           "descripcion": "Pareja de colgantes con argolla: Chimuelo, el dragón negro de ojos verdes de «Cómo entrenar a tu dragón», y Furia Luminosa, su novia, blanca de ojitos negros y branquias azules. Luz y sombra tejidas a mano.",
@@ -408,7 +370,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-abeja.jpg",
-          "mini": "fotos-mini/llaveros/llavero-abeja.webp",
           "slug": "llavero-abeja",
           "titulo": "Llavero abejita",
           "descripcion": "Abejita redondita tejida en amarillo mostaza con franjas negras, alitas blancas rizadas, ojitos de seguridad, cachetes bordados en rojo y argolla plateada. Zumba ternura dondequiera que la cuelgues.",
@@ -417,7 +378,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-caballero.jpg",
-          "mini": "fotos-mini/llaveros/llavero-caballero.webp",
           "slug": "llavero-caballero",
           "titulo": "Llavero Caballero · Hollow Knight",
           "descripcion": "El Caballero de Hollow Knight tejido a crochet: máscara blanca con cuernos curvos, túnica negra y capa gris a los costados, ojos de fieltro y argolla plateada. Un Vessel en miniatura, listo para vagar entre las llaves.",
@@ -426,7 +386,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-calcifer.jpg",
-          "mini": "fotos-mini/llaveros/llavero-calcifer.webp",
           "slug": "llavero-calcifer",
           "titulo": "Llavero Calcifer",
           "descripcion": "Calcifer de «El castillo ambulante» en versión colgante: llama en degradado de amarillo a naranja con remates rojos, ojitos de seguridad y su tronquito de leña marrón para sentarse. Un demonio de fuego que promete no quemar el bolsillo.",
@@ -435,7 +394,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-carro.jpg",
-          "mini": "fotos-mini/llaveros/llavero-carro.webp",
           "slug": "llavero-carro",
           "titulo": "Llavero de auto",
           "descripcion": "Autito tejido en amarillo taxi: techo blanco en cúpula, tres llantitas negras con centros grises, parachoques, espejito y ojitos bordados al frente. Con argolla plateada para llevarlo a pasear.",
@@ -444,7 +402,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-demogorgon.jpg",
-          "mini": "fotos-mini/llaveros/llavero-demogorgon.webp",
           "slug": "llavero-demogorgon",
           "titulo": "Llavero Demogorgon",
           "descripcion": "El Demogorgon de Stranger Things en versión amigurumi: cabeza floral de cinco pétalos rojos con borde crema, boca negra con dientitos blancos radiales y patitas cortitas. Susto tierno con argolla dorada, directamente del Upside Down.",
@@ -453,7 +410,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-diente.jpg",
-          "mini": "fotos-mini/llaveros/llavero-diente.webp",
           "slug": "llavero-diente",
           "titulo": "Llavero dientecito",
           "descripcion": "Muelita tejida en blanco puro: corona ancha, dos raíces redonditas, ojitos negros asimétricos y cachetes bordados en rosa. El regalo favorito de odontólogos y el colgante más limpio de las llaves.",
@@ -462,7 +418,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-diglett.jpg",
-          "mini": "fotos-mini/llaveros/llavero-diglett.webp",
           "slug": "llavero-diglett",
           "titulo": "Llavero Diglett · Pokémon",
           "descripcion": "Diglett, el Pokémon topo: cuerpecito marrón saliendo de la tierra, con su naricita rosa y ojitos de seguridad. Un clásico de Pokémon en versión llavero.",
@@ -471,7 +426,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-dona.jpg",
-          "mini": "fotos-mini/llaveros/llavero-dona.webp",
           "slug": "llavero-dona",
           "titulo": "Llavero dona",
           "descripcion": "Dona tejida con glaseado lila, base café y chispitas bordadas en turquesa, amarillo y rosa, con asa tejida arriba para colgarla con las llaves. Cero calorías, cien por ciento cariño.",
@@ -480,7 +434,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-gato.jpg",
-          "mini": "fotos-mini/llaveros/llavero-gato.webp",
           "slug": "llavero-gato",
           "titulo": "Llavero gatito dormilón",
           "descripcion": "Michi gris dormido: tres rayitas moradas en la cabeza, ojitos cerrados bordados, cachetes rosados, bigotes negros y patitas que cuelgan. La siesta perfecta convertida en llavero.",
@@ -489,7 +442,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-mora.jpg",
-          "mini": "fotos-mini/llaveros/llavero-mora.webp",
           "slug": "llavero-mora",
           "titulo": "Llavero mora azul",
           "descripcion": "Morita azul tejida: bolita azul claro con cáliz de festón azul profundo, tallo verde con hojita, ojitos negros y cachetes rosados. Frescura del bosque prendida a las llaves.",
@@ -498,7 +450,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-pollitos.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pareja-pollitos.webp",
           "slug": "llavero-pareja-pollitos",
           "titulo": "Llavero pareja de pollitos",
           "descripcion": "Pareja de pollitos tejidos con argolla: él con moño verde y corbatín negro, ella con moño morado y girasol naranja abrazado. El par de llaveros más romántico del corral.",
@@ -507,7 +458,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-perro.jpg",
-          "mini": "fotos-mini/llaveros/llavero-perro.webp",
           "slug": "llavero-perro",
           "titulo": "Llavero perrito",
           "descripcion": "Cabeza de perrito tejida en beige: orejas caídas y redonditas, ojitos negros con brillo, naricita triangular y argolla plateada. Fidelidad en miniatura para las llaves.",
@@ -516,7 +466,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pez.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pez.webp",
           "slug": "llavero-pez",
           "titulo": "Llavero pececito",
           "descripcion": "Pececito tejido en amarillo con aletas y cola azul, franjas azul y blanco, ojitos negros y cachetes naranjas, mostrado de lado, desde arriba y de frente. Pequeño, colorido y listo para nadar entre las llaves.",
@@ -525,7 +474,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pinguino.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pinguino.webp",
           "slug": "llavero-pinguino",
           "titulo": "Llavero pingüinito",
           "descripcion": "Pingüinito tejido en blanco y negro con pico y patitas amarillas, ojitos redondos y argolla plateada. El habitante más elegante del congelador de las llaves.",
@@ -534,7 +482,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-rosa.jpg",
-          "mini": "fotos-mini/llaveros/llavero-rosa.webp",
           "slug": "llavero-rosa",
           "titulo": "Llavero rosa roja",
           "descripcion": "Rosa roja tejida con hojas verdes y base circular con cordón para colgar, lucida en el asa de un bolso de lona crema. Romance eterno para llaves y bolsos.",
@@ -543,7 +490,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-snitch.jpg",
-          "mini": "fotos-mini/llaveros/llavero-snitch.webp",
           "slug": "llavero-snitch",
           "titulo": "Llavero Snitch dorada",
           "descripcion": "La Snitch dorada de Harry Potter en crochet: esfera dorada con dos alas tejidas y argolla plateada. Atrápala antes de que vuele — o al menos antes de perder las llaves.",
@@ -552,7 +498,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-spiderman.jpg",
-          "mini": "fotos-mini/llaveros/llavero-spiderman.webp",
           "slug": "llavero-spiderman",
           "titulo": "Llavero Spider-Man",
           "descripcion": "Telaraña tejida en blanco que cuelga de un hilo de lana y termina en un mini Spider-Man: cabezita roja con trama negra y ojos blancos grandes. El vecino más amigable de las llaves.",
@@ -561,7 +506,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-tortuga.jpg",
-          "mini": "fotos-mini/llaveros/llavero-tortuga.webp",
           "slug": "llavero-tortuga",
           "titulo": "Llavero tortuguita",
           "descripcion": "Tortuguita tejida con caparazón azul y cabeza, patitas y colita en crema, ojitos negros y argolla plateada. Lenta pero segura, siempre llega con las llaves.",
@@ -570,7 +514,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-totoro.jpg",
-          "mini": "fotos-mini/llaveros/llavero-totoro.webp",
           "slug": "llavero-totoro",
           "titulo": "Llavero Totoro",
           "descripcion": "Totoro gris con su pancita crema y su hojita verde: el vecino más tierno del bosque, en versión llavero.",
@@ -579,7 +522,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pulpos-azules.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pulpos-azules.webp",
           "slug": "llavero-pulpos-azules",
           "titulo": "Llaveros · pulpos azules",
           "descripcion": "Pareja de pulpitos azules con tentáculos rizados: el mar entero colgando de tus llaves.",
@@ -588,7 +530,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pulpos.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pulpos.webp",
           "slug": "llavero-pulpos",
           "titulo": "Llaveros · pulpos",
           "descripcion": "Pareja de pulpitos en menta y melocotón: pequeños, suaves y con mucho carácter.",
@@ -597,7 +538,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-capibaras.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pareja-capibaras.webp",
           "slug": "llavero-pareja-capibaras",
           "titulo": "Llaveros · pareja de capibaras",
           "descripcion": "Pareja de capibaras: uno con bufanda roja y otro con capucha de conejito. Imposible elegir solo uno.",
@@ -606,7 +546,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-capibaras.jpg",
-          "mini": "fotos-mini/llaveros/llavero-capibaras.webp",
           "slug": "llavero-capibaras",
           "titulo": "Llaveros · capibaras",
           "descripcion": "Tres capibaras dormilonas, tejidas en beige: calma y ternura en triple ración.",
@@ -615,7 +554,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-capibaras-disfraz-rana.jpg",
-          "mini": "fotos-mini/llaveros/llavero-capibaras-disfraz-rana.webp",
           "slug": "llavero-capibaras-disfraz-rana",
           "titulo": "Capibaras con disfraz",
           "descripcion": "Capibaras con disfraz en un solo collage. Elige tu favorita por chat.",
@@ -624,7 +562,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-capibaras-disfraz-falda.jpg",
-          "mini": "fotos-mini/llaveros/llavero-capibaras-disfraz-falda.webp",
           "slug": "llavero-capibaras-disfraz-falda",
           "titulo": "Capibaras con disfraz",
           "descripcion": "Capibaras con disfraz. Las más coquetas del taller.",
@@ -633,7 +570,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-capibaras-disfraz-conejo.jpg",
-          "mini": "fotos-mini/llaveros/llavero-capibaras-disfraz-conejo.webp",
           "slug": "llavero-capibaras-disfraz-conejo",
           "titulo": "Capibaras con disfraz",
           "descripcion": "Capibaras con disfraz: seis looks en una sola foto.",
@@ -642,7 +578,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-dinosaurios.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pareja-dinosaurios.webp",
           "slug": "llavero-pareja-dinosaurios",
           "titulo": "Llaveros · pareja de dinosaurios",
           "descripcion": "Pareja de dinosaurios, uno verde y uno naranja con cresta azul: tiernos, no dan miedo.",
@@ -651,7 +586,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-pollitos-sombreros.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pareja-pollitos-sombreros.webp",
           "slug": "llavero-pareja-pollitos-sombreros",
           "titulo": "Llaveros · pareja de pollitos",
           "descripcion": "Pareja de pollitos con sombreritos, uno lila y uno azul: listos para la foto y para las llaves.",
@@ -660,7 +594,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-pollitos.jpg",
-          "mini": "fotos-mini/llaveros/llavero-pollitos.webp",
           "slug": "llavero-pollitos",
           "titulo": "Llaveros · pollitos",
           "descripcion": "Cinco pollitos con sombreros de colores: rojo, lila, verde, naranja y rosa. El corral entero en la mano.",
@@ -669,7 +602,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-ballenas-fresas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-ballenas-fresas.webp",
           "slug": "llavero-ballenas-fresas",
           "titulo": "Llaveros · ballenas fresa",
           "descripcion": "Tres ballenitas fresa en rojo con hojitas verdes: el mar más dulce del taller.",
@@ -678,7 +610,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-cerezas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-cerezas.webp",
           "slug": "llavero-cerezas",
           "titulo": "Llaveros · cerezas",
           "descripcion": "Cinco pares de cerezas rojas con tallos y hojitas verdes: para llevar el verano en las llaves todo el año.",
@@ -687,7 +618,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-cerezas-moradas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-cerezas-moradas.webp",
           "slug": "llavero-cerezas-moradas",
           "titulo": "Llaveros · cerezas rojas y moradas",
           "descripcion": "Cerezas rojas y moradas con tallos verdes: elige tu color favorito.",
@@ -696,7 +626,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-cerezas-naranja.jpg",
-          "mini": "fotos-mini/llaveros/llavero-cerezas-naranja.webp",
           "slug": "llavero-cerezas-naranja",
           "titulo": "Llaveros · cerezas y naranja",
           "descripcion": "Cerezas rojas y una naranjita sonriente: el par más fresco de la frutería del taller.",
@@ -705,7 +634,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-donas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-donas.webp",
           "slug": "llavero-donas",
           "titulo": "Llaveros · donas",
           "descripcion": "Donas en lila y rosa con chispitas, colgando de un bolso tejido: dulces sin culpa.",
@@ -714,7 +642,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-campanitas-colores.jpg",
-          "mini": "fotos-mini/llaveros/llavero-campanitas-colores.webp",
           "slug": "llavero-campanitas-colores",
           "titulo": "Llaveros · campanitas de colores",
           "descripcion": "Campanitas en rosa, rojo, naranja y blanco con tallos verdes: un ramillete que suena a primavera.",
@@ -723,7 +650,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-flores-colores.jpg",
-          "mini": "fotos-mini/llaveros/llavero-flores-colores.webp",
           "slug": "llavero-flores-colores",
           "titulo": "Llaveros · flores de colores",
           "descripcion": "Nueve florecitas en todos los colores del taller, cada una con su tallo y argolla: elige la tuya.",
@@ -732,7 +658,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-galleticas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-galleticas.webp",
           "slug": "llavero-galleticas",
           "titulo": "Llaveros · galleticas",
           "descripcion": "Galleticas sándwich en colores pastel, apiladas y listas: antojo tejido, sin calorías.",
@@ -741,7 +666,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-galleticas-sandwich.jpg",
-          "mini": "fotos-mini/llaveros/llavero-galleticas-sandwich.webp",
           "slug": "llavero-galleticas-sandwich",
           "titulo": "Llaveros · galleticas sándwich",
           "descripcion": "Tres galleticas sándwich en crema, chocolate y fresa: el trío perfecto para golosos.",
@@ -750,7 +674,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-hongos-mario.jpg",
-          "mini": "fotos-mini/llaveros/llavero-hongos-mario.webp",
           "slug": "llavero-hongos-mario",
           "titulo": "Llaveros · hongos de Mario",
           "descripcion": "Hongos de Mario Bros, uno rojo y uno verde: 1-UP de ternura para las llaves.",
@@ -759,7 +682,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-ranas.jpg",
-          "mini": "fotos-mini/llaveros/llavero-ranas.webp",
           "slug": "llavero-ranas",
           "titulo": "Llaveros · ranitas",
           "descripcion": "Pareja de ranitas verdes con pancita amarilla: croan ternura desde el bolsillo.",
@@ -768,7 +690,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-bt21.jpg",
-          "mini": "fotos-mini/llaveros/llavero-bt21.webp",
           "slug": "llavero-bt21",
           "titulo": "Llaveros BT21",
           "descripcion": "Personajes de BT21 en una sola foto: Tata y sus amigos, con una dona que se coló entre ellos. Si te gusta algo, pregúntame por chat.",
@@ -777,7 +698,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-zanahoria-naranja.jpg",
-          "mini": "fotos-mini/llaveros/llavero-zanahoria-naranja.webp",
           "slug": "llavero-zanahoria-naranja",
           "titulo": "Llaveros · zanahoria y naranja",
           "descripcion": "Zanahoria y naranja sonriente con hojitas verdes: la pareja más fresca de la huerta.",
@@ -786,7 +706,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-flor-corazon.jpg",
-          "mini": "fotos-mini/llaveros/llavero-flor-corazon.webp",
           "slug": "llavero-flor-corazon",
           "titulo": "Llavero flor y corazón",
           "descripcion": "Doble dije tejido: florecita lila de cinco pétalos con cuenta perlada al centro y corazón morado intenso con «v» blanca bordada, unidos por eslabón plateado. Un mini ramo que no se marchita jamás.",
@@ -795,7 +714,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-corazon-fresa.jpg",
-          "mini": "fotos-mini/llaveros/llavero-corazon-fresa.webp",
           "slug": "llavero-corazon-fresa",
           "titulo": "Llaveros · corazón y fresa",
           "descripcion": "Corazón verde tejido y fresa roja con argolla: amor y dulzura en un solo par de llaves.",
@@ -804,7 +722,6 @@
         },
         {
           "archivo": "fotos/llaveros/mini-cake-rolls.jpg",
-          "mini": "fotos-mini/llaveros/mini-cake-rolls.webp",
           "slug": "mini-cake-rolls",
           "titulo": "Mini cake-rolls",
           "descripcion": "Mini cake-rolls tejidos en espiral, en varios colores: rojo, chocolate con lila, rojo con amarillo, blanco con rojo y menta. Dulces, sin calorías, listos para colgar de las llaves.",
@@ -813,7 +730,6 @@
         },
         {
           "archivo": "fotos/llaveros/llaveros-pollitos-panda-rana.jpg",
-          "mini": "fotos-mini/llaveros/llaveros-pollitos-panda-rana.webp",
           "slug": "llaveros-pollitos-panda-rana",
           "titulo": "Llaveros · pollitos con disfraz",
           "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
@@ -822,7 +738,6 @@
         },
         {
           "archivo": "fotos/llaveros/llaveros-pollitos-lazo-gorro.jpg",
-          "mini": "fotos-mini/llaveros/llaveros-pollitos-lazo-gorro.webp",
           "slug": "llaveros-pollitos-lazo-gorro",
           "titulo": "Llaveros · pollitos con disfraz",
           "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
@@ -831,7 +746,6 @@
         },
         {
           "archivo": "fotos/llaveros/llaveros-honguitos-conejo-uva.jpg",
-          "mini": "fotos-mini/llaveros/llaveros-honguitos-conejo-uva.webp",
           "slug": "llaveros-honguitos-conejo-uva",
           "titulo": "Llaveros · honguitos con disfraz",
           "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
@@ -840,7 +754,6 @@
         },
         {
           "archivo": "fotos/llaveros/llaveros-honguitos-seta-rana.jpg",
-          "mini": "fotos-mini/llaveros/llaveros-honguitos-seta-rana.webp",
           "slug": "llaveros-honguitos-seta-rana",
           "titulo": "Llaveros · honguitos con disfraz",
           "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
@@ -849,7 +762,6 @@
         },
         {
           "archivo": "fotos/llaveros/llavero-ositos-corazon.jpg",
-          "mini": "fotos-mini/llaveros/llavero-ositos-corazon.webp",
           "slug": "llavero-ositos-corazon",
           "titulo": "Pareja de ositos con corazón",
           "descripcion": "Dos ositos llavero, uno blanco y uno marrón, cada uno con media mitad de un corazón rojo: al juntarlos, el corazón se completa. Para parejas que se llevan a todas partes.",
@@ -868,7 +780,6 @@
       "fotos": [
         {
           "archivo": "fotos/gorros/gorro-fresa.jpg",
-          "mini": "fotos-mini/gorros/gorro-fresa.webp",
           "slug": "gorro-fresa",
           "titulo": "Gorro de fresa",
           "descripcion": "Gorrito fresa para bebé: rojo intenso con semillas blancas bordadas, hojitas verdes en la corona, ala ondulada y cordones con flecos. Dulzura directa del huerto.",
@@ -877,7 +788,6 @@
         },
         {
           "archivo": "fotos/gorros/gorro-gato-calabaza.jpg",
-          "mini": "fotos-mini/gorros/gorro-gato-calabaza.webp",
           "slug": "gorro-gato-calabaza",
           "titulo": "Gorro calabaza · gato",
           "descripcion": "Gorro calabaza naranja con hojitas verdes y cintas para el gato más paciente de la casa: el disfraz que ya es clásico del taller.",
@@ -886,7 +796,6 @@
         },
         {
           "archivo": "fotos/gorros/gorro-perro.jpg",
-          "mini": "fotos-mini/gorros/gorro-perro.webp",
           "slug": "gorro-perro",
           "titulo": "Gorro pescador · perro",
           "descripcion": "Sombrero de rayas café y rojo con ala ancha, cordones tejidos y huecos para las orejas, lucido por el peludo más elegante del barrio. Estilo con humor, punto a punto.",
@@ -905,7 +814,6 @@
       "fotos": [
         {
           "archivo": "fotos/bolsos/bolsa-naranja.jpg",
-          "mini": "fotos-mini/bolsos/bolsa-naranja.webp",
           "slug": "bolsa-naranja",
           "titulo": "Bolso naranja",
           "descripcion": "Bolso tejido en naranja intenso con textura de cesta, asa larga reforzada y una rosa roja de lana como broche: fotografiado de frente y de perfil sobre papel de bocetos.",
@@ -914,7 +822,6 @@
         },
         {
           "archivo": "fotos/bolsos/pokebolsa.jpg",
-          "mini": "fotos-mini/bolsos/pokebolsa.webp",
           "slug": "pokebolsa",
           "titulo": "Pokebolsa",
           "descripcion": "Bolsita con cordón en forma de Poké Ball: mitad roja y mitad blanca con su botón al centro. Para guardar tesoros pequeños, como buen entrenador.",
@@ -923,7 +830,6 @@
         },
         {
           "archivo": "fotos/bolsos/bolsita-manzana.jpg",
-          "mini": "fotos-mini/bolsos/bolsita-manzana.webp",
           "slug": "bolsita-manzana",
           "titulo": "Bolsita manzana",
           "descripcion": "Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Temática de frutillas, tejida a mano.",
@@ -932,7 +838,6 @@
         },
         {
           "archivo": "fotos/bolsos/bolsita-uva.jpg",
-          "mini": "fotos-mini/bolsos/bolsita-uva.webp",
           "slug": "bolsita-uva",
           "titulo": "Bolsita uva",
           "descripcion": "Bolsita redonda morada en forma de uva, con su hojita y cierre de velcro: pequeña por fuera, perfecta para guardar tus esenciales. Temática de frutillas, tejida a mano.",
@@ -941,7 +846,6 @@
         },
         {
           "archivo": "fotos/bolsos/bolsita-fresa.jpg",
-          "mini": "fotos-mini/bolsos/bolsita-fresa.webp",
           "slug": "bolsita-fresa",
           "titulo": "Bolsita fresa · Hello Kitty",
           "descripcion": "Bolsita redonda de fresa con detalle de Hello Kitty y cierre de velcro: para tus esenciales con un toque kawaii. Temática de frutillas, tejida a mano.",
@@ -960,7 +864,6 @@
       "fotos": [
         {
           "archivo": "fotos/patucos/patucos-crema.jpg",
-          "mini": "fotos-mini/patucos/patucos-crema.webp",
           "slug": "patucos-crema",
           "titulo": "Patucos · crema",
           "descripcion": "Zapatitos de bebé en crema con borde ondulado y cintas de satén rosa cruzadas en lacito, presentados en su caja de regalo con papel de seda: listos para el piececito más tierno de la lista.",
@@ -979,7 +882,6 @@
       "fotos": [
         {
           "archivo": "fotos/accesorios/banda-menta.jpg",
-          "mini": "fotos-mini/accesorios/banda-menta.webp",
           "slug": "banda-menta",
           "titulo": "Bandana · menta",
           "descripcion": "Bandana triangular en verde menta con punto calado y cordones rizados para anudar a la medida: fresca, ligera y unisex, para primaveras y cabellos con prisa.",
@@ -988,7 +890,6 @@
         },
         {
           "archivo": "fotos/accesorios/scrunchies.jpg",
-          "mini": "fotos-mini/accesorios/scrunchies.webp",
           "slug": "scrunchies",
           "titulo": "Coleteros · scrunchies",
           "descripcion": "Coleteros tejidos en todos los colores: verde, gris, rosa, melocotón y lila. Suaves con el pelo, bonitos siempre.",
@@ -997,7 +898,6 @@
         },
         {
           "archivo": "fotos/accesorios/ojos-turcos.jpg",
-          "mini": "fotos-mini/accesorios/ojos-turcos.webp",
           "slug": "ojos-turcos",
           "titulo": "Ojos turcos",
           "descripcion": "Ojos turcos tejidos en amarillo, verde, azul y rosa, con borlas de colores: amuletos de buena suerte para colgar donde quieras.",
@@ -1006,7 +906,6 @@
         },
         {
           "archivo": "fotos/accesorios/porta-labiales.jpg",
-          "mini": "fotos-mini/accesorios/porta-labiales.webp",
           "slug": "porta-labiales",
           "titulo": "Porta-labiales",
           "descripcion": "Porta-labiales tejidos con flor: rosa roja, flor amarilla y margarita blanca. Con tirita para llevarlo en tu bolso y no perderlo nunca.",
