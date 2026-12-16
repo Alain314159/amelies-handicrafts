@@ -375,7 +375,8 @@
     btnComentar.innerHTML = '💬 <span class="conteo-comentarios"></span>';
     btnComentar.querySelector(".conteo-comentarios").dataset.conteoComentarios = foto.slug;
     social.appendChild(btnComentar);
-    var btnCompartir = el("button", "btn-compartir", "↗");
+    var btnCompartir = el("button", "btn-compartir");
+    btnCompartir.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 L15.2 6.7 M8.3 13.2 L15.2 17.3"/></svg>';
     btnCompartir.type = "button";
     btnCompartir.setAttribute("aria-label", "Compartir esta pieza con amigos");
     btnCompartir.addEventListener("click", function (ev) {
@@ -760,7 +761,7 @@
   function pintarConteos() {
     document.querySelectorAll("[data-conteo-comentarios]").forEach(function (s) {
       var n = conteosComentarios[s.dataset.conteoComentarios] || 0;
-      s.textContent = n > 0 ? n : "Comentar";
+      s.textContent = n;
     });
     document.querySelectorAll("[data-preview-comentario]").forEach(function (p) {
       var u = ultimosComentarios[p.dataset.previewComentario];
