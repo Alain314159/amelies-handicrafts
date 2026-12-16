@@ -139,7 +139,7 @@
     if (!ruta || ruta.indexOf("http") === 0) return ruta;
     return WORKER_FOTOS + "?w=" + ancho + "&src=" + encodeURIComponent(BASE_FOTOS + ruta);
   }
-  /* la rejilla usa la miniatura ligera; si falta, cae a la foto completa */
+  /* la rejilla pide la foto a 400 px al Worker; si falla, el original */
   function ponerMini(img, foto) {
     img.src = urlFoto(foto.archivo, 400);
     img.addEventListener("error", function () {
@@ -1089,7 +1089,6 @@
             descripcion: p.descripcion || "",
             tamano: p.tamano || "",
             archivo: p.foto_url,
-            mini: p.foto_url,
             slug: p.slug,
             delPanel: true
           };
