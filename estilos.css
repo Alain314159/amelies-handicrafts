@@ -160,7 +160,9 @@ section,main{scroll-margin-top:84px}
   border:2px solid var(--rosa-claro); background:#fff; font-family:inherit; font-size:15px; color:var(--texto);
 }
 #buscador:focus{outline:none; border-color:var(--rosa)}
-.filtros{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:16px}
+.filtros{display:flex; gap:8px; flex-wrap:nowrap; justify-content:flex-start; margin-top:16px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtro{flex:0 0 auto}
 .filtro{
   padding:8px 16px; border-radius:999px; border:2px solid var(--rosa-claro);
   background:#fff; font-family:inherit; font-weight:800; font-size:13.5px; color:var(--texto); cursor:pointer;
