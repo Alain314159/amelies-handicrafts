@@ -405,3 +405,10 @@ section,main{scroll-margin-top:84px}
 
 .form-comentario textarea{flex:1; min-width:0; font-family:inherit; font-size:15px; line-height:1.4; padding:10px 14px; border:1.5px solid var(--rosa-claro); border-radius:16px; resize:none; overflow-y:auto; background:#fff; color:inherit}
 .form-comentario textarea:focus{outline:none; border-color:var(--rosa)}
+
+/* Tarjetas alineadas: botones siempre a la misma altura, título de 1 o 2 líneas */
+.tarjeta{display:flex;flex-direction:column;height:100%}
+.tarjeta figcaption{display:flex;flex-direction:column;flex:1}
+.tarjeta .nombre{min-height:2.5em;line-height:1.25}
+.tarjeta .social-fila{margin-top:auto;padding-top:8px}
+.novedades-carrusel .tarjeta{height:auto}
