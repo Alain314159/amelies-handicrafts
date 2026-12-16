@@ -158,3 +158,63 @@ pesando menos. SQLite WASM añade ~1 MB de programa a la primera
 carga, justo lo que no queremos con ETECSA. Es una herramienta para
 cuando el catálogo sea grande o queramos modo sin conexión serio,
 no para ahora.
+
+## Vectorize y Browser Rendering, en detalle
+
+### Vectorize: buscar por significado
+
+Cómo funciona por dentro: un modelo de IA convierte cada texto en una
+lista de números (un embedding) que representa su significado. Textos
+parecidos en significado quedan cerca en ese espacio de números,
+aunque no compartan palabras. Vectorize guarda esos números y, dada
+una búsqueda, devuelve las piezas más cercanas.
+
+En la tienda sería así:
+1. Por cada pieza se arma un texto: nombre, categoría, descripción,
+   etiquetas. Ej.: «Osito amigurumi. Llavero. Tejido a mano, marrón,
+   con lazo rosa».
+2. Workers AI convierte ese texto en números y se guarda en
+   Vectorize junto al slug de la pieza. Se hace una vez por pieza, y
+   al añadir una desde el panel se genera solo.
+3. Cuando una clienta busca «algo tierno para un bebé», su frase se
+   convierte en números y Vectorize devuelve las piezas más cercanas
+   en significado: osito, mantita, patucos, aunque ninguna diga
+   «tierno» ni «bebé».
+4. Lo mismo sirve para «piezas parecidas a esta» al abrir una foto:
+   se buscan las vecinas de esa pieza.
+
+Ventajas: encuentra por idea, no por palabra exacta; perdona faltas
+de ortografía y formas de decir («peluchito», «muñequito»); da
+recomendaciones sin programar reglas.
+Riesgos: el modelo debe entender bien el español (hay modelos
+multilingües; hay que probarlo con búsquedas reales nuestras antes
+de fiarse); los resultados a veces sorprenden y hay que poner un
+suelo de parecido para no enseñar cosas sin relación; cada búsqueda
+es una llamada a Workers AI + Vectorize, con cuota gratis diaria que
+hoy sobra pero hay que vigilar si crece.
+No sustituye al buscador actual: lo complementa. Si busca «aretes»,
+manda la palabra exacta; si busca una frase, manda el significado.
+
+### Browser Rendering: un navegador que hace fotos
+
+Es un Chrome de verdad corriendo en Cloudflare. Le das una dirección
+y te devuelve una captura de pantalla, un PDF o el contenido ya
+cargado. Se usa desde un Worker, no desde la web.
+
+Usos concretos para nosotros:
+1. **Vista previa al compartir**: al crear una pieza, generar su
+   imagen de compartir con foto, nombre, insignia y marca compuestos
+   en una plantilla. Hoy al compartir por WhatsApp/Facebook sale la
+   foto tal cual; con esto sale una tarjeta de marca, que se toca más.
+2. **Imagen del evento de cajitas** y de cada publicación, con el
+   mismo estilo, sin diseñar a mano cada vez.
+3. **Catálogo en PDF** para mandar por WhatsApp a quien lo pida,
+   generado desde la propia web, siempre al día.
+4. **Comprobación visual automática**: capturar la web tras cada
+   cambio y comparar, para cazar roturas antes que las clientas.
+
+Ventajas: se genera una vez y se guarda; la cuota gratis pequeña
+alcanza porque no se usa en cada visita. Riesgos: hay que diseñar la
+plantilla de la tarjeta; las capturas tardan segundos, nunca se
+generan delante de la clienta; y si la cuota se agota, se sigue
+usando la foto normal como hasta hoy, sin romper nada.
