@@ -341,19 +341,9 @@
     btnComentar.querySelector(".conteo-comentarios").dataset.conteoComentarios = foto.slug;
     social.appendChild(btnComentar);
     cap.appendChild(social);
-    var cajaComentarios = el("div", "comentarios-tarjeta");
-    cajaComentarios.hidden = true;
-    cajaComentarios.addEventListener("click", function (ev) { ev.stopPropagation(); });
     btnComentar.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      if (cajaComentarios.hidden) {
-        cajaComentarios.hidden = false;
-        montarComentarios(cajaComentarios, { pieza: foto.slug, abierto: true });
-        var inp = cajaComentarios.querySelector("input");
-        if (inp) inp.focus();
-      } else {
-        cajaComentarios.hidden = true;
-      }
+      abrirHojaComentarios(foto);
     });
     var pedir = el("a", "pedir", "Preguntar por WhatsApp");
     pedir.href = enlaceWa(foto);
@@ -364,7 +354,6 @@
       track("wa", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: botonWa });
     });
     cap.appendChild(pedir);
-    cap.appendChild(cajaComentarios);
     tarjeta.appendChild(cap);
     tarjeta.addEventListener("click", function () { abrirVisor(foto.indice); });
     var obs = obtenerObservador();
@@ -827,6 +816,46 @@
     registroComentarios.slice().forEach(function (r) {
       if (document.body.contains(r.cont)) montarComentarios(r.cont, r.destino);
     });
+  }
+
+
+  /* ----- hoja de comentarios: se abre encima, la tarjeta no se deforma ----- */
+  var hojaComentarios = null;
+  function abrirHojaComentarios(foto) {
+    if (!hojaComentarios) {
+      hojaComentarios = el("div", "hoja-fondo");
+      hojaComentarios.hidden = true;
+      hojaComentarios.innerHTML =
+        '<div class="hoja" role="dialog" aria-modal="true">' +
+        '<div class="hoja-cab"><img class="hoja-mini" alt="">' +
+        '<div><p class="hoja-titulo"></p><p class="hoja-sub">Comentarios</p></div>' +
+        '<button type="button" class="hoja-cerrar" aria-label="Cerrar">✕</button></div>' +
+        '<div class="hoja-cuerpo"></div></div>';
+      document.body.appendChild(hojaComentarios);
+      hojaComentarios.addEventListener("click", function (ev) {
+        if (ev.target === hojaComentarios) cerrarHojaComentarios();
+      });
+      hojaComentarios.querySelector(".hoja-cerrar").addEventListener("click", cerrarHojaComentarios);
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && hojaComentarios && !hojaComentarios.hidden) cerrarHojaComentarios();
+      });
+    }
+    var mini = hojaComentarios.querySelector(".hoja-mini");
+    mini.src = foto.mini || foto.archivo;
+    hojaComentarios.querySelector(".hoja-titulo").textContent = textoSeguro(foto.titulo);
+    var cuerpo = hojaComentarios.querySelector(".hoja-cuerpo");
+    montarComentarios(cuerpo, { pieza: foto.slug, abierto: true });
+    var h3 = cuerpo.querySelector("h3");
+    if (h3) h3.remove();
+    hojaComentarios.hidden = false;
+    document.body.style.overflow = "hidden";
+    var inp = cuerpo.querySelector("textarea");
+    if (inp) setTimeout(function () { inp.focus(); }, 250);
+  }
+  function cerrarHojaComentarios() {
+    if (!hojaComentarios) return;
+    hojaComentarios.hidden = true;
+    document.body.style.overflow = "";
   }
 
   /* ----- eventos del taller ----- */
