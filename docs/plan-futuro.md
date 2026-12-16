@@ -103,3 +103,10 @@ compresión de fotos en el panel por el momento.
   Supabase para que no se pause. GitHub Actions queda de respaldo.
 - Nada de esto está conectado a la web real. Pasa a producción solo
   lo que Alain apruebe, pieza por pieza.
+- **Supabase Storage como sustituto de R2** (2026-12-16): bucket
+  público `catalogo` creado, 202 archivos subidos (fotos y
+  miniaturas) sin fallos. La rama futuro pide las fotos desde ahí
+  pasando por el Worker `amelies-fotos` (AVIF/WebP a medida), con
+  caída al original de Supabase si el Worker falla. Supabase no da
+  AVIF en el plan gratis (transformaciones solo Pro); el AVIF lo
+  pone Cloudflare. Pendiente el sí de Alain para producción.
