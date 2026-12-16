@@ -713,8 +713,9 @@
       return new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short" });
     } catch (e) { return ""; }
   }
-  function pintarComentario(c) {
-    var caja = el("div", "comentario");
+  function pintarComentario(c, destino, lista) {
+    var caja = el("div", "comentario" + (c.respuesta_a ? " respuesta" : ""));
+    caja.dataset.comentarioId = c.id;
     var cab = el("div");
     cab.appendChild(el("span", "quien", "@" + ((c.perfiles && c.perfiles.usuario) || "alguien")));
     cab.appendChild(el("span", "cuando", " · " + fechaCorta(c.creado_en)));
@@ -731,86 +732,24 @@
     }
     caja.appendChild(cab);
     caja.appendChild(el("p", null, c.texto));
+    if (sesion && destino && destino.abierto) {
+      var responder = el("button", "btn-responder", "Responder");
+      responder.type = "button";
+      responder.addEventListener("click", function () {
+        var abierto = caja.querySelector(".form-respuesta");
+        if (abierto) { abierto.remove(); return; }
+        var form = formularioComentario(destino, lista, c);
+        form.classList.add("form-respuesta");
+        caja.appendChild(form);
+        var inp = form.querySelector("textarea");
+        if (inp) inp.focus();
+      });
+      caja.appendChild(responder);
+    }
     return caja;
   }
-  function montarComentarios(cont, destino) {
-    registroComentarios = registroComentarios.filter(function (r) { return r.cont !== cont; });
-    registroComentarios.push({ cont: cont, destino: destino });
-    cont.innerHTML = "";
-    cont.appendChild(el("h3", null, "Comentarios"));
-    var lista = el("div");
-    lista.appendChild(el("p", "sin-comentarios", "Cargando…"));
-    cont.appendChild(lista);
-    var filtro = destino.pieza
-      ? "pieza=eq." + encodeURIComponent(destino.pieza)
-      : "evento_id=eq." + destino.evento_id;
-    supaFetch("/rest/v1/comentarios?" + filtro +
-      "&order=creado_en.asc&select=id,texto,creado_en,autor_id,perfiles(usuario)")
-      .then(function (filas) {
-        lista.innerHTML = "";
-        if (!filas || !filas.length) {
-          if (!destino.abierto) {
-            lista.appendChild(el("p", "sin-comentarios", "Nadie comentó en este evento."));
-          }
-        } else {
-          filas.forEach(function (c) { lista.appendChild(pintarComentario(c)); });
-        }
-      })
-      .catch(function () {
-        lista.innerHTML = "";
-        lista.appendChild(el("p", "sin-comentarios", "No se pudieron cargar los comentarios."));
-      });
-    if (!destino.abierto) {
-      cont.appendChild(el("p", "sin-comentarios", "Evento cerrado: ya no se puede comentar, pero los comentarios quedan aquí."));
-      return;
-    }
-    if (!sesion) {
-      var entrar = el("button", "comentar-entrar", "Entra con tu cuenta para comentar");
-      entrar.type = "button";
-      entrar.addEventListener("click", abrirCuenta);
-      cont.appendChild(entrar);
-      return;
-    }
-    var form = el("form", "form-comentario");
-    var input = el("textarea");
-    input.rows = 3;
-    input.maxLength = 500;
-    input.placeholder = destino.pieza ? "Escribe tu comentario…" : "Cuéntanos qué te salió…";
-    input.setAttribute("aria-label", "Tu comentario");
-    var enviar = el("button", null, "Comentar");
-    enviar.type = "submit";
-    input.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter" && !ev.shiftKey) {
-        ev.preventDefault();
-        form.requestSubmit();
-      }
-    });
-    form.appendChild(input);
-    form.appendChild(enviar);
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var texto = input.value.trim();
-      if (texto.length < 2) return;
-      enviar.disabled = true;
-      var cuerpo = { autor_id: sesion.id, texto: texto };
-      if (destino.pieza) cuerpo.pieza = destino.pieza;
-      else cuerpo.evento_id = destino.evento_id;
-      supaFetch("/rest/v1/comentarios", {
-        method: "POST", body: cuerpo, prefer: "return=representation"
-      }).then(function (filas) {
-        var c = filas[0];
-        c.perfiles = { usuario: sesion.usuario };
-        var vacio = lista.querySelector(".sin-comentarios");
-        if (vacio) vacio.remove();
-        lista.appendChild(pintarComentario(c));
-        input.value = "";
-        enviar.disabled = false;
-      }).catch(function () {
-        enviar.disabled = false;
-        input.placeholder = "No se pudo publicar. Prueba de nuevo.";
-      });
-    });
-    cont.appendChild(form);
+  function formularioComentario(destino, lista, padre) {
+    cont.appendChild(formularioComentario(destino, lista, null));
   }
   function remontarComentarios() {
     registroComentarios.slice().forEach(function (r) {
