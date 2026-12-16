@@ -79,12 +79,42 @@
   .fila-form { display: flex; gap: 8px; margin-top: 14px; }
   .fila-form input { flex: 1; min-width: 0; }
   .prod-mini { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; float: left; margin-right: 14px; }
+
+  .panel-top { display:flex; align-items:center; gap:12px; }
+  .btn-menu { border:2px solid var(--rosa-claro); background:#fff; color:var(--rosa-fuerte);
+    width:48px; height:48px; border-radius:14px; font-size:24px; cursor:pointer; flex:none; }
+  .cajon-fondo { position:fixed; inset:0; background:rgba(60,30,40,.45); z-index:80; }
+  .cajon-fondo[hidden] { display:none; }
+  .cajon { position:absolute; top:0; left:0; bottom:0; width:270px; max-width:84vw; background:#fff;
+    padding:18px 14px; box-shadow:4px 0 30px rgba(0,0,0,.25); overflow-y:auto; }
+  .cajon h2 { margin:0 6px 12px; font-size:19px; }
+  .cajon a { display:block; padding:13px 14px; border-radius:12px; color:var(--texto);
+    text-decoration:none; font-weight:800; font-size:16px; }
+  .cajon a.activa { background:var(--rosa-suave); color:var(--rosa-fuerte); }
+  .panel-seccion[hidden] { display:none; }
 </style>
 </head>
 <body>
 <div class="panel">
-  <p class="etiqueta">Solo para el taller</p>
-  <h1>Panel del taller</h1>
+  <div class="panel-top">
+    <button class="btn-menu" id="btn-menu" type="button" aria-label="Abrir secciones">☰</button>
+    <div>
+      <p class="etiqueta">Solo para el taller</p>
+      <h1 style="margin:0">Panel del taller</h1>
+    </div>
+  </div>
+  <div class="cajon-fondo" id="cajon-fondo" hidden>
+    <nav class="cajon" aria-label="Secciones del panel">
+      <h2>Secciones</h2>
+      <a href="#sec-resumen" data-ir="resumen">📋 Resumen</a>
+      <a href="#sec-moderacion" data-ir="moderacion">💬 Comentarios</a>
+      <a href="#sec-eventos" data-ir="eventos">🎁 Eventos</a>
+      <a href="#sec-productos" data-ir="productos">🧶 Productos</a>
+      <a href="#sec-filtro" data-ir="filtro">🚫 Filtro de palabras</a>
+      <a href="#sec-estadisticas" data-ir="estadisticas">📊 Estadísticas</a>
+      <a href="index.html">🏠 Ver la tienda</a>
+    </nav>
+  </div>
   <p class="nota">Desde aquí controlas todo: comentarios, eventos, productos nuevos, el filtro de palabras y las estadísticas. Esta página no está enlazada en el sitio ni sale en buscadores.</p>
 
   <!-- Entrada -->
@@ -99,21 +129,18 @@
   <div id="panel-contenido" hidden>
     <p class="nota">Sesión de <b id="panel-usuario"></b> · <button class="btn-panel" id="panel-salir" type="button" style="min-height:36px;padding:6px 14px">Cerrar sesión</button>
     <button class="btn-panel" id="panel-actualizar" type="button" style="min-height:36px;padding:6px 14px">Actualizar datos</button></p>
-    <nav class="panel-nav" aria-label="Secciones del panel">
-      <a href="#sec-resumen">Resumen</a>
-      <a href="#sec-moderacion">Comentarios</a>
-      <a href="#sec-eventos">Eventos</a>
-      <a href="#sec-productos">Productos</a>
-      <a href="#sec-filtro">Filtro</a>
-      <a href="#sec-estadisticas">Estadísticas</a>
-    </nav>
+
 
     <!-- Resumen de lo nuevo -->
+    <section class="panel-seccion" data-sec="resumen">
     <h2 id="sec-resumen">Resumen</h2>
     <div id="datos-resumen"></div>
     <div id="datos-detalle"></div>
 
+    </section>
+
     <!-- Moderación -->
+    <section class="panel-seccion" data-sec="moderacion">
     <h2 id="sec-moderacion">Comentarios</h2>
     <p class="nota">Los comentarios se publican al momento. Si uno trae una palabra del filtro, queda <b>en revisión</b>: lo ve quien lo publicó, pero no el público, hasta que decidas. <b>Ocultar</b> hace lo mismo sin que la persona se entere; <b>Eliminar</b> lo borra para todos.</p>
     <h3>En revisión <span id="mod-revision-n"></span></h3>
@@ -123,7 +150,10 @@
     <h3>Últimos publicados</h3>
     <div id="mod-publicos"></div>
 
+    </section>
+
     <!-- Eventos -->
+    <section class="panel-seccion" data-sec="eventos">
     <h2 id="sec-eventos">Eventos</h2>
     <p class="nota">Crea un evento (cajitas sorpresa, una rifa, una edición especial…). Mientras esté abierto, la gente puede comentar. Al cerrarlo ya nadie comenta, pero queda visible con sus comentarios en «Eventos anteriores».</p>
     <form id="form-evento" class="tarjeta-panel">
@@ -143,7 +173,10 @@
     </form>
     <div id="eventos-lista-panel"></div>
 
+    </section>
+
     <!-- Productos -->
+    <section class="panel-seccion" data-sec="productos">
     <h2 id="sec-productos">Productos</h2>
     <p class="nota">Añade una pieza nueva al catálogo con esta plantilla: foto, nombre, categoría y descripción. Sale al momento en el catálogo y en Novedades, con su corazón y sus comentarios. La foto se reduce sola antes de subirse, para que el sitio siga ligero.</p>
     <form id="form-producto" class="tarjeta-panel">
@@ -177,7 +210,10 @@
     <h3>Piezas añadidas desde el panel</h3>
     <div id="productos-lista-panel"></div>
 
+    </section>
+
     <!-- Filtro -->
+    <section class="panel-seccion" data-sec="filtro">
     <h2 id="sec-filtro">Filtro de palabras</h2>
     <p class="nota">Si un comentario trae una de estas palabras o frases, no sale al público hasta que lo apruebes en Comentarios. La persona que lo publicó sí lo ve, como si nada.</p>
     <div id="filtro-lista"></div>
@@ -186,7 +222,10 @@
       <button class="btn-panel principal" type="submit">Añadir</button>
     </form>
 
+    </section>
+
     <!-- Estadísticas (las de antes, ahora dentro del panel) -->
+    <section class="panel-seccion" data-sec="estadisticas">
     <h2 id="sec-estadisticas">Estadísticas de visitas</h2>
     <p class="nota">Qué tocan las visitas: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan.</p>
     <p class="error" id="carga-error" hidden>No se pudieron cargar las estadísticas. Revisa la conexión y toca «Actualizar datos».</p>
@@ -248,6 +287,7 @@
       <div id="visitantes-por-dia"></div>
       <p class="nota" style="margin-top:2rem">Los datos empiezan el 3 de diciembre de 2026, cuando se encendió el registro.</p>
     </div>
+    </section>
   </div>
 </div>
 
@@ -1092,6 +1132,30 @@ window.cargarEstadisticas = (function () {
   }
   return cargar;
 })();
+
+  /* ---------- cajón lateral y secciones ---------- */
+  function mostrarSeccion(nombre) {
+    document.querySelectorAll(".panel-seccion").forEach(function (sec) {
+      sec.hidden = sec.dataset.sec !== nombre;
+    });
+    document.querySelectorAll(".cajon a[data-ir]").forEach(function (a) {
+      a.classList.toggle("activa", a.dataset.ir === nombre);
+    });
+    window.scrollTo(0, 0);
+  }
+  function cerrarCajon() { document.getElementById("cajon-fondo").hidden = true; }
+  document.getElementById("btn-menu").addEventListener("click", function () { document.getElementById("cajon-fondo").hidden = false; });
+  document.getElementById("cajon-fondo").addEventListener("click", function (ev) {
+    if (ev.target === document.getElementById("cajon-fondo")) cerrarCajon();
+  });
+  document.querySelectorAll(".cajon a[data-ir]").forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      mostrarSeccion(a.dataset.ir);
+      cerrarCajon();
+    });
+  });
+  mostrarSeccion("resumen");
 </script>
 </body>
 </html>
