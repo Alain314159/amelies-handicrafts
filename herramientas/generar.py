@@ -81,6 +81,7 @@ def escanear_fotos(contenido):
                 "descripcion": meta.get("descripcion", ""),
                 "tamano": meta.get("tamano", ""),
                 "video": meta.get("video", ""),
+                "video_texto": meta.get("video_texto", ""),
                 "orden": meta.get("orden", 900),
             })
         if piezas:

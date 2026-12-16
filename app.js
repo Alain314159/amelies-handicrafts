@@ -490,6 +490,7 @@
       vid.hidden = !f.video;
       if (f.video) {
         vid.href = f.video;
+        vid.textContent = f.video_texto || "▶ Ver cómo se hizo en Instagram";
         vid.onclick = function () { track("instagram", { pieza: f.titulo, categoria: f.categoriaSlug, boton: "video" }); };
       }
     }
@@ -1139,6 +1140,7 @@
             descripcion: p.descripcion || "",
             tamano: p.tamano || "",
             video: p.video || "",
+            video_texto: p.video_texto || "",
             archivo: p.foto_url,
             slug: p.slug,
             delPanel: true

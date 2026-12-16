@@ -41,6 +41,7 @@
           "descripcion": "Cristiano Ronaldo, el crack del fútbol, tejido a crochet con su camiseta blanca del Real Madrid y el 7 en la espalda. El amigurumi que pedían los fans del fútbol.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -49,7 +50,8 @@
           "titulo": "Pochita",
           "descripcion": "Pochita, de Chainsaw Man: naranjita, con su sierra en la cabeza y esa carita que lo dice todo. Para fans del anime, en tamaño de abrazo.",
           "tamano": "",
-          "video": "",
+          "video": "https://www.instagram.com/p/DfVhkuBn-ep/",
+          "video_texto": "Ver más fotos en Instagram",
           "orden": 2
         },
         {
@@ -59,6 +61,7 @@
           "descripcion": "Jiji, el gatito negro de Nicky, la aprendiz de bruja: orejas rosadas, ojazos y su bufanda lila. El compañero perfecto para fans de Ghibli.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         },
         {
@@ -68,6 +71,7 @@
           "descripcion": "La conejita My Melody de Sanrio: capucha lila con orejas largas, moño morado y lacito al cuello. Ternura en estado puro.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 4
         },
         {
@@ -77,6 +81,7 @@
           "descripcion": "Pareja de pingüinitos, uno azul y uno rosa con su flor amarilla: se venden juntos, como se merecen. Ideales para regalar en pareja.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 5
         },
         {
@@ -86,6 +91,7 @@
           "descripcion": "Familia de gatitos grises con orejas y naricita rosa y bufandita verde a juego: el grande de exhibición y el mini con argolla para llaves, tamaño hermanito.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 6
         },
         {
@@ -95,6 +101,7 @@
           "descripcion": "Un Junimo de Stardew Valley: la criaturita verde manzana del taller, con patitas y antenitas de limpia pipas, ojitos de seguridad y un pompón en la punta. Explora escritorios y conquista corazones.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 7
         },
         {
@@ -104,6 +111,7 @@
           "descripcion": "El espíritu del bosque de «La princesa Mononoke» tejido a crochet: cuerpecito blanco hueso, ojitos ovalados negros y boquita redonda, bracitos abiertos y cabecita inclinada. Pequeño, silencioso y de buena suerte.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 8
         },
         {
@@ -113,6 +121,7 @@
           "descripcion": "Zanahoria naranja con sus hojitas verdes: tierna, firme y lista para decorar la cocina o acompañar a los más pequeños.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 9
         },
         {
@@ -122,6 +131,7 @@
           "descripcion": "Snorlax, el Pokémon dormilón: cuerpo azul con su gran panza crema, orejitas puntiagudas, ojitos cerrados y sus dos colmillitos. Siempre con sueño, siempre listo para abrazar.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 10
         },
         {
@@ -131,6 +141,7 @@
           "descripcion": "Figurilla de Totoro, de Studio Ghibli, con su sombrilla roja y los duendecillos del polvo encima, sobre su base verde. Perfecta para tu escritorio.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 11
         },
         {
@@ -140,6 +151,7 @@
           "descripcion": "Appa, el bisonte volador de Avatar, tejido a mano con sus cuernos, su flecha en la espalda y sus seis patitas. Un pedido que ya encontró su hogar; se hacen por encargo.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 12
         }
       ]
@@ -159,6 +171,7 @@
           "descripcion": "Ramo amarillo con girasol, abejita y tulipanes, envuelto en papel kraft con lazo: sol y alegría que no se marchitan.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -168,6 +181,7 @@
           "descripcion": "Tres rosas rojas tejidas, envueltas en papel blanco y negro con lazo plateado: el clásico que nunca falla.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 2
         },
         {
@@ -177,6 +191,7 @@
           "descripcion": "Tulipanes rosados y morados en ramo envuelto en rosa: delicado, romántico y para siempre.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         },
         {
@@ -186,6 +201,7 @@
           "descripcion": "Tulipanes morados tejidos con tallos verdes, listos para regalar: elegancia que dura años, no días.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 4
         },
         {
@@ -195,6 +211,7 @@
           "descripcion": "Una rosa roja sola, envuelta en kraft con lazo rojo: para decirlo todo con una sola flor.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 5
         },
         {
@@ -204,6 +221,7 @@
           "descripcion": "Maceta tejida con tres tulipanes, rojo, lila y azul: flores que no necesitan agua ni sol, solo un rinconcito.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 6
         },
         {
@@ -213,6 +231,7 @@
           "descripcion": "Girasol tejido en naranja con centro marrón y asa para colgar: un pedacito de sol para la pared o la puerta.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 7
         },
         {
@@ -222,6 +241,7 @@
           "descripcion": "Ramo con Hello Kitty en el centro: carita blanca con su lazo rojo, rodeada de rosas rojas y rosadas, envuelto en papel a rayas rosadas con lazo rosa. Para fans de Kitty, flores que no se marchitan.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 8
         }
       ]
@@ -241,6 +261,7 @@
           "descripcion": "Florecitas de cinco pétalos en amarillo girasol, montadas en su tarjeta kraft con ganchos plateados y rodeadas de atardeceres dorados, girasoles frescos y aire cottagecore: un rayo de sol prendido en la oreja.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -250,6 +271,7 @@
           "descripcion": "Pétalos en azul cielo suave sobre su tarjeta kraft, en una lámina de sirenas, conchas y atardeceres de playa: la brisa del mar convertida en arete.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 2
         },
         {
@@ -259,6 +281,7 @@
           "descripcion": "Margaritas tejidas en crema con centro mostaza dorado: minimalistas, tiernas y combinan con todo.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         },
         {
@@ -268,6 +291,7 @@
           "descripcion": "Flor en marrón canela sobre su tarjeta kraft, entre cafés helados, libros y tardes de otoño: el arete perfecto para días de suéter.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 4
         },
         {
@@ -277,6 +301,7 @@
           "descripcion": "Pétalos en morado ciruela profundo sobre tarjeta kraft, en una lámina de aire parisino con Torre Eiffel y luces de vela: elegante y con carácter.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 5
         },
         {
@@ -286,6 +311,7 @@
           "descripcion": "Florecitas en violeta intenso sobre su tarjeta kraft, entre campos de lavanda al atardecer y noches de luna creciente: romantismo en estado puro.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 6
         },
         {
@@ -295,6 +321,7 @@
           "descripcion": "Flor de cinco pétalos en rojo carmesí con ganchos plateados, entre rosas con rocío, labiales y cartas antiguas: la lámina más dramática y romántica del taller.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 7
         },
         {
@@ -304,6 +331,7 @@
           "descripcion": "Varios pares en una sola foto: girasoles, sandías y florecitas rosadas en sus tarjetas: un vistazo a la variedad de modelos posible.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 8
         },
         {
@@ -313,6 +341,7 @@
           "descripcion": "Pétalos en fucsia intenso sobre su tarjeta kraft, entre tulipanes rosaditos, cremas de rosa y vainilla y un perrito a juego: ternura colorida para el día a día.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 9
         },
         {
@@ -322,6 +351,7 @@
           "descripcion": "Florecitas en rosa pastel durazno con hilo jaspeado en tonos suaves, sobre una lámina coquette de ositos, helados y cafeterías rosa: dulzura pura prendida en la oreja.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 10
         },
         {
@@ -331,6 +361,7 @@
           "descripcion": "Florecitas en verde bosque profundo sobre su tarjeta kraft, entre hojas de pothos, montañas con río y rebanadas de pastel de matcha: la lámina más fresca y natural del taller.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 11
         },
         {
@@ -340,6 +371,7 @@
           "descripcion": "Pétalos lila claro sobre su tarjeta kraft, en una lámina de lavanda con torta de moras, lentes morados y la frase «good things take time»: paciencia tejida en flor.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 12
         }
       ]
@@ -359,6 +391,7 @@
           "descripcion": "Tres mini bouquets convertidos en llavero: rosas amarillas, moradas y rojas con follaje verde. Un jardín completo para las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -368,6 +401,7 @@
           "descripcion": "El Pokémon fantasma tejido en morado intenso: manitas de garras, ojos de fieltro blanco, sonrisa rosa dentada y argolla plateada con cadena. Susto tierno garantizado.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 2
         },
         {
@@ -377,6 +411,7 @@
           "descripcion": "Dos colgantes en una sola foto: un cruasán beige con franjas blancas y argolla plateada, y una campanilla azul con hojitas verdes y asa tejida para colgar donde más guste.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         },
         {
@@ -386,6 +421,7 @@
           "descripcion": "Cuatro campanillas tejidas —dos fucsia y dos lila— con tallos y hojas verdes atadas en moño y argolla para llevarlas colgando: el jardín que no se marchita en el bolsillo.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 4
         },
         {
@@ -395,6 +431,7 @@
           "descripcion": "El corazón rojo de Tata con cuerpecito azul, pañuelo amarillo y cachetes rosados, con su argolla plateada: la pieza de los fans de BT21 y BTS.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 5
         },
         {
@@ -404,6 +441,7 @@
           "descripcion": "Pareja de colgantes con argolla: Chimuelo, el dragón negro de ojos verdes de «Cómo entrenar a tu dragón», y Furia Luminosa, su novia, blanca de ojitos negros y branquias azules. Luz y sombra tejidas a mano.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 6
         },
         {
@@ -413,6 +451,7 @@
           "descripcion": "Abejita redondita tejida en amarillo mostaza con franjas negras, alitas blancas rizadas, ojitos de seguridad, cachetes bordados en rojo y argolla plateada. Zumba ternura dondequiera que la cuelgues.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 8
         },
         {
@@ -422,6 +461,7 @@
           "descripcion": "El Caballero de Hollow Knight tejido a crochet: máscara blanca con cuernos curvos, túnica negra y capa gris a los costados, ojos de fieltro y argolla plateada. Un Vessel en miniatura, listo para vagar entre las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 9
         },
         {
@@ -431,6 +471,7 @@
           "descripcion": "Calcifer de «El castillo ambulante» en versión colgante: llama en degradado de amarillo a naranja con remates rojos, ojitos de seguridad y su tronquito de leña marrón para sentarse. Un demonio de fuego que promete no quemar el bolsillo.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 10
         },
         {
@@ -440,6 +481,7 @@
           "descripcion": "Autito tejido en amarillo taxi: techo blanco en cúpula, tres llantitas negras con centros grises, parachoques, espejito y ojitos bordados al frente. Con argolla plateada para llevarlo a pasear.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 11
         },
         {
@@ -449,6 +491,7 @@
           "descripcion": "El Demogorgon de Stranger Things en versión amigurumi: cabeza floral de cinco pétalos rojos con borde crema, boca negra con dientitos blancos radiales y patitas cortitas. Susto tierno con argolla dorada, directamente del Upside Down.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 12
         },
         {
@@ -458,6 +501,7 @@
           "descripcion": "Muelita tejida en blanco puro: corona ancha, dos raíces redonditas, ojitos negros asimétricos y cachetes bordados en rosa. El regalo favorito de odontólogos y el colgante más limpio de las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 13
         },
         {
@@ -467,6 +511,7 @@
           "descripcion": "Diglett, el Pokémon topo: cuerpecito marrón saliendo de la tierra, con su naricita rosa y ojitos de seguridad. Un clásico de Pokémon en versión llavero.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 14
         },
         {
@@ -476,6 +521,7 @@
           "descripcion": "Dona tejida con glaseado lila, base café y chispitas bordadas en turquesa, amarillo y rosa, con asa tejida arriba para colgarla con las llaves. Cero calorías, cien por ciento cariño.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 15
         },
         {
@@ -485,6 +531,7 @@
           "descripcion": "Michi gris dormido: tres rayitas moradas en la cabeza, ojitos cerrados bordados, cachetes rosados, bigotes negros y patitas que cuelgan. La siesta perfecta convertida en llavero.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 16
         },
         {
@@ -494,6 +541,7 @@
           "descripcion": "Morita azul tejida: bolita azul claro con cáliz de festón azul profundo, tallo verde con hojita, ojitos negros y cachetes rosados. Frescura del bosque prendida a las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 17
         },
         {
@@ -503,6 +551,7 @@
           "descripcion": "Pareja de pollitos tejidos con argolla: él con moño verde y corbatín negro, ella con moño morado y girasol naranja abrazado. El par de llaveros más romántico del corral.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 18
         },
         {
@@ -512,6 +561,7 @@
           "descripcion": "Cabeza de perrito tejida en beige: orejas caídas y redonditas, ojitos negros con brillo, naricita triangular y argolla plateada. Fidelidad en miniatura para las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 19
         },
         {
@@ -521,6 +571,7 @@
           "descripcion": "Pececito tejido en amarillo con aletas y cola azul, franjas azul y blanco, ojitos negros y cachetes naranjas, mostrado de lado, desde arriba y de frente. Pequeño, colorido y listo para nadar entre las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 20
         },
         {
@@ -530,6 +581,7 @@
           "descripcion": "Pingüinito tejido en blanco y negro con pico y patitas amarillas, ojitos redondos y argolla plateada. El habitante más elegante del congelador de las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 21
         },
         {
@@ -539,6 +591,7 @@
           "descripcion": "Rosa roja tejida con hojas verdes y base circular con cordón para colgar, lucida en el asa de un bolso de lona crema. Romance eterno para llaves y bolsos.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 22
         },
         {
@@ -548,6 +601,7 @@
           "descripcion": "La Snitch dorada de Harry Potter en crochet: esfera dorada con dos alas tejidas y argolla plateada. Atrápala antes de que vuele — o al menos antes de perder las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 23
         },
         {
@@ -557,6 +611,7 @@
           "descripcion": "Telaraña tejida en blanco que cuelga de un hilo de lana y termina en un mini Spider-Man: cabezita roja con trama negra y ojos blancos grandes. El vecino más amigable de las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 24
         },
         {
@@ -566,6 +621,7 @@
           "descripcion": "Tortuguita tejida con caparazón azul y cabeza, patitas y colita en crema, ojitos negros y argolla plateada. Lenta pero segura, siempre llega con las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 25
         },
         {
@@ -575,6 +631,7 @@
           "descripcion": "Totoro gris con su pancita crema y su hojita verde: el vecino más tierno del bosque, en versión llavero.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 26
         },
         {
@@ -584,6 +641,7 @@
           "descripcion": "Pareja de pulpitos azules con tentáculos rizados: el mar entero colgando de tus llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 27
         },
         {
@@ -593,6 +651,7 @@
           "descripcion": "Pareja de pulpitos en menta y melocotón: pequeños, suaves y con mucho carácter.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 28
         },
         {
@@ -602,6 +661,7 @@
           "descripcion": "Pareja de capibaras: uno con bufanda roja y otro con capucha de conejito. Imposible elegir solo uno.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 29
         },
         {
@@ -611,6 +671,7 @@
           "descripcion": "Tres capibaras dormilonas, tejidas en beige: calma y ternura en triple ración.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 30
         },
         {
@@ -620,6 +681,7 @@
           "descripcion": "Capibaras con disfraz en un solo collage. Elige tu favorita por chat.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 31
         },
         {
@@ -629,6 +691,7 @@
           "descripcion": "Capibaras con disfraz. Las más coquetas del taller.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 32
         },
         {
@@ -638,6 +701,7 @@
           "descripcion": "Capibaras con disfraz: seis looks en una sola foto.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 33
         },
         {
@@ -647,6 +711,7 @@
           "descripcion": "Pareja de dinosaurios, uno verde y uno naranja con cresta azul: tiernos, no dan miedo.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 34
         },
         {
@@ -656,6 +721,7 @@
           "descripcion": "Pareja de pollitos con sombreritos, uno lila y uno azul: listos para la foto y para las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 35
         },
         {
@@ -665,6 +731,7 @@
           "descripcion": "Cinco pollitos con sombreros de colores: rojo, lila, verde, naranja y rosa. El corral entero en la mano.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 36
         },
         {
@@ -674,6 +741,7 @@
           "descripcion": "Tres ballenitas fresa en rojo con hojitas verdes: el mar más dulce del taller.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 37
         },
         {
@@ -683,6 +751,7 @@
           "descripcion": "Cinco pares de cerezas rojas con tallos y hojitas verdes: para llevar el verano en las llaves todo el año.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 38
         },
         {
@@ -692,6 +761,7 @@
           "descripcion": "Cerezas rojas y moradas con tallos verdes: elige tu color favorito.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 39
         },
         {
@@ -701,6 +771,7 @@
           "descripcion": "Cerezas rojas y una naranjita sonriente: el par más fresco de la frutería del taller.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 40
         },
         {
@@ -710,6 +781,7 @@
           "descripcion": "Donas en lila y rosa con chispitas, colgando de un bolso tejido: dulces sin culpa.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 41
         },
         {
@@ -719,6 +791,7 @@
           "descripcion": "Campanitas en rosa, rojo, naranja y blanco con tallos verdes: un ramillete que suena a primavera.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 42
         },
         {
@@ -728,6 +801,7 @@
           "descripcion": "Nueve florecitas en todos los colores del taller, cada una con su tallo y argolla: elige la tuya.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 43
         },
         {
@@ -737,6 +811,7 @@
           "descripcion": "Galleticas sándwich en colores pastel, apiladas y listas: antojo tejido, sin calorías.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 44
         },
         {
@@ -746,6 +821,7 @@
           "descripcion": "Tres galleticas sándwich en crema, chocolate y fresa: el trío perfecto para golosos.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 45
         },
         {
@@ -755,6 +831,7 @@
           "descripcion": "Hongos de Mario Bros, uno rojo y uno verde: 1-UP de ternura para las llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 46
         },
         {
@@ -764,6 +841,7 @@
           "descripcion": "Pareja de ranitas verdes con pancita amarilla: croan ternura desde el bolsillo.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 47
         },
         {
@@ -773,6 +851,7 @@
           "descripcion": "Personajes de BT21 en una sola foto: Tata y sus amigos, con una dona que se coló entre ellos. Si te gusta algo, pregúntame por chat.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 48
         },
         {
@@ -782,6 +861,7 @@
           "descripcion": "Zanahoria y naranja sonriente con hojitas verdes: la pareja más fresca de la huerta.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 49
         },
         {
@@ -791,6 +871,7 @@
           "descripcion": "Doble dije tejido: florecita lila de cinco pétalos con cuenta perlada al centro y corazón morado intenso con «v» blanca bordada, unidos por eslabón plateado. Un mini ramo que no se marchita jamás.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 50
         },
         {
@@ -800,6 +881,7 @@
           "descripcion": "Corazón verde tejido y fresa roja con argolla: amor y dulzura en un solo par de llaves.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 51
         },
         {
@@ -809,6 +891,7 @@
           "descripcion": "Mini cake-rolls tejidos en espiral, en varios colores: rojo, chocolate con lila, rojo con amarillo, blanco con rojo y menta. Dulces, sin calorías, listos para colgar de las llaves.",
           "tamano": "",
           "video": "https://www.instagram.com/reel/DgQlY-4PoJu/",
+          "video_texto": "▶ Ver cómo se hizo en Instagram",
           "orden": 52
         },
         {
@@ -818,6 +901,7 @@
           "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 53
         },
         {
@@ -827,6 +911,7 @@
           "descripcion": "Pareja de pollitos amarillos personalizados, cada uno con su disfraz temático.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 54
         },
         {
@@ -836,6 +921,7 @@
           "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 55
         },
         {
@@ -845,6 +931,7 @@
           "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 56
         },
         {
@@ -854,6 +941,7 @@
           "descripcion": "Dos ositos llavero, uno blanco y uno marrón, cada uno con media mitad de un corazón rojo: al juntarlos, el corazón se completa. Para parejas que se llevan a todas partes.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 57
         }
       ]
@@ -873,6 +961,7 @@
           "descripcion": "Gorrito fresa para bebé: rojo intenso con semillas blancas bordadas, hojitas verdes en la corona, ala ondulada y cordones con flecos. Dulzura directa del huerto.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -882,6 +971,7 @@
           "descripcion": "Gorro calabaza naranja con hojitas verdes y cintas para el gato más paciente de la casa: el disfraz que ya es clásico del taller.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 2
         },
         {
@@ -891,6 +981,7 @@
           "descripcion": "Sombrero de rayas café y rojo con ala ancha, cordones tejidos y huecos para las orejas, lucido por el peludo más elegante del barrio. Estilo con humor, punto a punto.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         }
       ]
@@ -910,6 +1001,7 @@
           "descripcion": "Bolso tejido en naranja intenso con textura de cesta, asa larga reforzada y una rosa roja de lana como broche: fotografiado de frente y de perfil sobre papel de bocetos.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -919,6 +1011,7 @@
           "descripcion": "Bolsita con cordón en forma de Poké Ball: mitad roja y mitad blanca con su botón al centro. Para guardar tesoros pequeños, como buen entrenador.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 2
         },
         {
@@ -928,6 +1021,7 @@
           "descripcion": "Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Temática de frutillas, tejida a mano.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         },
         {
@@ -937,6 +1031,7 @@
           "descripcion": "Bolsita redonda morada en forma de uva, con su hojita y cierre de velcro: pequeña por fuera, perfecta para guardar tus esenciales. Temática de frutillas, tejida a mano.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 4
         },
         {
@@ -946,6 +1041,7 @@
           "descripcion": "Bolsita redonda de fresa con detalle de Hello Kitty y cierre de velcro: para tus esenciales con un toque kawaii. Temática de frutillas, tejida a mano.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 5
         }
       ]
@@ -965,6 +1061,7 @@
           "descripcion": "Zapatitos de bebé en crema con borde ondulado y cintas de satén rosa cruzadas en lacito, presentados en su caja de regalo con papel de seda: listos para el piececito más tierno de la lista.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         }
       ]
@@ -984,6 +1081,7 @@
           "descripcion": "Bandana triangular en verde menta con punto calado y cordones rizados para anudar a la medida: fresca, ligera y unisex, para primaveras y cabellos con prisa.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 1
         },
         {
@@ -993,6 +1091,7 @@
           "descripcion": "Coleteros tejidos en todos los colores: verde, gris, rosa, melocotón y lila. Suaves con el pelo, bonitos siempre.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 2
         },
         {
@@ -1002,6 +1101,7 @@
           "descripcion": "Ojos turcos tejidos en amarillo, verde, azul y rosa, con borlas de colores: amuletos de buena suerte para colgar donde quieras.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 3
         },
         {
@@ -1011,6 +1111,7 @@
           "descripcion": "Porta-labiales tejidos con flor: rosa roja, flor amarilla y margarita blanca. Con tirita para llevarlo en tu bolso y no perderlo nunca.",
           "tamano": "",
           "video": "",
+          "video_texto": "",
           "orden": 4
         }
       ]

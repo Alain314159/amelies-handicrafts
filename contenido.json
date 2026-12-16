@@ -79,7 +79,9 @@
     "pochita.jpg": {
       "titulo": "Pochita",
       "descripcion": "Pochita, de Chainsaw Man: naranjita, con su sierra en la cabeza y esa carita que lo dice todo. Para fans del anime, en tamaño de abrazo.",
-      "orden": 2
+      "orden": 2,
+      "video": "https://www.instagram.com/p/DfVhkuBn-ep/",
+      "video_texto": "Ver más fotos en Instagram"
     },
     "jiji.jpg": {
       "titulo": "Jiji, el gatito de Kiki",
@@ -525,7 +527,8 @@
       "titulo": "Mini cake-rolls",
       "descripcion": "Mini cake-rolls tejidos en espiral, en varios colores: rojo, chocolate con lila, rojo con amarillo, blanco con rojo y menta. Dulces, sin calorías, listos para colgar de las llaves.",
       "orden": 52,
-      "video": "https://www.instagram.com/reel/DgQlY-4PoJu/"
+      "video": "https://www.instagram.com/reel/DgQlY-4PoJu/",
+      "video_texto": "▶ Ver cómo se hizo en Instagram"
     },
     "llaveros-pollitos-panda-rana.jpg": {
       "titulo": "Llaveros · pollitos con disfraz",
