@@ -332,7 +332,6 @@
     cap.appendChild(el("p", "nombre", textoSeguro(foto.titulo)));
     cap.appendChild(el("span", "chip2", textoSeguro(foto.categoriaNombre)));
     if (masPedidos[foto.titulo]) cap.appendChild(el("span", "chip-pedido", "Más pedido"));
-    else cap.appendChild(el("span", "chip-unica", "Pieza única"));
     var social = el("div", "social-fila");
     social.appendChild(botonCorazon(foto.slug));
     var conteo = el("span", "conteo-comentarios");
