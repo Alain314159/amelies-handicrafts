@@ -440,3 +440,11 @@ section,main{scroll-margin-top:84px}
 .form-respuesta{margin-top:6px}
 
 .preview-comentario{margin:6px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+
+/* Pista de que la foto se abre en grande */
+.foto-caja{position:relative}
+.foto-caja img{display:block}
+.pista-grande{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.92);color:var(--rosa-fuerte);font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none}
+/* X del visor bien visible */
+.visor-cerrar{background:#fff;color:var(--rosa-fuerte);width:52px;height:52px;font-size:26px;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:5}
+.visor-flecha{background:rgba(255,255,255,.92);color:var(--rosa-fuerte);box-shadow:0 4px 16px rgba(0,0,0,.3)}

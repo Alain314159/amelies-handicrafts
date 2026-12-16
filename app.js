@@ -327,7 +327,10 @@
     img.alt = textoSeguro(foto.titulo);
     img.loading = "lazy";
     img.decoding = "async";
-    tarjeta.appendChild(img);
+    var fotoCaja = el("div", "foto-caja");
+    fotoCaja.appendChild(img);
+    fotoCaja.appendChild(el("span", "pista-grande", "⤢ Ver en grande"));
+    tarjeta.appendChild(fotoCaja);
     var cap = el("figcaption");
     cap.appendChild(el("p", "nombre", textoSeguro(foto.titulo)));
     cap.appendChild(el("span", "chip2", textoSeguro(foto.categoriaNombre)));
@@ -405,6 +408,20 @@
       history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
     } catch (e) { /* sin URL bonita, el visor sigue igual */ }
   }
+
+  /* Botón atrás: cierra la capa abierta (visor, hoja, cuenta) sin salir de la web */
+  var pilaCapas = [];
+  function abrirCapa(cerrarReal) {
+    pilaCapas.push(cerrarReal);
+    try { history.pushState({ capa: pilaCapas.length }, ""); } catch (e) {}
+  }
+  function cerrarCapa() {
+    if (pilaCapas.length) history.back();
+  }
+  window.addEventListener("popstate", function () {
+    var cerrarReal = pilaCapas.pop();
+    if (cerrarReal) cerrarReal();
+  });
   function abrirVisor(idx) {
     if (idx < 0 || idx >= PLANO.length) return;
     visorIdx = idx;
@@ -434,14 +451,19 @@
     var vcom = $("#visor-comentarios");
     if (vcom) montarComentarios(vcom, { pieza: f.slug, abierto: true });
     $("#visor-contador").textContent = (idx + 1) + " / " + PLANO.length;
+    if ($("#visor").hidden) abrirCapa(cerrarVisorReal);
     $("#visor").hidden = false;
     document.body.style.overflow = "hidden";
   }
-  function cerrarVisor() {
+  function cerrarVisorReal() {
     $("#visor").hidden = true;
     $("#visor-img").src = "";
     document.body.style.overflow = "";
     sincronizarUrlPieza(null);
+  }
+  function cerrarVisor() {
+    if (pilaCapas.length) cerrarCapa();
+    else cerrarVisorReal();
   }
   function moverVisor(delta) {
     abrirVisor((visorIdx + delta + PLANO.length) % PLANO.length);
@@ -563,6 +585,7 @@
   }
   function abrirCuenta() {
     pintarCuenta();
+    if ($("#cuenta-fondo").hidden) abrirCapa(function () { $("#cuenta-fondo").hidden = true; });
     $("#cuenta-fondo").hidden = false;
   }
   function entrarConGoogle() {
@@ -611,7 +634,10 @@
     var fondo = $("#cuenta-fondo");
     if (!fondo) return;
     $("#cuenta-btn").addEventListener("click", abrirCuenta);
-    $("#cuenta-cerrar").addEventListener("click", function () { fondo.hidden = true; });
+    $("#cuenta-cerrar").addEventListener("click", function () {
+      if (pilaCapas.length) cerrarCapa();
+      else fondo.hidden = true;
+    });
     fondo.addEventListener("click", function (ev) { if (ev.target === fondo) fondo.hidden = true; });
     $("#cuenta-salir").addEventListener("click", function () { cerrarSesion(); fondo.hidden = true; });
     $("#cuenta-google").addEventListener("click", entrarConGoogle);
@@ -914,15 +940,20 @@
     montarComentarios(cuerpo, { pieza: foto.slug, abierto: true });
     var h3 = cuerpo.querySelector("h3");
     if (h3) h3.remove();
+    if (hojaComentarios.hidden) abrirCapa(cerrarHojaReal);
     hojaComentarios.hidden = false;
     document.body.style.overflow = "hidden";
     var inp = cuerpo.querySelector("textarea");
     if (inp) setTimeout(function () { inp.focus(); }, 250);
   }
-  function cerrarHojaComentarios() {
+  function cerrarHojaReal() {
     if (!hojaComentarios) return;
     hojaComentarios.hidden = true;
     document.body.style.overflow = "";
+  }
+  function cerrarHojaComentarios() {
+    if (pilaCapas.length) cerrarCapa();
+    else cerrarHojaReal();
   }
 
   /* ----- eventos del taller ----- */
