@@ -760,8 +760,9 @@
       .then(function (filas) {
         lista.innerHTML = "";
         if (!filas || !filas.length) {
-          lista.appendChild(el("p", "sin-comentarios",
-            destino.abierto ? "Sé la primera persona en comentar." : "Nadie comentó en este evento."));
+          if (!destino.abierto) {
+            lista.appendChild(el("p", "sin-comentarios", "Nadie comentó en este evento."));
+          }
         } else {
           filas.forEach(function (c) { lista.appendChild(pintarComentario(c)); });
         }

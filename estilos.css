@@ -412,3 +412,12 @@ section,main{scroll-margin-top:84px}
 .tarjeta .nombre{min-height:2.5em;line-height:1.25}
 .tarjeta .social-fila{margin-top:auto;padding-top:8px}
 .novedades-carrusel .tarjeta{height:auto}
+
+/* Comentario: cuadro a todo el ancho y botón debajo */
+.form-comentario{flex-direction:column;align-items:stretch}
+.form-comentario textarea{width:100%;box-sizing:border-box}
+.form-comentario button{align-self:flex-end}
+/* La rejilla no estira las tarjetas: sin huecos enormes junto a una abierta */
+.rejilla{align-items:start}
+.tarjeta{height:auto}
+.tarjeta .social-fila{margin-top:8px;padding-top:0}
