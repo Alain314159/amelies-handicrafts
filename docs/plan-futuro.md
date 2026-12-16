@@ -71,3 +71,8 @@ no el cálculo. Donde sí aporta, poco a poco:
   Auth con Google y RLS, que ya funcionan.
 - Nada de frameworks pesados: la gracia de esta web es que pesa poco
   y se entiende entera.
+
+## Decisión de Alain (2026-12-16)
+
+WebAssembly queda para el futuro, ahora no. Ni SQLite WASM ni
+compresión de fotos en el panel por el momento.
