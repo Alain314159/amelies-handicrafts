@@ -664,6 +664,7 @@
       refresh: datos.refresh_token,
       expira: Date.now() + (datos.expires_in || 3600) * 1000,
       id: datos.user.id,
+      correo: ((datos.user && datos.user.email) || (sesion && sesion.correo) || "").toLowerCase(),
       usuario: usuario || (sesion && sesion.usuario) || ""
     };
     guardarSesion();
@@ -685,6 +686,13 @@
       sesion = JSON.parse(cruda);
     } catch (e) { sesion = null; return; }
     pintarCuenta();
+    if (sesion && !sesion.correo) {
+      supaFetch("/auth/v1/user").then(function (u) {
+        sesion.correo = (u.email || "").toLowerCase();
+        guardarSesion();
+        pintarCuenta();
+      }).catch(function () {});
+    }
     if (sesion && sesion.expira - Date.now() < 5 * 60 * 1000) {
       supaFetch("/auth/v1/token?grant_type=refresh_token", {
         method: "POST", body: { refresh_token: sesion.refresh }
