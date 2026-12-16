@@ -354,7 +354,9 @@
     "llavero-pareja-pollitos-sombreros.jpg": {
       "titulo": "Llaveros · pareja de pollitos",
       "descripcion": "Pareja de pollitos con sombreritos, uno lila y uno azul: listos para la foto y para las llaves.",
-      "orden": 35
+      "orden": 35,
+      "video": "https://www.instagram.com/reel/Dc_zvXqRQ4T/",
+      "video_texto": "▶ Ver el video en Instagram"
     },
     "llavero-pollitos.jpg": {
       "titulo": "Llaveros · pollitos",
@@ -589,6 +591,13 @@
       "titulo": "Bolsita fresa · Hello Kitty",
       "descripcion": "Bolsita redonda de fresa con detalle de Hello Kitty y cierre de velcro: para tus esenciales con un toque kawaii. Temática de frutillas, tejida a mano.",
       "orden": 5
+    },
+    "pollito-mando.jpg": {
+      "titulo": "Pollito gamer",
+      "descripcion": "Pollito amarillo con sombrero morado y mochila en forma de mando de videojuegos, con su cruceta y botones. Para el escritorio de quien juega.",
+      "orden": 13,
+      "video": "https://www.instagram.com/reel/DdHOzOrukCM/",
+      "video_texto": "▶ Ver el video en Instagram"
     }
   },
   "novedades": [

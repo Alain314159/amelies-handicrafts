@@ -1,5 +1,5 @@
 {
-  "total": 101,
+  "total": 102,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -153,6 +153,16 @@
           "video": "",
           "video_texto": "",
           "orden": 12
+        },
+        {
+          "archivo": "fotos/amigurumis/pollito-mando.jpg",
+          "slug": "pollito-mando",
+          "titulo": "Pollito gamer",
+          "descripcion": "Pollito amarillo con sombrero morado y mochila en forma de mando de videojuegos, con su cruceta y botones. Para el escritorio de quien juega.",
+          "tamano": "",
+          "video": "https://www.instagram.com/reel/DdHOzOrukCM/",
+          "video_texto": "▶ Ver el video en Instagram",
+          "orden": 13
         }
       ]
     },
@@ -720,8 +730,8 @@
           "titulo": "Llaveros · pareja de pollitos",
           "descripcion": "Pareja de pollitos con sombreritos, uno lila y uno azul: listos para la foto y para las llaves.",
           "tamano": "",
-          "video": "",
-          "video_texto": "",
+          "video": "https://www.instagram.com/reel/Dc_zvXqRQ4T/",
+          "video_texto": "▶ Ver el video en Instagram",
           "orden": 35
         },
         {
