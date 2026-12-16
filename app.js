@@ -334,10 +334,27 @@
     if (masPedidos[foto.titulo]) cap.appendChild(el("span", "chip-pedido", "Más pedido"));
     var social = el("div", "social-fila");
     social.appendChild(botonCorazon(foto.slug));
-    var conteo = el("span", "conteo-comentarios");
-    conteo.dataset.conteoComentarios = foto.slug;
-    social.appendChild(conteo);
+    var btnComentar = el("button", "btn-comentar");
+    btnComentar.type = "button";
+    btnComentar.setAttribute("aria-label", "Comentar esta pieza");
+    btnComentar.innerHTML = '💬 <span class="conteo-comentarios"></span>';
+    btnComentar.querySelector(".conteo-comentarios").dataset.conteoComentarios = foto.slug;
+    social.appendChild(btnComentar);
     cap.appendChild(social);
+    var cajaComentarios = el("div", "comentarios-tarjeta");
+    cajaComentarios.hidden = true;
+    cajaComentarios.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    btnComentar.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (cajaComentarios.hidden) {
+        cajaComentarios.hidden = false;
+        montarComentarios(cajaComentarios, { pieza: foto.slug, abierto: true });
+        var inp = cajaComentarios.querySelector("input");
+        if (inp) inp.focus();
+      } else {
+        cajaComentarios.hidden = true;
+      }
+    });
     var pedir = el("a", "pedir", "Preguntar por WhatsApp");
     pedir.href = enlaceWa(foto);
     pedir.target = "_blank";
@@ -347,6 +364,7 @@
       track("wa", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: botonWa });
     });
     cap.appendChild(pedir);
+    cap.appendChild(cajaComentarios);
     tarjeta.appendChild(cap);
     tarjeta.addEventListener("click", function () { abrirVisor(foto.indice); });
     var obs = obtenerObservador();
@@ -656,7 +674,7 @@
   function pintarConteos() {
     document.querySelectorAll("[data-conteo-comentarios]").forEach(function (s) {
       var n = conteosComentarios[s.dataset.conteoComentarios] || 0;
-      s.textContent = n > 0 ? "💬 " + n : "";
+      s.textContent = n > 0 ? n : "Comentar";
     });
   }
   function alternarLike(clave) {

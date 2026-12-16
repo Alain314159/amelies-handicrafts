@@ -398,3 +398,7 @@ section,main{scroll-margin-top:84px}
   html{scroll-behavior:auto}
   *{transition:none !important}
 }
+
+.btn-comentar{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--muted);padding:4px 2px;display:inline-flex;align-items:center;gap:4px}
+.comentarios-tarjeta{margin-top:10px;text-align:left}
+.comentarios-tarjeta h3{font-size:14px;margin:0 0 6px;color:var(--rosa-fuerte)}
