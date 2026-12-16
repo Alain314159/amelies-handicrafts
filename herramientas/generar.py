@@ -22,6 +22,7 @@ títulos y descripciones son OPCIONALES: si el archivo no figura en
 contenido.json, el título se deduce del nombre del archivo.
 """
 import html
+import urllib.parse
 import json
 import os
 import re
@@ -140,7 +141,9 @@ def generar_paginas_pieza(categorias, nombres):
                 descripcion=html.escape(descripcion, quote=True),
                 slug=p["slug"],
                 url_pieza="%s/pieza/%s" % (SITIO, p["slug"]),
-                url_foto="%s/%s" % (SITIO, p["archivo"]),
+                url_foto="https://amelies-tarjetas.tienda-ul5r2q.workers.dev/tarjeta?nombre="
+                + urllib.parse.quote(p["titulo"]) + "&foto="
+                + urllib.parse.quote("%s/%s" % (SITIO, p["archivo"]), safe=""),
             )
             nombre = p["slug"] + ".html"
             esperadas.add(nombre)

@@ -337,7 +337,7 @@
       : "https://amelies-handicrafts.pages.dev/pieza/" + foto.slug + "?utm_source=compartido";
     var texto = foto.titulo + " · Amélie's Handicrafts, tejidos a mano en Holguín";
     if (navigator.share) {
-      navigator.share({ title: texto, text: texto, url: enlace }).then(function () {
+      navigator.share({ title: texto, url: enlace }).then(function () {
         track("compartir", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: "nativo" });
       }).catch(function () { /* canceló el menú de compartir */ });
       return;

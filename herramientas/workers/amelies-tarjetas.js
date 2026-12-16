@@ -1,6 +1,6 @@
 // Tarjetas de marca al compartir, con Browser Run (antes Browser Rendering).
 // GET /tarjeta?slug=pareja-pinguinos&nombre=Pareja%20de%20pingüinos&foto=https://...
-// Devuelve la imagen PNG 1200x630 de la tarjeta.
+// Devuelve la imagen JPEG 1200x630 de la tarjeta.
 function plantilla(nombre, foto) {
   const n = nombre.replace(/[<>&"]/g, "");
   const f = foto.replace(/[<>&"]/g, "");
@@ -38,8 +38,11 @@ export default {
     const r = await env.BROWSER.quickAction("screenshot", {
       html,
       viewport: { width: 1200, height: 630 },
-      screenshotOptions: { type: "png" }
+      screenshotOptions: { type: "jpeg", quality: 82 }
     });
-    return r;
+    const cab = new Headers(r.headers);
+    cab.set("Content-Type", "image/jpeg");
+    cab.set("Cache-Control", "public, max-age=86400");
+    return new Response(r.body, { status: r.status, headers: cab });
   }
 };
