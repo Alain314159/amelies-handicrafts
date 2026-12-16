@@ -1,5 +1,5 @@
 {
-  "total": 95,
+  "total": 96,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -740,17 +740,27 @@
         {
           "archivo": "fotos/llaveros/llavero-capibaras.jpg",
           "slug": "llavero-capibaras",
-          "titulo": "Capibara con disfraz",
-          "descripcion": "Capibara tejida con el disfraz que pidas. Mira las fotos y elige tu favorita.",
+          "titulo": "Capibaras",
+          "descripcion": "Tres capibaras dormilonas, tejidas en beige: calma y ternura en triple ración.",
           "tamano": "",
           "video": "https://www.instagram.com/p/DdHOE0hjjwm/",
           "video_texto": "Ver más fotos en Instagram",
+          "galeria": [],
+          "orden": 30
+        },
+        {
+          "archivo": "fotos/llaveros/llavero-capibaras-disfraz-rana.jpg",
+          "slug": "llavero-capibaras-disfraz-rana",
+          "titulo": "Capibara con disfraz",
+          "descripcion": "Capibara tejida con el disfraz que pidas. Mira las fotos y elige tu favorita.",
+          "tamano": "",
+          "video": "",
+          "video_texto": "",
           "galeria": [
-            "fotos/llaveros/llavero-capibaras-disfraz-rana.jpg",
             "fotos/llaveros/llavero-capibaras-disfraz-falda.jpg",
             "fotos/llaveros/llavero-capibaras-disfraz-conejo.jpg"
           ],
-          "orden": 30
+          "orden": 31
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-dinosaurios.jpg",
