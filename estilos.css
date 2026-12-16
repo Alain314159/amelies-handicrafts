@@ -466,3 +466,5 @@ section,main{scroll-margin-top:84px}
 .visor-punto{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#f0c3d2;cursor:pointer}
 .visor-punto.activo{background:var(--rosa-fuerte);transform:scale(1.25)}
 .pista-fotos{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--rosa-fuerte);font-size:12px;font-weight:900;padding:4px 9px;border-radius:999px}
+
+.foto-rotando{transition:opacity .25s ease}

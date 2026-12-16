@@ -352,6 +352,30 @@
       navigator.clipboard.writeText(enlace).then(copiado).catch(function () {});
     }
   }
+  /* tarjetas con galería: la foto va corriendo sola para que se vean
+     todos los modelos sin abrir la pieza */
+  var rotacionIniciada = false;
+  function iniciarRotacionGalerias() {
+    if (rotacionIniciada) return;
+    rotacionIniciada = true;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(function () {
+      if (document.hidden) return;
+      document.querySelectorAll("img.foto-rotando").forEach(function (img) {
+        var caja = img.getBoundingClientRect();
+        if (caja.bottom < 0 || caja.top > window.innerHeight) return;
+        var todas = JSON.parse(img.dataset.galeria || "[]");
+        if (todas.length < 2) return;
+        var i = (+img.dataset.galeriaIdx + 1) % todas.length;
+        img.dataset.galeriaIdx = String(i);
+        img.style.opacity = "0.35";
+        setTimeout(function () {
+          img.src = urlFoto(todas[i], 400);
+          img.style.opacity = "1";
+        }, 220);
+      });
+    }, 3200);
+  }
   function tarjetaDe(foto, botonWa) {
     var tarjeta = el("figure", "tarjeta");
     var img = el("img");
@@ -364,6 +388,9 @@
     fotoCaja.appendChild(el("span", "pista-grande", "⤢ Ver en grande"));
     if (foto.galeria && foto.galeria.length) {
       fotoCaja.appendChild(el("span", "pista-fotos", "▦ " + (foto.galeria.length + 1) + " fotos"));
+      img.dataset.galeria = JSON.stringify([foto.archivo].concat(foto.galeria));
+      img.dataset.galeriaIdx = "0";
+      img.classList.add("foto-rotando");
     }
     tarjeta.appendChild(fotoCaja);
     var cap = el("figcaption");
@@ -445,6 +472,7 @@
        nacen sin conteos: hay que volver a pintar corazones y comentarios */
     refrescarCorazones();
     pintarConteos();
+    iniciarRotacionGalerias();
   }
 
   /* ---------- visor ---------- */
