@@ -507,6 +507,14 @@
     track("visor", { pieza: f.titulo, categoria: f.categoriaSlug });
     sincronizarUrlPieza(f);
     pintarFotoVisor(f, 0);
+    /* precargar vecinas para que las flechas cambien al instante */
+    [idx - 1, idx + 1].forEach(function (j) {
+      var vecina = PLANO[(j + PLANO.length) % PLANO.length];
+      if (vecina) { var pre = new Image(); pre.src = urlFoto(vecina.archivo, 1000); }
+    });
+    (f.galeria || []).forEach(function (ruta) {
+      var pre = new Image(); pre.src = urlFoto(ruta, 1000);
+    });
     $("#visor-img").alt = textoSeguro(f.titulo);
     $("#visor-titulo").textContent = textoSeguro(f.titulo);
     $("#visor-chip").textContent = textoSeguro(f.categoriaNombre);
