@@ -241,31 +241,21 @@
     </div>
     <div id="cuenta-formularios">
       <h2>Tu cuenta</h2>
-      <p class="cuenta-nota">Para dar me gusta y comentar. Tu usuario es único y queda atado a tu correo.</p>
-      <div class="cuenta-pestanas" role="tablist">
-        <button type="button" id="pestana-entrar" class="activa">Entrar</button>
-        <button type="button" id="pestana-crear">Crear cuenta</button>
-      </div>
-      <form id="form-entrar">
-        <label>Correo<input type="email" id="entrar-correo" required autocomplete="email" placeholder="tucorreo@ejemplo.com"></label>
-        <label>Contraseña<input type="password" id="entrar-clave" required autocomplete="current-password" placeholder="Tu contraseña"></label>
-        <p class="cuenta-error" id="entrar-error" hidden></p>
-        <button class="btn btn-grupo cuenta-enviar" type="submit">Entrar</button>
-      </form>
-      <form id="form-crear" hidden>
-        <label>Nombre de usuario<input type="text" id="crear-usuario" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" placeholder="Ej.: maria_crochet"></label>
-        <label>Correo<input type="email" id="crear-correo" required autocomplete="email" placeholder="tucorreo@ejemplo.com"></label>
-        <label>Contraseña<input type="password" id="crear-clave" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
-        <p class="cuenta-aviso">Guarda bien tu contraseña: no se puede recuperar. Si la olvidas, ese usuario se pierde.</p>
+      <p class="cuenta-nota">Para dar me gusta y comentar. Entras con tu cuenta de Google, sin contraseñas nuevas, y eliges tu nombre de usuario la primera vez.</p>
+      <button class="btn btn-grupo cuenta-enviar" id="cuenta-google" type="button">Entrar con Google</button>
+      <form id="form-usuario" hidden>
+        <label>Elige tu nombre de usuario<input type="text" id="crear-usuario" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" placeholder="Ej.: maria_crochet"></label>
+        <p class="cuenta-aviso">Es único y queda atado a tu correo de Google. Así te verán en los comentarios.</p>
         <p class="cuenta-error" id="crear-error" hidden></p>
-        <button class="btn btn-grupo cuenta-enviar" type="submit">Crear mi cuenta</button>
+        <button class="btn btn-grupo cuenta-enviar" type="submit">Guardar mi usuario</button>
       </form>
+      <p class="cuenta-nota"><a href="privacidad.html">Qué datos guardamos</a></p>
     </div>
   </div>
 </div>
 
 <footer class="pie">
-  <span>Amélie's Handicrafts · tejido a mano · 2026</span>
+  <span>Amélie's Handicrafts · tejido a mano · 2026 · <a href="privacidad.html">Privacidad</a></span>
 </footer>
 
 <script src="app.js"></script>

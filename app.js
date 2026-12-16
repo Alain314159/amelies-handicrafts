@@ -533,86 +533,96 @@
   }
   function pintarCuenta() {
     var b = $("#cuenta-btn");
-    if (b) b.textContent = sesion ? "@" + sesion.usuario : "Entrar";
+    if (b) b.textContent = sesion && sesion.usuario ? "@" + sesion.usuario : "Entrar";
     var saludo = $("#cuenta-saludo");
     if (saludo && sesion) saludo.textContent = "Hola, @" + sesion.usuario;
     var bloqueSesion = $("#cuenta-sesion");
     var bloqueForm = $("#cuenta-formularios");
-    if (bloqueSesion) bloqueSesion.hidden = !sesion;
-    if (bloqueForm) bloqueForm.hidden = !!sesion;
+    var listo = !!(sesion && sesion.usuario);
+    if (bloqueSesion) bloqueSesion.hidden = !listo;
+    if (bloqueForm) bloqueForm.hidden = listo;
+    var btnGoogle = $("#cuenta-google");
+    var formUsuario = $("#form-usuario");
+    if (btnGoogle) btnGoogle.hidden = !!sesion;
+    if (formUsuario) formUsuario.hidden = !(sesion && !sesion.usuario);
   }
   function abrirCuenta() {
     pintarCuenta();
     $("#cuenta-fondo").hidden = false;
   }
-  function mensajeErrorAuth(err, creando) {
-    var d = err && err.datos;
-    var m = (d && (d.msg || d.message || d.error_description || d.error)) || "";
-    if (/invalid login credentials/i.test(m)) return "Correo o contraseña incorrectos.";
-    if (/already registered|already exists/i.test(m)) return "Ese correo ya tiene una cuenta. Entra con tu contraseña.";
-    if (/password/i.test(m) && /short|least/i.test(m)) return "La contraseña debe tener al menos 6 caracteres.";
-    if (/database error/i.test(m)) return creando ? "Ese nombre de usuario ya está usado. Prueba con otro." : "Algo falló. Prueba de nuevo.";
-    if (/rate limit|too many/i.test(m)) return "Demasiados intentos seguidos. Espera un poco y prueba de nuevo.";
-    return "Algo falló. Revisa tu conexión y prueba de nuevo.";
+  function entrarConGoogle() {
+    var destino = location.origin + location.pathname;
+    location.href = SUPA + "/auth/v1/authorize?provider=google&redirect_to=" +
+      encodeURIComponent(destino);
+  }
+  function recogerSesionDeGoogle() {
+    if (!location.hash || location.hash.indexOf("access_token=") < 0) return false;
+    var p = new URLSearchParams(location.hash.slice(1));
+    var token = p.get("access_token");
+    if (!token) return false;
+    sesion = {
+      token: token,
+      refresh: p.get("refresh_token") || "",
+      expira: Date.now() + (parseInt(p.get("expires_in"), 10) || 3600) * 1000,
+      id: "", usuario: "", correo: ""
+    };
+    history.replaceState(null, "", location.pathname + location.search);
+    supaFetch("/auth/v1/user").then(function (u) {
+      sesion.id = u.id;
+      sesion.correo = (u.email || "").toLowerCase();
+      guardarSesion();
+      return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
+    }).then(function (filas) {
+      if (filas && filas[0]) {
+        sesion.usuario = filas[0].usuario;
+        guardarSesion();
+        pintarCuenta();
+        cargarMisLikes();
+        remontarComentarios();
+      } else {
+        pintarCuenta();
+        abrirCuenta();
+      }
+    }).catch(function () {
+      sesion = null;
+      guardarSesion();
+      pintarCuenta();
+    });
+    return true;
   }
   function iniciarCuenta() {
-    cargarSesionGuardada();
+    var deGoogle = recogerSesionDeGoogle();
+    if (!deGoogle) cargarSesionGuardada();
     var fondo = $("#cuenta-fondo");
     if (!fondo) return;
     $("#cuenta-btn").addEventListener("click", abrirCuenta);
     $("#cuenta-cerrar").addEventListener("click", function () { fondo.hidden = true; });
     fondo.addEventListener("click", function (ev) { if (ev.target === fondo) fondo.hidden = true; });
     $("#cuenta-salir").addEventListener("click", function () { cerrarSesion(); fondo.hidden = true; });
-    var pEntrar = $("#pestana-entrar"), pCrear = $("#pestana-crear");
-    function pestana(crear) {
-      pEntrar.classList.toggle("activa", !crear);
-      pCrear.classList.toggle("activa", crear);
-      $("#form-entrar").hidden = crear;
-      $("#form-crear").hidden = !crear;
-    }
-    pEntrar.addEventListener("click", function () { pestana(false); });
-    pCrear.addEventListener("click", function () { pestana(true); });
-    $("#form-entrar").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var error = $("#entrar-error");
-      error.hidden = true;
-      supaFetch("/auth/v1/token?grant_type=password", {
-        method: "POST",
-        body: { email: $("#entrar-correo").value.trim().toLowerCase(), password: $("#entrar-clave").value }
-      }).then(function (d) {
-        aplicarSesion(d, "");
-        return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
-      }).then(function (filas) {
-        if (filas && filas[0]) { sesion.usuario = filas[0].usuario; guardarSesion(); pintarCuenta(); }
-        fondo.hidden = true;
-        cargarMisLikes();
-        remontarComentarios();
-      }).catch(function (err) {
-        error.textContent = mensajeErrorAuth(err, false);
-        error.hidden = false;
-      });
-    });
-    $("#form-crear").addEventListener("submit", function (ev) {
+    $("#cuenta-google").addEventListener("click", entrarConGoogle);
+    $("#form-usuario").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var error = $("#crear-error");
       error.hidden = true;
       var usuario = $("#crear-usuario").value.trim().toLowerCase();
-      var correo = $("#crear-correo").value.trim().toLowerCase();
       supaFetch("/rest/v1/perfiles?usuario=eq." + encodeURIComponent(usuario) + "&select=id")
         .then(function (filas) {
-          if (filas && filas.length) throw { datos: { msg: "database error" } };
-          return supaFetch("/auth/v1/signup", {
+          if (filas && filas.length) throw new Error("usado");
+          return supaFetch("/rest/v1/perfiles", {
             method: "POST",
-            body: { email: correo, password: $("#crear-clave").value, data: { usuario: usuario } }
+            body: { id: sesion.id, usuario: usuario, email: sesion.correo || "" }
           });
-        }).then(function (d) {
-          if (!d.access_token) throw { datos: { msg: "already registered" } };
-          aplicarSesion(d, usuario);
+        }).then(function () {
+          sesion.usuario = usuario;
+          guardarSesion();
+          pintarCuenta();
           fondo.hidden = true;
           cargarMisLikes();
           remontarComentarios();
         }).catch(function (err) {
-          error.textContent = mensajeErrorAuth(err, true);
+          error.textContent = err && err.message === "usado"
+            ? "Ese nombre de usuario ya está usado. Prueba con otro."
+            : "Algo falló. Revisa tu conexión y prueba de nuevo.";
           error.hidden = false;
         });
     });

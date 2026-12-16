@@ -89,13 +89,9 @@
   <!-- Entrada -->
   <div id="panel-login" hidden>
     <h2>Entra con tu cuenta del taller</h2>
-    <p class="nota">La cuenta del taller es la registrada con tu correo <b>alaincruz446@gmail.com</b>. Si todavía no la has creado, créala primero en el sitio con el botón «Entrar» y vuelve aquí.</p>
-    <form id="form-login">
-      <label>Correo<input type="email" id="login-correo" required autocomplete="email" value="alaincruz446@gmail.com"></label>
-      <label>Contraseña<input type="password" id="login-clave" required autocomplete="current-password" placeholder="Tu contraseña"></label>
-      <p class="error" id="login-error" hidden></p>
-      <p><button class="btn-panel principal" type="submit">Entrar al panel</button></p>
-    </form>
+    <p class="nota">Entra con la cuenta de Google del taller, <b>alaincruz446@gmail.com</b>.</p>
+    <p class="error" id="login-error" hidden></p>
+    <p><button class="btn-panel principal" id="login-google" type="button">Entrar con Google</button></p>
   </div>
   <p class="nota" id="panel-cargando">Cargando el panel…</p>
 
@@ -401,15 +397,34 @@
     });
   }
   function iniciar() {
-    try {
-      var cruda = localStorage.getItem("amelies-sesion");
-      if (cruda) sesion = JSON.parse(cruda);
-    } catch (e) { sesion = null; }
+    if (location.hash && location.hash.indexOf("access_token=") >= 0) {
+      var p = new URLSearchParams(location.hash.slice(1));
+      sesion = {
+        token: p.get("access_token"),
+        refresh: p.get("refresh_token") || "",
+        expira: Date.now() + (parseInt(p.get("expires_in"), 10) || 3600) * 1000,
+        id: "", usuario: ""
+      };
+      history.replaceState(null, "", location.pathname + location.search);
+      supaFetch("/auth/v1/user").then(function (u) {
+        sesion.id = u.id;
+        guardarSesion();
+        return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
+      }).then(function (filas) {
+        if (filas && filas[0]) { sesion.usuario = filas[0].usuario; guardarSesion(); }
+        entrar();
+      }).catch(function () { sesion = null; guardarSesion(); mostrarLogin(); });
+    } else {
+      try {
+        var cruda = localStorage.getItem("amelies-sesion");
+        if (cruda) sesion = JSON.parse(cruda);
+      } catch (e) { sesion = null; }
+    }
     var seguir = function () {
-      if (sesion) entrar();
-      else mostrarLogin();
+      if (sesion && sesion.id) entrar();
+      else if (!sesion) mostrarLogin();
     };
-    if (sesion && sesion.expira - Date.now() < 5 * 60 * 1000) {
+    if (sesion && sesion.id && sesion.expira - Date.now() < 5 * 60 * 1000) {
       supaFetch("/auth/v1/token?grant_type=refresh_token", {
         method: "POST", body: { refresh_token: sesion.refresh }
       }).then(function (d) {
@@ -421,28 +436,10 @@
       }).catch(function () { sesion = null; guardarSesion(); seguir(); });
     } else seguir();
 
-    $("form-login").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var error = $("login-error");
-      error.hidden = true;
-      supaFetch("/auth/v1/token?grant_type=password", {
-        method: "POST",
-        body: { email: $("login-correo").value.trim().toLowerCase(), password: $("login-clave").value }
-      }).then(function (d) {
-        sesion = {
-          token: d.access_token, refresh: d.refresh_token,
-          expira: Date.now() + (d.expires_in || 3600) * 1000,
-          id: d.user.id, usuario: ""
-        };
-        guardarSesion();
-        return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
-      }).then(function (filas) {
-        if (filas && filas[0]) { sesion.usuario = filas[0].usuario; guardarSesion(); }
-        entrar();
-      }).catch(function () {
-        error.textContent = "Correo o contraseña incorrectos. Si aún no tienes la cuenta, créala primero en el sitio.";
-        error.hidden = false;
-      });
+    $("login-google").addEventListener("click", function () {
+      var destino = location.origin + location.pathname;
+      location.href = SUPA + "/auth/v1/authorize?provider=google&redirect_to=" +
+        encodeURIComponent(destino);
     });
     $("panel-salir").addEventListener("click", function () {
       if (sesion) supaFetch("/auth/v1/logout", { method: "POST" }).catch(function () {});
