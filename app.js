@@ -721,7 +721,8 @@
     document.querySelectorAll("[data-preview-comentario]").forEach(function (p) {
       var u = ultimosComentarios[p.dataset.previewComentario];
       if (u) {
-        p.textContent = "@" + u.usuario + (u.taller ? " 🧶" : "") + " " + u.texto;
+        p.textContent = "@" + u.usuario + " " + u.texto;
+        if (u.taller) p.insertBefore(insigniaTaller(), p.firstChild.nextSibling);
         p.style.visibility = "visible";
       } else {
         p.textContent = " ";
@@ -796,10 +797,13 @@
     var s = el("span", "insignia-taller");
     s.title = "Del taller";
     s.setAttribute("aria-label", "Del taller");
-    s.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">' +
-      '<circle cx="12" cy="12" r="10" fill="#d96a8b"/>' +
-      '<path d="M4 9 Q12 4 20 9 M4 15 Q12 20 20 15 M8 3.5 Q14 12 8 20.5 M16 3.5 Q10 12 16 20.5" ' +
-      'fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="10.5" fill="#c24e74"/>' +
+      '<circle cx="12" cy="12" r="10.5" fill="none" stroke="#f6c9d4" stroke-width="1.4" stroke-dasharray="2.2 2"/>' +
+      '<text x="10.5" y="16.5" text-anchor="middle" font-family="Georgia,serif" font-style="italic" ' +
+      'font-weight="bold" font-size="12" fill="#fff">A</text>' +
+      '<path d="M16.5 5.5 L19 3 a1.6 1.6 0 1 1 2 2 L15 13" fill="none" stroke="#fdeef3" ' +
+      'stroke-width="1.7" stroke-linecap="round"/></svg>';
     return s;
   }
   function pintarComentario(c, destino, lista) {

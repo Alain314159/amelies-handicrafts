@@ -230,6 +230,9 @@
     <h2 id="sec-acceso">Acceso al panel</h2>
     <p class="nota">Estas cuentas de Google tienen acceso completo a todo el panel: comentarios, eventos, productos, filtro y estadísticas. Añade el correo de Google de la persona y podrá entrar desde su teléfono con «Entrar con Google». Quitar una cuenta le cierra el acceso al momento.</p>
     <div id="admins-lista"></div>
+    <h3>Insignia del taller</h3>
+    <p class="nota">La insignia rosa con la A de Amélie sale junto al nombre en comentarios y respuestas. Ponla o quítala a cada usuario aquí.</p>
+    <div id="insignias-lista"></div>
     <form id="form-admin" class="fila-form">
       <input type="email" id="admin-nuevo" maxlength="120" placeholder="correo@gmail.com" aria-label="Correo de Google a añadir" required>
       <button class="btn-panel principal" type="submit">Añadir cuenta</button>
@@ -547,10 +550,38 @@
       caja.appendChild(fila);
     });
   }
+
+  function pintarInsignias() {
+    var caja = $("insignias-lista");
+    if (!caja) return;
+    caja.innerHTML = "";
+    if (!datos.perfiles.length) {
+      caja.innerHTML = '<p class="nota">Todavía no hay usuarios registrados.</p>';
+      return;
+    }
+    datos.perfiles.forEach(function (u) {
+      var fila = el("div", "tarjeta-panel");
+      fila.appendChild(el("div", "cab", "@" + u.usuario + (u.es_taller ? "  ·  con insignia" : "")));
+      var acciones = el("div", "acciones");
+      var boton = el("button", u.es_taller ? null : "principal",
+        u.es_taller ? "Quitar insignia" : "Poner insignia");
+      boton.type = "button";
+      boton.addEventListener("click", function () {
+        boton.disabled = true;
+        supaFetch("/rest/v1/perfiles?id=eq." + u.id,
+          { method: "PATCH", body: { es_taller: !u.es_taller } })
+          .then(cargarTodo)
+          .catch(function () { boton.disabled = false; });
+      });
+      acciones.appendChild(boton);
+      fila.appendChild(acciones);
+      caja.appendChild(fila);
+    });
+  }
   /* ----- cargar y pintar todo ----- */
   function cargarTodo() {
     Promise.all([
-      supaFetch("/rest/v1/perfiles?select=id,usuario,creado_en&order=creado_en.desc"),
+      supaFetch("/rest/v1/perfiles?select=id,usuario,creado_en,es_taller&order=creado_en.desc"),
       supaFetch("/rest/v1/comentarios?select=id,pieza,evento_id,texto,estado,creado_en,perfiles(usuario)&order=creado_en.desc&limit=300"),
       supaFetch("/rest/v1/conteos_me_gusta?select=pieza,n&order=n.desc"),
       supaFetch("/rest/v1/eventos?select=*&order=creado_en.desc"),
@@ -565,6 +596,7 @@
       pintarProductos();
       pintarFiltro();
       pintarAdmins();
+      pintarInsignias();
     }).catch(function () {
       $("datos-resumen").innerHTML = '<p class="error">No se pudieron cargar los datos. Revisa la conexión y toca «Actualizar datos».</p>';
     });
