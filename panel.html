@@ -1088,7 +1088,8 @@ window.cargarEstadisticas = (function () {
     $("por-idioma").innerHTML = barras(d.porIdioma || [], function (f) { return f.valor; });
     $("por-origen").innerHTML = barras(d.porOrigen || [], function (f) { return f.valor; });
     var nombresSocial = { corazon: "Toques de corazón", comentarios: "Abrieron comentarios",
-      comentario: "Comentarios publicados", cuenta: "Entradas con Google" };
+      comentario: "Comentarios publicados", cuenta: "Entradas con Google",
+      compartir: "Veces compartido" };
     $("social-telemetria").innerHTML = barras(d.social || [], function (f) {
       return (nombresSocial[f.tipo] || f.tipo) + (f.boton ? " (" + f.boton + ")" : "");
     });

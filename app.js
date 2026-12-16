@@ -330,6 +330,28 @@
     var rb = (ranking && ranking[b.titulo]) || { wa: 0, abiertas: 0, vistas: 0 };
     return (rb.wa - ra.wa) || (rb.abiertas - ra.abiertas) || (rb.vistas - ra.vistas) || (a.indice - b.indice);
   }
+
+  function compartirPieza(foto, boton) {
+    var enlace = foto.delPanel
+      ? "https://amelies-handicrafts.pages.dev/?pieza=" + foto.slug + "&utm_source=compartido"
+      : "https://amelies-handicrafts.pages.dev/pieza/" + foto.slug + "?utm_source=compartido";
+    var texto = foto.titulo + " · Amélie's Handicrafts, tejidos a mano en Holguín";
+    if (navigator.share) {
+      navigator.share({ title: texto, text: texto, url: enlace }).then(function () {
+        track("compartir", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: "nativo" });
+      }).catch(function () { /* canceló el menú de compartir */ });
+      return;
+    }
+    function copiado() {
+      track("compartir", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: "copiado" });
+      var antes = boton.innerHTML;
+      boton.textContent = "Enlace copiado";
+      setTimeout(function () { boton.innerHTML = antes; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(enlace).then(copiado).catch(function () {});
+    }
+  }
   function tarjetaDe(foto, botonWa) {
     var tarjeta = el("figure", "tarjeta");
     var img = el("img");
@@ -353,6 +375,14 @@
     btnComentar.innerHTML = '💬 <span class="conteo-comentarios"></span>';
     btnComentar.querySelector(".conteo-comentarios").dataset.conteoComentarios = foto.slug;
     social.appendChild(btnComentar);
+    var btnCompartir = el("button", "btn-compartir", "↗ Compartir");
+    btnCompartir.type = "button";
+    btnCompartir.setAttribute("aria-label", "Compartir esta pieza con amigos");
+    btnCompartir.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      compartirPieza(foto, btnCompartir);
+    });
+    social.appendChild(btnCompartir);
     cap.appendChild(social);
     var preview = el("p", "preview-comentario");
     preview.dataset.previewComentario = foto.slug;

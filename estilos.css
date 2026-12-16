@@ -454,3 +454,6 @@ section,main{scroll-margin-top:84px}
 .insignia-taller{display:inline-flex;vertical-align:-2px;margin-left:5px}
 
 [hidden]{display:none !important}
+
+.btn-compartir{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--muted);padding:4px 2px;margin-left:auto}
+.btn-compartir:active{color:var(--rosa-fuerte)}
