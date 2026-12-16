@@ -1,5 +1,5 @@
 {
-  "total": 99,
+  "total": 95,
   "contacto": {
     "Instagram": "",
     "WhatsApp": "https://wa.me/5356819009",
@@ -729,7 +729,7 @@
         {
           "archivo": "fotos/llaveros/llavero-pareja-capibaras.jpg",
           "slug": "llavero-pareja-capibaras",
-          "titulo": "Llaveros · pareja de capibaras",
+          "titulo": "Pareja de capibaras",
           "descripcion": "Pareja de capibaras: uno con bufanda roja y otro con capucha de conejito. Imposible elegir solo uno.",
           "tamano": "",
           "video": "",
@@ -740,46 +740,17 @@
         {
           "archivo": "fotos/llaveros/llavero-capibaras.jpg",
           "slug": "llavero-capibaras",
-          "titulo": "Llaveros · capibaras",
-          "descripcion": "Tres capibaras dormilonas, tejidas en beige: calma y ternura en triple ración.",
+          "titulo": "Capibara con disfraz",
+          "descripcion": "Capibara tejida con el disfraz que pidas. Mira las fotos y elige tu favorita.",
           "tamano": "",
           "video": "https://www.instagram.com/p/DdHOE0hjjwm/",
           "video_texto": "Ver más fotos en Instagram",
-          "galeria": [],
+          "galeria": [
+            "fotos/llaveros/llavero-capibaras-disfraz-rana.jpg",
+            "fotos/llaveros/llavero-capibaras-disfraz-falda.jpg",
+            "fotos/llaveros/llavero-capibaras-disfraz-conejo.jpg"
+          ],
           "orden": 30
-        },
-        {
-          "archivo": "fotos/llaveros/llavero-capibaras-disfraz-rana.jpg",
-          "slug": "llavero-capibaras-disfraz-rana",
-          "titulo": "Capibaras con disfraz",
-          "descripcion": "Capibaras con disfraz en un solo collage. Elige tu favorita por chat.",
-          "tamano": "",
-          "video": "",
-          "video_texto": "",
-          "galeria": [],
-          "orden": 31
-        },
-        {
-          "archivo": "fotos/llaveros/llavero-capibaras-disfraz-falda.jpg",
-          "slug": "llavero-capibaras-disfraz-falda",
-          "titulo": "Capibaras con disfraz",
-          "descripcion": "Capibaras con disfraz. Las más coquetas del taller.",
-          "tamano": "",
-          "video": "",
-          "video_texto": "",
-          "galeria": [],
-          "orden": 32
-        },
-        {
-          "archivo": "fotos/llaveros/llavero-capibaras-disfraz-conejo.jpg",
-          "slug": "llavero-capibaras-disfraz-conejo",
-          "titulo": "Capibaras con disfraz",
-          "descripcion": "Capibaras con disfraz: seis looks en una sola foto.",
-          "tamano": "",
-          "video": "",
-          "video_texto": "",
-          "galeria": [],
-          "orden": 33
         },
         {
           "archivo": "fotos/llaveros/llavero-pareja-dinosaurios.jpg",
@@ -985,24 +956,15 @@
         {
           "archivo": "fotos/llaveros/llaveros-honguitos-conejo-uva.jpg",
           "slug": "llaveros-honguitos-conejo-uva",
-          "titulo": "Llaveros · honguitos con disfraz",
-          "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
+          "titulo": "Honguito con disfraz",
+          "descripcion": "Honguito tejido con el disfraz que pidas. Mira las fotos y elige el tuyo.",
           "tamano": "",
           "video": "",
           "video_texto": "",
-          "galeria": [],
+          "galeria": [
+            "fotos/llaveros/llaveros-honguitos-seta-rana.jpg"
+          ],
           "orden": 55
-        },
-        {
-          "archivo": "fotos/llaveros/llaveros-honguitos-seta-rana.jpg",
-          "slug": "llaveros-honguitos-seta-rana",
-          "titulo": "Llaveros · honguitos con disfraz",
-          "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
-          "tamano": "",
-          "video": "",
-          "video_texto": "",
-          "galeria": [],
-          "orden": 56
         },
         {
           "archivo": "fotos/llaveros/llavero-ositos-corazon.jpg",

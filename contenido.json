@@ -333,31 +333,39 @@
       "orden": 26
     },
     "llavero-pareja-capibaras.jpg": {
-      "titulo": "Llaveros · pareja de capibaras",
+      "titulo": "Pareja de capibaras",
       "descripcion": "Pareja de capibaras: uno con bufanda roja y otro con capucha de conejito. Imposible elegir solo uno.",
       "orden": 29
     },
     "llavero-capibaras.jpg": {
-      "titulo": "Llaveros · capibaras",
-      "descripcion": "Tres capibaras dormilonas, tejidas en beige: calma y ternura en triple ración.",
+      "titulo": "Capibara con disfraz",
+      "descripcion": "Capibara tejida con el disfraz que pidas. Mira las fotos y elige tu favorita.",
       "orden": 30,
       "video": "https://www.instagram.com/p/DdHOE0hjjwm/",
-      "video_texto": "Ver más fotos en Instagram"
+      "video_texto": "Ver más fotos en Instagram",
+      "galeria": [
+        "fotos/llaveros/llavero-capibaras-disfraz-rana.jpg",
+        "fotos/llaveros/llavero-capibaras-disfraz-falda.jpg",
+        "fotos/llaveros/llavero-capibaras-disfraz-conejo.jpg"
+      ]
     },
     "llavero-capibaras-disfraz-rana.jpg": {
       "titulo": "Capibaras con disfraz",
       "descripcion": "Capibaras con disfraz en un solo collage. Elige tu favorita por chat.",
-      "orden": 31
+      "orden": 31,
+      "oculta": true
     },
     "llavero-capibaras-disfraz-falda.jpg": {
       "titulo": "Capibaras con disfraz",
       "descripcion": "Capibaras con disfraz. Las más coquetas del taller.",
-      "orden": 32
+      "orden": 32,
+      "oculta": true
     },
     "llavero-capibaras-disfraz-conejo.jpg": {
       "titulo": "Capibaras con disfraz",
       "descripcion": "Capibaras con disfraz: seis looks en una sola foto.",
-      "orden": 33
+      "orden": 33,
+      "oculta": true
     },
     "llavero-pareja-dinosaurios.jpg": {
       "titulo": "Llaveros · pareja de dinosaurios",
@@ -583,14 +591,18 @@
       "oculta": true
     },
     "llaveros-honguitos-conejo-uva.jpg": {
-      "titulo": "Llaveros · honguitos con disfraz",
-      "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
-      "orden": 55
+      "titulo": "Honguito con disfraz",
+      "descripcion": "Honguito tejido con el disfraz que pidas. Mira las fotos y elige el tuyo.",
+      "orden": 55,
+      "galeria": [
+        "fotos/llaveros/llaveros-honguitos-seta-rana.jpg"
+      ]
     },
     "llaveros-honguitos-seta-rana.jpg": {
       "titulo": "Llaveros · honguitos con disfraz",
       "descripcion": "Pareja de honguitos blancos personalizados, cada uno con su disfraz temático.",
-      "orden": 56
+      "orden": 56,
+      "oculta": true
     },
     "porta-labiales.jpg": {
       "titulo": "Porta-labiales",
