@@ -355,6 +355,7 @@
     cap.appendChild(preview);
     btnComentar.addEventListener("click", function (ev) {
       ev.stopPropagation();
+      track("comentarios", { pieza: foto.titulo, categoria: foto.categoriaSlug });
       abrirHojaComentarios(foto);
     });
     var pedir = el("a", "pedir", "Preguntar por WhatsApp");
@@ -592,6 +593,7 @@
     $("#cuenta-fondo").hidden = false;
   }
   function entrarConGoogle() {
+    track("cuenta", { boton: "google" });
     var destino = location.origin + location.pathname;
     location.href = SUPA + "/auth/v1/authorize?provider=google&redirect_to=" +
       encodeURIComponent(destino);
@@ -716,6 +718,7 @@
   }
   function alternarLike(clave) {
     if (!sesion) { abrirCuenta(); return; }
+    track("corazon", { pieza: clave });
     var mio = !!misLikes[clave];
     /* cambio optimista: se ve al momento y se revierte si falla */
     if (mio) { delete misLikes[clave]; conteosLikes[clave] = Math.max(0, (conteosLikes[clave] || 1) - 1); }
@@ -842,6 +845,7 @@
       }).then(function (filas) {
         var c = filas[0];
         c.perfiles = { usuario: sesion.usuario };
+        track("comentario", { pieza: destino.pieza || "", boton: padre ? "respuesta" : "nuevo" });
         if (destino.pieza) {
           conteosComentarios[destino.pieza] = (conteosComentarios[destino.pieza] || 0) + 1;
           ultimosComentarios[destino.pieza] = { usuario: sesion.usuario, texto: c.texto };

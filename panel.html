@@ -112,6 +112,7 @@
       <a href="#sec-productos" data-ir="productos">🧶 Productos</a>
       <a href="#sec-filtro" data-ir="filtro">🚫 Filtro de palabras</a>
       <a href="#sec-estadisticas" data-ir="estadisticas">📊 Estadísticas</a>
+      <a href="#sec-acceso" data-ir="acceso">🔑 Acceso al panel</a>
       <a href="index.html">🏠 Ver la tienda</a>
     </nav>
   </div>
@@ -225,6 +226,18 @@
     </section>
 
     <!-- Estadísticas (las de antes, ahora dentro del panel) -->
+    <section class="panel-seccion" data-sec="acceso">
+    <h2 id="sec-acceso">Acceso al panel</h2>
+    <p class="nota">Estas cuentas de Google tienen acceso completo a todo el panel: comentarios, eventos, productos, filtro y estadísticas. Añade el correo de Google de la persona y podrá entrar desde su teléfono con «Entrar con Google». Quitar una cuenta le cierra el acceso al momento.</p>
+    <div id="admins-lista"></div>
+    <form id="form-admin" class="fila-form">
+      <input type="email" id="admin-nuevo" maxlength="120" placeholder="correo@gmail.com" aria-label="Correo de Google a añadir" required>
+      <button class="btn-panel principal" type="submit">Añadir cuenta</button>
+    </form>
+    <p class="error" id="admin-error" hidden></p>
+    <p class="ok" id="admin-ok" hidden></p>
+    </section>
+
     <section class="panel-seccion" data-sec="estadisticas">
     <h2 id="sec-estadisticas">Estadísticas de visitas</h2>
     <p class="nota">Qué tocan las visitas: lo más preguntado por WhatsApp, las piezas más vistas y hasta dónde llegan.</p>
@@ -232,6 +245,9 @@
     <p class="nota" id="cargando">Cargando estadísticas…</p>
     <div id="contenido" hidden>
       <div id="resumen"></div>
+      <h2>Corazones, comentarios y cuentas</h2>
+      <p class="nota">Toques de corazón, veces que se abrieron los comentarios, comentarios publicados y entradas con Google.</p>
+      <div id="social-telemetria"></div>
       <h2>Qué hacer</h2>
       <div id="que-hacer"></div>
       <h2>Embudo de venta</h2>
@@ -297,7 +313,7 @@
   var SUPA = "https://cjquipvwiccvimfyujxw.supabase.co";
   var SUPA_CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k";
   var sesion = null;
-  var datos = { perfiles: [], comentarios: [], likes: [], eventos: [], productos: [], filtro: [] };
+  var datos = { perfiles: [], comentarios: [], likes: [], eventos: [], productos: [], filtro: [], admins: [] };
   var slugsCatalogo = {};
   var editandoEvento = null;
   var editandoProducto = null;
@@ -501,6 +517,36 @@
     }).catch(function () {});
   }
 
+
+  function pintarAdmins() {
+    var caja = $("admins-lista");
+    if (!caja) return;
+    caja.innerHTML = "";
+    datos.admins.forEach(function (a) {
+      var fila = el("div", "tarjeta-panel");
+      fila.appendChild(el("div", "cab", a.email));
+      var acciones = el("div", "acciones");
+      var quitar = el("button", null, "Quitar acceso");
+      quitar.type = "button";
+      quitar.addEventListener("click", function () {
+        if (datos.admins.length <= 1) {
+          $("admin-error").textContent = "No puedes quitar la última cuenta con acceso.";
+          $("admin-error").hidden = false;
+          return;
+        }
+        if (!confirm("¿Quitar el acceso completo a " + a.email + "?")) return;
+        supaFetch("/rest/v1/admins?email=eq." + encodeURIComponent(a.email), { method: "DELETE" })
+          .then(cargarTodo)
+          .catch(function () {
+            $("admin-error").textContent = "No se pudo quitar. Prueba de nuevo.";
+            $("admin-error").hidden = false;
+          });
+      });
+      acciones.appendChild(quitar);
+      fila.appendChild(acciones);
+      caja.appendChild(fila);
+    });
+  }
   /* ----- cargar y pintar todo ----- */
   function cargarTodo() {
     Promise.all([
@@ -509,14 +555,16 @@
       supaFetch("/rest/v1/conteos_me_gusta?select=pieza,n&order=n.desc"),
       supaFetch("/rest/v1/eventos?select=*&order=creado_en.desc"),
       supaFetch("/rest/v1/productos?select=*&order=creado_en.desc"),
-      supaFetch("/rest/v1/palabras_filtro?select=palabra&order=palabra.asc")
+      supaFetch("/rest/v1/palabras_filtro?select=palabra&order=palabra.asc"),
+      supaFetch("/rest/v1/admins?select=email&order=email.asc")
     ]).then(function (r) {
-      datos = { perfiles: r[0] || [], comentarios: r[1] || [], likes: r[2] || [], eventos: r[3] || [], productos: r[4] || [], filtro: r[5] || [] };
+      datos = { perfiles: r[0] || [], comentarios: r[1] || [], likes: r[2] || [], eventos: r[3] || [], productos: r[4] || [], filtro: r[5] || [], admins: r[6] || [] };
       pintarResumen();
       pintarModeracion();
       pintarEventos();
       pintarProductos();
       pintarFiltro();
+      pintarAdmins();
     }).catch(function () {
       $("datos-resumen").innerHTML = '<p class="error">No se pudieron cargar los datos. Revisa la conexión y toca «Actualizar datos».</p>';
     });
@@ -774,7 +822,25 @@
       $("prod-categoria-otra-caja").hidden = this.value !== "otra";
     });
 
-    $("form-filtro").addEventListener("submit", function (ev) {
+      $("form-admin").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var correo = $("admin-nuevo").value.trim().toLowerCase();
+    $("admin-error").hidden = true;
+    $("admin-ok").hidden = true;
+    if (!correo || correo.indexOf("@") === -1) return;
+    supaFetch("/rest/v1/admins", { method: "POST", body: { email: correo } })
+      .then(function () {
+        $("admin-nuevo").value = "";
+        $("admin-ok").textContent = correo + " ya tiene acceso completo al panel.";
+        $("admin-ok").hidden = false;
+        cargarTodo();
+      })
+      .catch(function () {
+        $("admin-error").textContent = "No se pudo añadir. ¿Ya tenía acceso?";
+        $("admin-error").hidden = false;
+      });
+  });
+$("form-filtro").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var palabra = $("filtro-nueva").value.trim().toLowerCase();
       if (!palabra) return;
@@ -987,6 +1053,11 @@ window.cargarEstadisticas = (function () {
     $("por-pantalla").innerHTML = barras(d.porPantalla || [], function (f) { return f.valor; });
     $("por-idioma").innerHTML = barras(d.porIdioma || [], function (f) { return f.valor; });
     $("por-origen").innerHTML = barras(d.porOrigen || [], function (f) { return f.valor; });
+    var nombresSocial = { corazon: "Toques de corazón", comentarios: "Abrieron comentarios",
+      comentario: "Comentarios publicados", cuenta: "Entradas con Google" };
+    $("social-telemetria").innerHTML = barras(d.social || [], function (f) {
+      return (nombresSocial[f.tipo] || f.tipo) + (f.boton ? " (" + f.boton + ")" : "");
+    });
     $("visitantes-por-dia").innerHTML = barras(d.visitantesPorDia || [], function (f) { return f.dia.slice(5); });
     $("cargando").hidden = true;
     $("carga-error").hidden = true;
