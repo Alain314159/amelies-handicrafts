@@ -341,6 +341,14 @@
     btnComentar.querySelector(".conteo-comentarios").dataset.conteoComentarios = foto.slug;
     social.appendChild(btnComentar);
     cap.appendChild(social);
+    var preview = el("p", "preview-comentario");
+    preview.dataset.previewComentario = foto.slug;
+    preview.hidden = true;
+    preview.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      abrirHojaComentarios(foto);
+    });
+    cap.appendChild(preview);
     btnComentar.addEventListener("click", function (ev) {
       ev.stopPropagation();
       abrirHojaComentarios(foto);
@@ -660,10 +668,20 @@
   function refrescarCorazones() {
     document.querySelectorAll("[data-corazon]").forEach(pintarCorazon);
   }
+  var ultimosComentarios = {};
   function pintarConteos() {
     document.querySelectorAll("[data-conteo-comentarios]").forEach(function (s) {
       var n = conteosComentarios[s.dataset.conteoComentarios] || 0;
       s.textContent = n > 0 ? n : "Comentar";
+    });
+    document.querySelectorAll("[data-preview-comentario]").forEach(function (p) {
+      var u = ultimosComentarios[p.dataset.previewComentario];
+      if (u) {
+        p.textContent = "@" + u.usuario + " " + u.texto;
+        p.hidden = false;
+      } else {
+        p.hidden = true;
+      }
     });
   }
   function alternarLike(clave) {
@@ -701,6 +719,19 @@
       (filas || []).forEach(function (f) {
         if (f.pieza) conteosComentarios[f.pieza] = f.n;
         if (f.evento_id) conteosComentarios["evento-" + f.evento_id] = f.n;
+      });
+      pintarConteos();
+    }).catch(function () {});
+    supaFetch("/rest/v1/comentarios?pieza=not.is.null&order=creado_en.desc&limit=300" +
+      "&select=pieza,texto,perfiles(usuario)").then(function (filas) {
+      ultimosComentarios = {};
+      (filas || []).forEach(function (f) {
+        if (!ultimosComentarios[f.pieza]) {
+          ultimosComentarios[f.pieza] = {
+            usuario: (f.perfiles && f.perfiles.usuario) || "alguien",
+            texto: f.texto
+          };
+        }
       });
       pintarConteos();
     }).catch(function () {});
@@ -749,6 +780,103 @@
     return caja;
   }
   function formularioComentario(destino, lista, padre) {
+    var form = el("form", "form-comentario");
+    var input = el("textarea");
+    input.rows = padre ? 2 : 3;
+    input.maxLength = 500;
+    input.placeholder = padre
+      ? "Responder a @" + ((padre.perfiles && padre.perfiles.usuario) || "alguien") + "…"
+      : (destino.pieza ? "Escribe tu comentario…" : "Cuéntanos qué te salió…");
+    input.setAttribute("aria-label", padre ? "Tu respuesta" : "Tu comentario");
+    var enviar = el("button", null, padre ? "Responder" : "Comentar");
+    enviar.type = "submit";
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    form.appendChild(input);
+    form.appendChild(enviar);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var texto = input.value.trim();
+      if (texto.length < 2) return;
+      enviar.disabled = true;
+      var cuerpo = { autor_id: sesion.id, texto: texto };
+      if (destino.pieza) cuerpo.pieza = destino.pieza;
+      else cuerpo.evento_id = destino.evento_id;
+      if (padre) cuerpo.respuesta_a = padre.respuesta_a || padre.id;
+      supaFetch("/rest/v1/comentarios", {
+        method: "POST", body: cuerpo, prefer: "return=representation"
+      }).then(function (filas) {
+        var c = filas[0];
+        c.perfiles = { usuario: sesion.usuario };
+        if (destino.pieza) {
+          conteosComentarios[destino.pieza] = (conteosComentarios[destino.pieza] || 0) + 1;
+          ultimosComentarios[destino.pieza] = { usuario: sesion.usuario, texto: c.texto };
+          pintarConteos();
+        }
+        if (padre) {
+          var raiz = lista.querySelector('[data-comentario-id="' + (padre.respuesta_a || padre.id) + '"]');
+          if (raiz) raiz.after(pintarComentario(c, destino, lista));
+          else lista.appendChild(pintarComentario(c, destino, lista));
+          form.remove();
+        } else {
+          lista.appendChild(pintarComentario(c, destino, lista));
+          input.value = "";
+          enviar.disabled = false;
+        }
+      }).catch(function () {
+        enviar.disabled = false;
+        input.placeholder = "No se pudo publicar. Prueba de nuevo.";
+      });
+    });
+    return form;
+  }
+  function montarComentarios(cont, destino) {
+    registroComentarios = registroComentarios.filter(function (r) { return r.cont !== cont; });
+    registroComentarios.push({ cont: cont, destino: destino });
+    cont.innerHTML = "";
+    cont.appendChild(el("h3", null, "Comentarios"));
+    var lista = el("div");
+    lista.appendChild(el("p", "sin-comentarios", "Cargando…"));
+    cont.appendChild(lista);
+    var filtro = destino.pieza
+      ? "pieza=eq." + encodeURIComponent(destino.pieza)
+      : "evento_id=eq." + destino.evento_id;
+    supaFetch("/rest/v1/comentarios?" + filtro +
+      "&order=creado_en.asc&select=id,texto,creado_en,autor_id,respuesta_a,perfiles(usuario)")
+      .then(function (filas) {
+        lista.innerHTML = "";
+        if (!filas || !filas.length) {
+          if (!destino.abierto) {
+            lista.appendChild(el("p", "sin-comentarios", "Nadie comentó en este evento."));
+          }
+        } else {
+          var raices = filas.filter(function (c) { return !c.respuesta_a; });
+          raices.forEach(function (c) {
+            lista.appendChild(pintarComentario(c, destino, lista));
+            filas.filter(function (r) { return r.respuesta_a === c.id; })
+              .forEach(function (r) { lista.appendChild(pintarComentario(r, destino, lista)); });
+          });
+        }
+      })
+      .catch(function () {
+        lista.innerHTML = "";
+        lista.appendChild(el("p", "sin-comentarios", "No se pudieron cargar los comentarios."));
+      });
+    if (!destino.abierto) {
+      cont.appendChild(el("p", "sin-comentarios", "Evento cerrado: ya no se puede comentar, pero los comentarios quedan aquí."));
+      return;
+    }
+    if (!sesion) {
+      var entrar = el("button", "comentar-entrar", "Entra con tu cuenta para comentar");
+      entrar.type = "button";
+      entrar.addEventListener("click", abrirCuenta);
+      cont.appendChild(entrar);
+      return;
+    }
     cont.appendChild(formularioComentario(destino, lista, null));
   }
   function remontarComentarios() {
