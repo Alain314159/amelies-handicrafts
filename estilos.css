@@ -455,5 +455,5 @@ section,main{scroll-margin-top:84px}
 
 [hidden]{display:none !important}
 
-.btn-compartir{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--muted);padding:4px 2px;margin-left:auto}
+.btn-compartir{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:19px;line-height:1;color:var(--muted);padding:6px 4px;margin-left:auto;min-width:36px;min-height:40px}
 .btn-compartir:active{color:var(--rosa-fuerte)}

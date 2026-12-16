@@ -345,7 +345,7 @@
     function copiado() {
       track("compartir", { pieza: foto.titulo, categoria: foto.categoriaSlug, boton: "copiado" });
       var antes = boton.innerHTML;
-      boton.textContent = "Enlace copiado";
+      boton.textContent = "✓";
       setTimeout(function () { boton.innerHTML = antes; }, 1800);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -375,7 +375,7 @@
     btnComentar.innerHTML = '💬 <span class="conteo-comentarios"></span>';
     btnComentar.querySelector(".conteo-comentarios").dataset.conteoComentarios = foto.slug;
     social.appendChild(btnComentar);
-    var btnCompartir = el("button", "btn-compartir", "↗ Compartir");
+    var btnCompartir = el("button", "btn-compartir", "↗");
     btnCompartir.type = "button";
     btnCompartir.setAttribute("aria-label", "Compartir esta pieza con amigos");
     btnCompartir.addEventListener("click", function (ev) {
