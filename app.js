@@ -407,6 +407,10 @@
       verMas.hidden = quedan <= 0;
       if (quedan > 0) verMas.textContent = "Ver más piezas (quedan " + quedan + ")";
     }
+    /* al repintar la rejilla (buscar, ordenar, ranking) las tarjetas
+       nacen sin conteos: hay que volver a pintar corazones y comentarios */
+    refrescarCorazones();
+    pintarConteos();
   }
 
   /* ---------- visor ---------- */
