@@ -245,12 +245,12 @@ section,main{scroll-margin-top:84px}
 /* ---------- visor ---------- */
 .visor{
   position:fixed; inset:0; z-index:100; background:rgba(74,43,51,.88);
-  display:flex; align-items:center; justify-content:center; padding:20px;
+  display:flex; align-items:flex-start; justify-content:center; padding:14px; overflow-y:auto;
 }
 .visor[hidden]{display:none}
 .visor-tarjeta{
-  margin:0; background:#fff; border-radius:22px; padding:16px; max-width:min(92vw,560px); max-height:92vh;
-  overflow:auto; text-align:center;
+  margin:auto; background:#fff; border-radius:22px; padding:16px; max-width:min(94vw,560px); width:100%;
+  text-align:center;
 }
 .visor-tarjeta img{border-radius:14px; max-height:52vh; width:100%; object-fit:contain; background:var(--rosa-suave)}
 .visor-titulo{font-weight:900; font-size:20px; margin-top:14px}
@@ -353,7 +353,7 @@ section,main{scroll-margin-top:84px}
 .eventos-anteriores-titulo{margin-top:36px; font-size:20px; font-weight:900}
 .cuenta-fondo{
   position:fixed; inset:0; z-index:110; background:rgba(74,43,51,.7);
-  display:flex; align-items:center; justify-content:center; padding:20px;
+  display:flex; align-items:flex-start; justify-content:center; padding:14px; overflow-y:auto;
 }
 .cuenta-fondo[hidden]{display:none}
 .cuenta-caja{
