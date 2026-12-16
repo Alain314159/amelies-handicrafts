@@ -76,3 +76,30 @@ no el cálculo. Donde sí aporta, poco a poco:
 
 WebAssembly queda para el futuro, ahora no. Ni SQLite WASM ni
 compresión de fotos en el panel por el momento.
+
+## Probado el 2026-12-16 (rama futuro)
+
+- **R2**: no activado en la cuenta; Cloudflare pide activarlo en el
+  panel y suele exigir método de pago. Cancelado por orden de Alain:
+  si sale método de pago, se cancela y se buscan otras opciones.
+  Alternativas: seguir con las fotos en Pages (funciona, despliegue
+  de 11 MB) o Supabase Storage (ya usado en el panel, 1 GB gratis).
+- **Images** (Worker `amelies-fotos`): funciona sin dominio propio.
+  Foto de ejemplo: 47 KB original, 14 KB en AVIF a 400 px, 17 KB en
+  WebP a 400 px, 27 KB en AVIF a 1000 px.
+- **Tarjetas de marca** (Worker `amelies-tarjetas`, Browser Run):
+  genera la tarjeta 1200x630 en segundos. Ejemplo con la pareja de
+  pingüinos verificado visualmente.
+- **Vectorize** (Worker `amelies-buscar`, índice `amelies-piezas`,
+  modelo bge-m3 multilingüe): 101 piezas indexadas. Búsquedas de
+  prueba: «algo tierno para un bebé» devolvió zanahoria, My Melody,
+  diente, Kodama y Appa (faltaron los patucos, a mejorar con
+  etiquetas); «para regalar a mi novia» devolvió la pareja de
+  pingüinos segunda; «un peluchito» devolvió Pochita primero;
+  «para Halloween» devolvió caballero, Haunter y Demogorgon;
+  «flores para mi mamá» devolvió maceta de tulipanes y bouquet.
+  El español funciona razonablemente; falta afinar textos/etiquetas.
+- **Cron**: añadido al Worker de telemetría, diario 11:17 UTC, toca
+  Supabase para que no se pause. GitHub Actions queda de respaldo.
+- Nada de esto está conectado a la web real. Pasa a producción solo
+  lo que Alain apruebe, pieza por pieza.
