@@ -25,7 +25,7 @@ jobs:
           SUPA_URL: https://cjquipvwiccvimfyujxw.supabase.co
           SUPA_CLAVE_PUBLICA: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k
         run: |
-          codigo=$(curl -s -o /tmp/respuesta.json -w "%{http_code}" \
+          codigo=$(curl -s --connect-timeout 10 --max-time 30 -o /tmp/respuesta.json -w "%{http_code}" \
             -H "apikey: $SUPA_CLAVE_PUBLICA" \
             -H "Authorization: Bearer $SUPA_CLAVE_PUBLICA" \
             "$SUPA_URL/rest/v1/perfiles?select=id&limit=1")

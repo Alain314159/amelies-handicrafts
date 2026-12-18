@@ -4,25 +4,59 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aretes · azul mar · Amélie's Handicrafts 🧶</title>
-<meta name="description" content="Pétalos en azul cielo suave sobre su tarjeta kraft, en una lámina de sirenas, conchas y atardeceres de playa: la brisa del mar convertida en arete.">
+<meta name="description" content="Aretes de flor con pétalos en azul cielo suave, tejidos a mano: ligeros, frescos y con aire de mar para los días claros.">
 <meta property="og:title" content="Aretes · azul mar · Amélie's Handicrafts 🧶">
-<meta property="og:description" content="Pétalos en azul cielo suave sobre su tarjeta kraft, en una lámina de sirenas, conchas y atardeceres de playa: la brisa del mar convertida en arete.">
+<meta property="og:description" content="Aretes de flor con pétalos en azul cielo suave, tejidos a mano: ligeros, frescos y con aire de mar para los días claros.">
 <meta property="og:type" content="product">
 <meta property="og:url" content="https://amelies-handicrafts.pages.dev/pieza/aretes-azul">
 <meta property="og:image" content="https://amelies-tarjetas.tienda-ul5r2q.workers.dev/tarjeta?nombre=Aretes%20%C2%B7%20azul%20mar&foto=https%3A%2F%2Famelies-handicrafts.pages.dev%2Ffotos%2Faretes%2Faretes-azul.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://amelies-handicrafts.pages.dev/pieza/aretes-azul">
-<meta http-equiv="refresh" content="0; url=/?pieza=aretes-azul">
-<style>body{font-family:system-ui,sans-serif;text-align:center;padding:3rem 1rem;color:#5b3a46} a{color:#c24e74}</style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Aretes · azul mar", "description": "Aretes de flor con pétalos en azul cielo suave, tejidos a mano: ligeros, frescos y con aire de mar para los días claros.", "image": "https://amelies-handicrafts.pages.dev/fotos/aretes/aretes-azul.jpg", "category": "Aretes", "url": "https://amelies-handicrafts.pages.dev/pieza/aretes-azul", "brand": {"@type": "Brand", "name": "Amélie's Handicrafts"}}</script>
+<style>
+  body{font-family:system-ui,sans-serif;background:#fff8f3;color:#4a2c35;margin:0;padding:24px 18px;line-height:1.6}
+  main{max-width:640px;margin:0 auto}
+  h1{color:#c24e74;font-size:1.6rem;margin:.2em 0}
+  a{color:#c24e74}
+  img.foto{width:100%;height:auto;border-radius:16px;display:block}
+  .categoria{color:#8a5a6b;margin:0}
+  .acciones a{display:inline-block;margin:.4em .6em .4em 0;padding:.6em 1.1em;border-radius:999px;background:#c24e74;color:#fff;text-decoration:none;font-weight:600}
+  .acciones a.secundario{background:#fff;color:#c24e74;border:2px solid #c24e74}
+  ul.relacionadas{padding-left:1.2em}
+</style>
 </head>
 <body>
-<p>Aretes · azul mar · Amélie's Handicrafts</p>
-<p><a href="/?pieza=aretes-azul">Ver esta pieza en el catálogo</a></p>
+<main>
+  <p><a href="/">← Amélie's Handicrafts · catálogo</a></p>
+  <p class="categoria">Aretes</p>
+  <h1>Aretes · azul mar</h1>
+  <img class="foto" src="https://amelies-handicrafts.pages.dev/fotos/aretes/aretes-azul.jpg" alt="Aretes · azul mar, tejido a mano a crochet">
+
+  <p>Aretes de flor con pétalos en azul cielo suave, tejidos a mano: ligeros, frescos y con aire de mar para los días claros.</p>
+  <p>El precio se confirma por chat. La recogida es en el parque Calixto García, en Holguín, acordada por WhatsApp.</p>
+  <p class="acciones">
+    <a href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20me%20interesa%20%2AAretes%20%C2%B7%20azul%20mar%2A%20%28Aretes%29.%20%C2%BFMe%20dices%20el%20precio%3F%0Ahttps%3A//amelies-handicrafts.pages.dev/pieza/aretes-azul">Preguntar el precio por WhatsApp</a>
+    <a class="secundario" id="ver-catalogo" href="/?pieza=aretes-azul">Ver esta pieza en el catálogo</a>
+  </p>
+  <h2>Más de Aretes</h2>
+  <ul class="relacionadas">
+    <li><a href="/pieza/aretes-amarillo">Aretes · girasol</a></li>
+    <li><a href="/pieza/aretes-margarita">Aretes · margarita</a></li>
+    <li><a href="/pieza/aretes-marron">Aretes · canela</a></li>
+    <li><a href="/pieza/aretes-morado-oscuro">Aretes · ciruela</a></li>
+    <li><a href="/pieza/aretes-morado">Aretes · lavanda</a></li>
+    <li><a href="/pieza/aretes-rojo">Aretes · carmesí</a></li>
+  </ul>
+</main>
 <script>
-  // llevar al catálogo con la pieza abierta, conservando el origen
-  // (?utm_source=facebook y demás) para saber de dónde vino la visita
-  var extra = window.location.search ? "&" + window.location.search.slice(1) : "";
-  window.location.replace("/?pieza=aretes-azul" + extra);
+  // conservar el origen (?utm_source=facebook y demás) al pasar al
+  // catálogo, para saber de dónde vino la visita; sin redirección
+  // automática: esta página es la de la pieza, con su contenido.
+  if (window.location.search) {
+    var enlace = document.getElementById("ver-catalogo");
+    enlace.href += "&" + window.location.search.slice(1);
+  }
 </script>
 </body>
 </html>

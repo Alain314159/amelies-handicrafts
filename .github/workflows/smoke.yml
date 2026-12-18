@@ -1,0 +1,76 @@
+name: Smoke del sitio publicado
+
+# Comprobación diaria mínima del sitio vivo: portada, datos, robots,
+# sitemap, favicon, una pieza, que una dirección inventada dé 404 de
+# verdad y que el Worker de fotos responda una imagen. Si algo se
+# rompe en un despliegue, esta tarea se pone en rojo al día siguiente
+# como tarde. No modifica nada.
+on:
+  schedule:
+    - cron: "43 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Comprobar el sitio vivo
+        env:
+          SITIO: https://amelies-handicrafts.pages.dev
+        run: |
+          fallos=0
+          comprobar() {
+            # $1 nombre, $2 url, $3 código esperado, $4 texto que debe contener (opcional)
+            # Con timeout: sin él, un servidor colgado dejaba la tarea
+            # esperando hasta el límite de GitHub (6 h) sin avisar.
+            codigo=$(curl -sS --connect-timeout 10 --max-time 30 -o /tmp/cuerpo -w "%{http_code}" "$2") || codigo="000"
+            if [ "$codigo" != "$3" ]; then
+              echo "FALLO $1: HTTP $codigo, esperado $3 ($2)"
+              fallos=$((fallos + 1)); return
+            fi
+            if [ -n "$4" ] && ! grep -q "$4" /tmp/cuerpo; then
+              echo "FALLO $1: la respuesta no contiene «$4» ($2)"
+              fallos=$((fallos + 1)); return
+            fi
+            echo "OK $1: HTTP $codigo"
+          }
+
+          comprobar "portada"    "$SITIO/"                    200 "Amélie"
+          comprobar "datos"      "$SITIO/datos.json"          200 '"total"'
+          comprobar "robots"     "$SITIO/robots.txt"          200 "Sitemap:"
+          comprobar "sitemap"    "$SITIO/sitemap.xml"         200 "/pieza/"
+          comprobar "favicon"    "$SITIO/favicon.svg"         200 "<svg"
+          comprobar "pieza"      "$SITIO/pieza/appa"          200 "og:title"
+          comprobar "404 real"   "$SITIO/no-existe-smoke-xyz" 404 ""
+          # El espejo de GitHub Pages solo debe redirigir (#90): si el
+          # sitio entero vuelve a vivir allí, esta comprobación cae.
+          comprobar "redirección GH" "https://alain314159.github.io/amelies-handicrafts/" 200 "nos mudamos"
+
+          foto="https://amelies-fotos.tienda-ul5r2q.workers.dev/foto?w=400&src=https%3A%2F%2Fcjquipvwiccvimfyujxw.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fcatalogo%2Ffotos%2Famigurumis%2Fappa.jpg"
+          tipo=$(curl -sS --connect-timeout 10 --max-time 30 -o /dev/null -w "%{http_code} %{content_type}" "$foto") || tipo="000"
+          case "$tipo" in
+            "200 image/"*) echo "OK worker de fotos: $tipo" ;;
+            *) echo "FALLO worker de fotos: $tipo"; fallos=$((fallos + 1)) ;;
+          esac
+          # ACAO: el service worker pide las fotos en modo cors para
+          # poder ver el status y no cachear un 404/502 opaco como
+          # foto (#77/#78/#79); si el Worker deja de mandar
+          # Access-Control-Allow-Origin, esa vía se rompe en silencio.
+          acao=$(curl -sS --connect-timeout 10 --max-time 30 -o /dev/null -D - \
+            -H "Origin: $SITIO" "$foto" | grep -i "^access-control-allow-origin:" || true)
+          if [ -n "$acao" ]; then
+            echo "OK ACAO worker de fotos: $acao"
+          else
+            echo "FALLO ACAO worker de fotos: sin Access-Control-Allow-Origin"
+            fallos=$((fallos + 1))
+          fi
+
+          if [ "$fallos" != "0" ]; then
+            echo "$fallos comprobaciones fallaron: revisar el último despliegue."
+            exit 1
+          fi
+          echo "Sitio vivo correcto."

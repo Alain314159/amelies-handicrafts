@@ -1,5 +1,14 @@
 name: Publicar portafolio
 
+# Tres trabajos en serie:
+#   1. verificar   — puerta de CI: sintaxis, JSON y catálogo al día.
+#   2. construir   — dist de Cloudflare por lista blanca (allowlist),
+#                    con robots/sitemap/favicon/404/_headers dentro y
+#                    sin contenido.json. Se sube como artefacto y, si
+#                    están los secretos de Cloudflare, se despliega.
+#   3. publicar-gh — la copia de GitHub Pages SOLO redirige a
+#                    Cloudflare conservando ruta y parámetros; ya no
+#                    publica el sitio entero ni las fotos.
 on:
   push:
     branches: [ main ]
@@ -7,37 +16,250 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
 
 jobs:
-  publicar:
+  verificar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
 
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Sintaxis de los JS y de los Workers
+        run: |
+          node --check app.js
+          node --check sw.js
+          for w in herramientas/workers/*.js; do
+            echo "node --check $w"
+            node --check "$w"
+          done
+
+      - name: Sintaxis del JS en línea de las páginas
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys
+          fallos = 0
+          for pagina in ("index.html", "panel.html", "privacidad.html", "estadisticas.html"):
+              html = pathlib.Path(pagina).read_text(encoding="utf-8")
+              bloques = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>(.*?)</script>",
+                                   html, re.S | re.I)
+              for i, codigo in enumerate(bloques):
+                  if not codigo.strip():
+                      continue
+                  ruta = pathlib.Path("/tmp/inline-%s-%d.js" % (pagina, i))
+                  ruta.write_text(codigo, encoding="utf-8")
+                  r = subprocess.run(["node", "--check", str(ruta)],
+                                     capture_output=True, text=True)
+                  if r.returncode != 0:
+                      fallos += 1
+                      print("ERROR de sintaxis en %s, bloque %d:\n%s" % (pagina, i, r.stderr))
+              print("%s: %d bloques en línea revisados" % (pagina, len(bloques)))
+          sys.exit(1 if fallos else 0)
+          PY
+
+      - name: JSON válido y sitemap completo
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          datos = json.load(open("datos.json", encoding="utf-8"))
+          json.load(open("contenido.json", encoding="utf-8"))
+          sitemap = pathlib.Path("sitemap.xml").read_text(encoding="utf-8")
+          urls = sitemap.count("<url>")
+          esperadas = datos["total"] + 2  # portada + /privacidad + piezas
+          print("datos.json: %d piezas · sitemap: %d URL (esperadas %d)"
+                % (datos["total"], urls, esperadas))
+          if urls != esperadas:
+              print("ERROR: el sitemap no está al día; corre herramientas/generar.py")
+              sys.exit(1)
+          robots = pathlib.Path("robots.txt").read_text(encoding="utf-8")
+          if "Sitemap: https://amelies-handicrafts.pages.dev/sitemap.xml" not in robots:
+              print("ERROR: robots.txt no anuncia el sitemap")
+              sys.exit(1)
+          PY
+
+      - name: Generar en seco y exigir que el repo esté al día
+        run: |
+          rm -rf /tmp/check && mkdir -p /tmp/check
+          tar --exclude=.git --exclude=_dist --exclude=_sitio -cf - . | tar -xf - -C /tmp/check
+          (cd /tmp/check && python3 herramientas/generar.py)
+          fallo=0
+          diff -q datos.json /tmp/check/datos.json || fallo=1
+          diff -q sitemap.xml /tmp/check/sitemap.xml || fallo=1
+          diff -qr pieza /tmp/check/pieza || fallo=1
+          if [ "$fallo" != "0" ]; then
+            echo "ERROR: datos.json, sitemap.xml o pieza/ no coinciden con"
+            echo "contenido.json y fotos/. Corre: python3 herramientas/generar.py"
+            echo "y sube el resultado antes de publicar."
+            exit 1
+          fi
+          echo "Catálogo generado al día."
+
+      # Puerta completa (#91): buscador, XSS, enlaces y contraste,
+      # además de la sintaxis/JSON/generar de arriba. Si sale roja,
+      # no se construye ni se publica nada.
+      - name: Puerta de verificación completa
+        run: node herramientas/verificar/verificar.mjs
+
+      - name: Huellas de los Workers versionados
+        run: |
+          echo "Workers en el repo (comparar con lo desplegado en Cloudflare):"
+          sha256sum herramientas/workers/*.js | tee -a "$GITHUB_STEP_SUMMARY"
+
+  construir:
+    needs: verificar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Armar el dist de Cloudflare por lista blanca
+        run: |
+          mkdir -p _dist
+          # Lista blanca: solo lo que el sitio sirve. contenido.json,
+          # herramientas/, docs/ y el resto del repo quedan fuera.
+          cp index.html estilos.css app.js datos.json logo.jpg favicon.svg \
+             sitemap.xml robots.txt sw.js panel.html privacidad.html \
+             estadisticas.html _dist/
+          cp -r fotos pieza _dist/
+
+          # 404 real: sin esto, Cloudflare devuelve el index con 200
+          # para cualquier dirección inventada (soft-404).
+          cat > _dist/404.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <meta name="robots" content="noindex">
+          <title>Esta página no está · Amélie's Handicrafts</title>
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+          <style>body{font-family:system-ui,sans-serif;background:#fff8f3;color:#4a2c35;text-align:center;padding:3rem 1rem;line-height:1.6} a{color:#c24e74}</style>
+          </head>
+          <body>
+          <h1>Esta página no está</h1>
+          <p>Puede que la pieza ya no esté o que el enlace esté mal escrito.</p>
+          <p><a href="/">Ver el catálogo completo</a></p>
+          </body>
+          </html>
+          HTML
+
+          # Cabeceras: fotos y logo con caché larga (el service worker
+          # revalida por su cuenta), sw.js siempre revalidado para que
+          # las versiones nuevas lleguen, y básicos de seguridad.
+          cat > _dist/_headers <<'HEADERS'
+          /fotos/*
+            Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+          /logo.jpg
+            Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+          /favicon.svg
+            Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+          /sw.js
+            Cache-Control: no-cache
+          /*
+            X-Content-Type-Options: nosniff
+            Referrer-Policy: strict-origin-when-cross-origin
+            X-Frame-Options: SAMEORIGIN
+          HEADERS
+
+      - name: Comprobar el dist
+        run: |
+          for f in index.html datos.json robots.txt sitemap.xml favicon.svg 404.html _headers sw.js; do
+            test -f "_dist/$f" || { echo "ERROR: falta _dist/$f"; exit 1; }
+          done
+          test ! -e _dist/contenido.json || { echo "ERROR: contenido.json no debe publicarse"; exit 1; }
+          grep -q "Sitemap:" _dist/robots.txt
+          piezas=$(ls _dist/pieza/*.html | wc -l)
+          urls=$(grep -c "<url>" _dist/sitemap.xml)
+          echo "dist listo: $piezas páginas de pieza, $urls URL en el sitemap"
+          test "$urls" -eq $((piezas + 2))
+
+      - name: Subir el dist como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-cloudflare
+          path: _dist
+          include-hidden-files: true
+
+      # Despliegue a Cloudflare solo si Alain configura los secretos
+      # CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID en GitHub; sin
+      # ellos este paso se salta y el dist queda como artefacto para
+      # subirlo a mano. Nunca falla por falta de secretos.
+      - name: Desplegar en Cloudflare Pages (si hay secretos)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Sin secretos de Cloudflare: no se despliega."
+            echo "El dist quedó en el artefacto dist-cloudflare para subirlo a mano,"
+            echo "o configura CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID para automatizarlo."
+            exit 0
+          fi
+          npx --yes wrangler@4 pages deploy _dist --project-name=amelies-handicrafts
+
+  publicar-gh:
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: "pages"
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
       - name: Preparar GitHub Pages
-        id: paginas
         uses: actions/configure-pages@v5
 
-      - name: Regenerar catálogo y armar el sitio
+      # Solo la redirección: nada del sitio ni de las fotos vive ya en
+      # GitHub. La redirección quita el prefijo del repo
+      # (/amelies-handicrafts, que en Cloudflare no existe y daría 404)
+      # y conserva el resto de la ruta, parámetros y ancla, así
+      # /amelies-handicrafts/pieza/appa.html y
+      # /amelies-handicrafts/?pieza=appa llegan a su pieza en
+      # Cloudflare y /panel.html deja de estar vivo aquí.
+      - name: Armar solo la redirección
         run: |
           mkdir -p _sitio
-          cp index.html estilos.css app.js logo.jpg favicon.svg sitemap.xml robots.txt sw.js estadisticas.html panel.html privacidad.html _sitio/
-          python3 herramientas/generar.py _sitio/datos.json
-          cp -r fotos _sitio/fotos
-          cp -r pieza _sitio/pieza
-          # La copia de GitHub solo redirige: la principal es Cloudflare
-          cp herramientas/redirigir.html _sitio/index.html
-          cp herramientas/redirigir.html _sitio/404.html
+          cat > _sitio/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Amélie's Handicrafts · nos mudamos</title>
+          <link rel="canonical" href="https://amelies-handicrafts.pages.dev/">
+          <style>body{font-family:system-ui,sans-serif;text-align:center;padding:3rem 1rem;color:#5b3a46} a{color:#c24e74}</style>
+          </head>
+          <body>
+          <p>Amélie's Handicrafts se mudó a su nueva dirección…</p>
+          <p><a href="https://amelies-handicrafts.pages.dev/">Ir a amelies-handicrafts.pages.dev</a></p>
+          <script>
+            if (navigator.serviceWorker) {
+              navigator.serviceWorker.getRegistrations().then(function (rs) {
+                rs.forEach(function (r) { r.unregister(); });
+              });
+            }
+            var ruta = window.location.pathname
+              .replace(/^\/amelies-handicrafts(?=\/|$)/, "")
+              .replace(/\.html$/, "");
+            var destino = "https://amelies-handicrafts.pages.dev"
+              + (ruta || "/")
+              + window.location.search + window.location.hash;
+            window.location.replace(destino);
+          </script>
+          </body>
+          </html>
+          HTML
+          cp _sitio/index.html _sitio/404.html
+          ls -la _sitio
 
       - name: Subir artefacto
         uses: actions/upload-pages-artifact@v3

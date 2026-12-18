@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /panel
+Disallow: /panel.html
+Disallow: /estadisticas.html
 
 Sitemap: https://amelies-handicrafts.pages.dev/sitemap.xml

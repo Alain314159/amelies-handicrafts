@@ -4,25 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bolsita manzana · Amélie's Handicrafts 🧶</title>
-<meta name="description" content="Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Temática de frutillas, tejida a mano.">
+<meta name="description" content="Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Tejida a mano.">
 <meta property="og:title" content="Bolsita manzana · Amélie's Handicrafts 🧶">
-<meta property="og:description" content="Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Temática de frutillas, tejida a mano.">
+<meta property="og:description" content="Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Tejida a mano.">
 <meta property="og:type" content="product">
 <meta property="og:url" content="https://amelies-handicrafts.pages.dev/pieza/bolsita-manzana">
 <meta property="og:image" content="https://amelies-tarjetas.tienda-ul5r2q.workers.dev/tarjeta?nombre=Bolsita%20manzana&foto=https%3A%2F%2Famelies-handicrafts.pages.dev%2Ffotos%2Fbolsos%2Fbolsita-manzana.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://amelies-handicrafts.pages.dev/pieza/bolsita-manzana">
-<meta http-equiv="refresh" content="0; url=/?pieza=bolsita-manzana">
-<style>body{font-family:system-ui,sans-serif;text-align:center;padding:3rem 1rem;color:#5b3a46} a{color:#c24e74}</style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Bolsita manzana", "description": "Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Tejida a mano.", "image": "https://amelies-handicrafts.pages.dev/fotos/bolsos/bolsita-manzana.jpg", "category": "Bolsos", "url": "https://amelies-handicrafts.pages.dev/pieza/bolsita-manzana", "brand": {"@type": "Brand", "name": "Amélie's Handicrafts"}}</script>
+<style>
+  body{font-family:system-ui,sans-serif;background:#fff8f3;color:#4a2c35;margin:0;padding:24px 18px;line-height:1.6}
+  main{max-width:640px;margin:0 auto}
+  h1{color:#c24e74;font-size:1.6rem;margin:.2em 0}
+  a{color:#c24e74}
+  img.foto{width:100%;height:auto;border-radius:16px;display:block}
+  .categoria{color:#8a5a6b;margin:0}
+  .acciones a{display:inline-block;margin:.4em .6em .4em 0;padding:.6em 1.1em;border-radius:999px;background:#c24e74;color:#fff;text-decoration:none;font-weight:600}
+  .acciones a.secundario{background:#fff;color:#c24e74;border:2px solid #c24e74}
+  ul.relacionadas{padding-left:1.2em}
+</style>
 </head>
 <body>
-<p>Bolsita manzana · Amélie's Handicrafts</p>
-<p><a href="/?pieza=bolsita-manzana">Ver esta pieza en el catálogo</a></p>
+<main>
+  <p><a href="/">← Amélie's Handicrafts · catálogo</a></p>
+  <p class="categoria">Bolsos</p>
+  <h1>Bolsita manzana</h1>
+  <img class="foto" src="https://amelies-handicrafts.pages.dev/fotos/bolsos/bolsita-manzana.jpg" alt="Bolsita manzana, tejido a mano a crochet">
+
+  <p>Bolsita redonda en forma de manzana, con su hojita verde y cierre de velcro: para tus esenciales, el labial y los audífonos. Tejida a mano.</p>
+  <p>El precio se confirma por chat. La recogida es en el parque Calixto García, en Holguín, acordada por WhatsApp.</p>
+  <p class="acciones">
+    <a href="https://wa.me/5356819009?text=Hola%20Am%C3%A9lie%2C%20me%20interesa%20%2ABolsita%20manzana%2A%20%28Bolsos%29.%20%C2%BFMe%20dices%20el%20precio%3F%0Ahttps%3A//amelies-handicrafts.pages.dev/pieza/bolsita-manzana">Preguntar el precio por WhatsApp</a>
+    <a class="secundario" id="ver-catalogo" href="/?pieza=bolsita-manzana">Ver esta pieza en el catálogo</a>
+  </p>
+  <h2>Más de Bolsos</h2>
+  <ul class="relacionadas">
+    <li><a href="/pieza/bolsa-naranja">Bolso naranja</a></li>
+    <li><a href="/pieza/pokebolsa">Pokebolsa</a></li>
+    <li><a href="/pieza/bolsita-uva">Bolsita uva</a></li>
+    <li><a href="/pieza/bolsita-fresa">Bolsita fresa · Hello Kitty</a></li>
+  </ul>
+</main>
 <script>
-  // llevar al catálogo con la pieza abierta, conservando el origen
-  // (?utm_source=facebook y demás) para saber de dónde vino la visita
-  var extra = window.location.search ? "&" + window.location.search.slice(1) : "";
-  window.location.replace("/?pieza=bolsita-manzana" + extra);
+  // conservar el origen (?utm_source=facebook y demás) al pasar al
+  // catálogo, para saber de dónde vino la visita; sin redirección
+  // automática: esta página es la de la pieza, con su contenido.
+  if (window.location.search) {
+    var enlace = document.getElementById("ver-catalogo");
+    enlace.href += "&" + window.location.search.slice(1);
+  }
 </script>
 </body>
 </html>

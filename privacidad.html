@@ -4,34 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacidad · Amélie's Handicrafts</title>
-<meta name="description" content="Qué datos guarda Amélie's Handicrafts cuando entras con tu cuenta de Google, para qué se usan y cómo pedir que se borren.">
+<meta name="description" content="Qué datos guarda Amélie's Handicrafts: cuenta de Google, comentarios, me gusta y estadísticas de uso, para qué se usan y cómo pedir que se borren.">
+<link rel="canonical" href="https://amelies-handicrafts.pages.dev/privacidad">
 <link rel="icon" href="logo.jpg?v=2" type="image/jpeg">
 <link rel="apple-touch-icon" href="logo.jpg?v=2">
 <style>
   body{font-family:system-ui,sans-serif;background:#fff8f3;color:#4a2c35;margin:0;padding:24px 18px;line-height:1.6}
   main{max-width:640px;margin:0 auto}
-  h1{color:#c24e74;font-size:1.6rem}
-  h2{color:#c24e74;font-size:1.1rem;margin-top:1.6em}
-  a{color:#c24e74}
+  h1{color:#a62b52;font-size:1.6rem}
+  h2{color:#a62b52;font-size:1.1rem;margin-top:1.6em}
+  a{color:#a62b52}
+  a:focus-visible{outline:3px solid #a62b52;outline-offset:2px}
+  li{margin:.25em 0}
 </style>
 </head>
 <body>
 <main>
   <h1>Privacidad</h1>
-  <p>Amélie's Handicrafts es un taller de crochet hecho a mano en Holguín, Cuba. Esta página explica qué datos se guardan cuando usas la web y para qué.</p>
+  <p>Amélie's Handicrafts es un taller de crochet hecho a mano en Holguín, Cuba. Esta página explica, sin rodeos, qué datos se guardan cuando usas la web, para qué y cómo pedir que se borren.</p>
 
-  <h2>Entrar con Google</h2>
-  <p>Para dar me gusta y comentar puedes entrar con tu cuenta de Google. Al hacerlo, Google nos comparte tu correo electrónico y un identificador de cuenta. No recibimos ni guardamos tu contraseña de Google.</p>
-  <p>Con eso guardamos: tu correo, el nombre de usuario que eliges la primera vez, tus me gusta y tus comentarios. Tu correo no se muestra en la web ni se comparte con nadie; lo que se ve en público es tu nombre de usuario y tus comentarios.</p>
+  <h2>Entrar con Google (solo si quieres comentar o dar me gusta)</h2>
+  <p>La cuenta es opcional y solo se entra con Google: no hay registro con correo y contraseña. Al entrar, Google nos comparte tu correo electrónico y un identificador de cuenta. No recibimos ni guardamos tu contraseña de Google.</p>
+  <p>Con eso guardamos:</p>
+  <ul>
+    <li>tu correo electrónico y el identificador de tu cuenta de Google;</li>
+    <li>el nombre de usuario que eliges la primera vez (es único y queda atado a tu correo);</li>
+    <li>tus comentarios, tus respuestas y tus me gusta, con la pieza o el evento al que pertenecen;</li>
+    <li>si la tienes, la insignia de la marca junto a tu nombre.</li>
+  </ul>
+  <p>Tu correo no se muestra en la web; lo que se ve en público es tu nombre de usuario, tus comentarios y los conteos de me gusta. Para que sigas con la sesión abierta, tu navegador guarda los datos de sesión en su almacenamiento local (clave <code>amelies-sesion</code>); al cerrar sesión se borran de ese navegador.</p>
+  <p>Estos datos solo sirven para que la cuenta funcione: saber quién comenta, evitar cuentas repetidas y moderar comentarios. No vendemos datos, no enviamos publicidad por correo y no los usamos para otra cosa.</p>
 
-  <h2>Para qué se usan</h2>
-  <p>Solo para que la cuenta funcione: saber quién comenta, evitar cuentas repetidas y moderar comentarios. No vendemos datos, no enviamos publicidad por correo y no usamos tus datos para otra cosa.</p>
+  <h2>Estadísticas de uso (también sin cuenta)</h2>
+  <p>Para saber qué piezas interesan y qué funciona, la web envía eventos de uso a nuestro servidor de estadísticas. No es un conteo totalmente anónimo: cada evento lleva un código de navegador, así que hay que contarlo tal cual es.</p>
+  <p>Cada evento guarda:</p>
+  <ul>
+    <li>un identificador aleatorio de tu navegador (un código UUID guardado en el almacenamiento local, clave <code>amelies-vid</code>). No es tu nombre ni tu cuenta, pero se mantiene entre visitas hasta que borras los datos del sitio en tu navegador; entonces se genera uno nuevo;</li>
+    <li>qué pasó: pieza vista o abierta, filtro usado, búsqueda, toque en WhatsApp, grupo, Instagram, compartir, comentar, dar me gusta, entrar con Google o hasta dónde bajaste en la página (en tramos: 25, 50, 75 o 100 %);</li>
+    <li>la pieza y la categoría relacionadas, o el botón tocado, según el evento;</li>
+    <li>si buscas en el catálogo, solo que hubo una búsqueda: la palabra que escribiste llega al servidor con el evento pero se descarta y no se guarda;</li>
+    <li>la resolución exacta de tu pantalla llega al servidor con el evento, pero allí se convierte en un tramo (hasta 480, 481-768, 769-1024 o más de 1024) y la exacta se descarta: lo que se guarda es solo el tramo; el idioma de tu navegador recortado a dos letras (por ejemplo, «es»); y una etiqueta corta de tu dispositivo (sistema, modelo y navegador, según lo que tu teléfono declara al conectarse);</li>
+    <li>el origen de la visita: los parámetros de campaña del enlace si los trae; si no, una etiqueta del sitio del que vienes («facebook», «instagram» o «whatsapp» si vienes de ahí, y en los demás casos solo el dominio, por ejemplo google.com, nunca la dirección completa de la página anterior), o «directo» si no hay ninguno. El primer origen con campaña se guarda en tu navegador (clave <code>amelies-origen-primero</code>) para atribuir también tus visitas siguientes, hasta que borras los datos del sitio;</li>
+    <li>dos marcas en tu propio navegador para no contar dos veces: la lista de piezas ya contadas como vistas hoy (clave <code>amelies-vistas-</code> seguida de la fecha, en el almacenamiento local; las de días anteriores se borran solas) y una marca de entrada por visita (clave <code>amelies-entrada</code>, en el almacenamiento de sesión, que se borra al cerrar la pestaña);</li>
+    <li>la fecha y la hora del evento y un código corto derivado de tu dirección IP, para contar conexiones distintas y frenar abusos: la dirección IP real no se guarda.</li>
+  </ul>
+  <p>Esos eventos se usan solo para las estadísticas del taller: qué se mira, qué se pide y de dónde llega la gente. No se cruzan con tu correo ni se venden. El resumen de estadísticas que usa la web para marcar las piezas más pedidas solo muestra totales agregados: ningún desglose con menos de 5 casos se publica, y no incluye búsquedas ni resoluciones exactas.</p>
+  <p>Además, tu navegador puede guardar una copia de las páginas y las fotos de esta web (la caché del sitio) para que cargue rápido o sin conexión. Si no quieres el identificador ni el primer origen, borra los datos de este sitio en tu navegador: se eliminan el código, el origen guardado, la lista de vistas del día, la sesión y esa copia. Ten en cuenta que al volver a entrar se generará un código nuevo, y que los eventos ya enviados no se borran solos con eso.</p>
 
-  <h2>Visitas a la web</h2>
-  <p>Contamos visitas y toques de forma anónima y agregada (qué piezas se miran, cuántas personas preguntan por WhatsApp) para saber qué funciona. Esos conteos no te identifican.</p>
+  <h2>Quién procesa los datos</h2>
+  <p>La web se apoya en estos servicios, que procesan datos por nosotros:</p>
+  <ul>
+    <li><strong>Google</strong>: el inicio de sesión con tu cuenta y las fuentes tipográficas de la página.</li>
+    <li><strong>Supabase</strong>: la base de datos de cuentas, comentarios y me gusta, y el almacenamiento de las fotos del catálogo.</li>
+    <li><strong>Cloudflare</strong>: el alojamiento de la web, los servidores que reciben las estadísticas (guardadas en su base de datos D1) y sirven las fotos a medida, y su medidor de visitas (Web Analytics).</li>
+  </ul>
+  <p>Cuando tocas un enlace de WhatsApp, del grupo, de Instagram o de «Cómo llegar», sales de esta web y ya valen las reglas de ese servicio. El mensaje de WhatsApp lo envías tú desde tu número.</p>
+
+  <h2>Cuánto tiempo se guardan</h2>
+  <p>Tu cuenta, tus comentarios y tus me gusta se guardan mientras tengas la cuenta: si pides borrarla, se borran como se explica abajo. El identificador de estadísticas y el primer origen viven en tu navegador hasta que borras los datos del sitio. Los eventos de estadísticas ya enviados se conservan en el servidor para poder comparar periodos; todavía no hay un plazo fijo de borrado automático publicado.</p>
 
   <h2>Borrar tus datos</h2>
-  <p>Si quieres que borremos tu cuenta, tus comentarios y tus me gusta, escríbenos por WhatsApp al +53 56819009 desde el número que quieras y lo hacemos. También puedes borrar tus propios comentarios desde la web en cualquier momento.</p>
+  <p>Puedes borrar tus propios comentarios desde la web en cualquier momento.</p>
+  <p>Para borrar tu cuenta completa —perfil, comentarios y me gusta— escríbenos por WhatsApp al +53 56819009. Como la cuenta es de Google, un mensaje desde cualquier número no basta para demostrar que eres tú: antes de borrar nada te pediremos confirmar que la cuenta es tuya, por ejemplo entrando con esa misma cuenta de Google. Así nadie puede pedir que borren la cuenta de otra persona.</p>
+  <p>El borrado alcanza tu perfil, tus comentarios y tus me gusta. No borra los mensajes que ya hayas enviado por WhatsApp ni los eventos de estadísticas ya registrados, que no llevan tu correo.</p>
 
   <h2>Contacto</h2>
   <p>WhatsApp: <a href="https://wa.me/5356819009">+53 56819009</a>. La recogida de pedidos es en el parque Calixto García, en Holguín, acordada por chat.</p>

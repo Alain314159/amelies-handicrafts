@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amélie's Handicrafts · Panel del taller</title>
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cjquipvwiccvimfyujxw.supabase.co; connect-src 'self' https://cjquipvwiccvimfyujxw.supabase.co https://amelies-eventos.tienda-ul5r2q.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="logo.jpg?v=2" type="image/jpeg">
 <link rel="apple-touch-icon" href="logo.jpg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,9 +122,9 @@
   <!-- Entrada -->
   <div id="panel-login" hidden>
     <h2>Entra con tu cuenta del taller</h2>
-    <p class="nota">Entra con la cuenta de Google del taller, <b>alaincruz446@gmail.com</b>.</p>
+    <p class="nota">Entra con una cuenta de Google que tenga acceso al panel. Por seguridad, el panel pide entrar de nuevo cada pocas horas.</p>
     <p class="error" id="login-error" hidden></p>
-    <p><button class="btn-panel principal" id="login-google" type="button">Entrar con Google</button></p>
+    <p><button class="btn-panel principal" id="login-google" type="button">Entrar con Google</button> <button class="btn-panel" id="login-reintentar" type="button" hidden>Reintentar sin entrar de nuevo</button></p>
   </div>
   <p class="nota" id="panel-cargando">Cargando el panel…</p>
 
@@ -143,13 +144,16 @@
     <!-- Moderación -->
     <section class="panel-seccion" data-sec="moderacion">
     <h2 id="sec-moderacion">Comentarios</h2>
-    <p class="nota">Los comentarios se publican al momento. Si uno trae una palabra del filtro, queda <b>en revisión</b>: lo ve quien lo publicó, pero no el público, hasta que decidas. <b>Ocultar</b> hace lo mismo sin que la persona se entere; <b>Eliminar</b> lo borra para todos.</p>
+    <p class="nota">Los comentarios se publican al momento. Si uno trae una palabra del filtro, queda <b>en revisión</b>: lo ve quien lo publicó, pero no el público, hasta que decidas. <b>Ocultar</b> hace lo mismo sin que la persona se entere; <b>Eliminar</b> lo borra para todos, junto con sus respuestas.</p>
     <h3>En revisión <span id="mod-revision-n"></span></h3>
     <div id="mod-revision"></div>
+    <p><button class="btn-panel" id="mod-revision-mas" type="button" hidden>Cargar más en revisión</button></p>
     <h3>Ocultos <span id="mod-ocultos-n"></span></h3>
     <div id="mod-ocultos"></div>
-    <h3>Últimos publicados</h3>
+    <p><button class="btn-panel" id="mod-ocultos-mas" type="button" hidden>Cargar más ocultos</button></p>
+    <h3>Últimos publicados <span id="mod-publicos-n"></span></h3>
     <div id="mod-publicos"></div>
+    <p><button class="btn-panel" id="mod-publicos-mas" type="button" hidden>Cargar más publicados</button></p>
 
     </section>
 
@@ -164,6 +168,13 @@
       <label>Texto del botón de WhatsApp<input type="text" id="ev-cta-texto" maxlength="40" placeholder="Pedir mi cajita por WhatsApp"></label>
       <label>Mensaje que llega por WhatsApp <span class="ayuda">(si lo dejas vacío, se escribe solo con el título)</span><input type="text" id="ev-cta-mensaje" maxlength="200" placeholder="Hola Amélie, quiero una cajita sorpresa."></label>
       <label>Foto del evento <span class="ayuda">(opcional)</span><input type="file" id="ev-foto" accept="image/*"></label>
+      <label>Estado al guardar
+        <select id="ev-estado">
+          <option value="abierto">Abierto: se ve en la web y acepta comentarios</option>
+          <option value="cerrado">Cerrado: no acepta comentarios y queda en «Eventos anteriores»</option>
+        </select>
+      </label>
+      <p class="ayuda">Todavía no hay borrador invisible: un evento cerrado se sigue viendo en la web, solo que sin comentarios nuevos.</p>
       <img class="foto-previa" id="ev-foto-previa" alt="" hidden>
       <p class="error" id="ev-error" hidden></p>
       <p class="ok" id="ev-ok" hidden></p>
@@ -201,6 +212,8 @@
       <label id="prod-categoria-otra-caja" hidden>Nombre de la categoría nueva<input type="text" id="prod-categoria-otra" maxlength="40" placeholder="Ej.: Diademas"></label>
       <label>Descripción<textarea id="prod-descripcion" rows="3" maxlength="600" placeholder="Qué es, para quién, qué se puede personalizar…"></textarea></label>
       <label>Tamaño <span class="ayuda">(opcional, ej.: 8 cm de alto)</span><input type="text" id="prod-tamano" maxlength="60" placeholder="Ej.: 8 cm de alto"></label>
+      <label>Enlace de Instagram <span class="ayuda">(opcional, «Ver cómo se hizo»)</span><input type="url" id="prod-video" maxlength="300" placeholder="https://www.instagram.com/reel/…"></label>
+      <label>Texto de ese enlace <span class="ayuda">(opcional)</span><input type="text" id="prod-video-texto" maxlength="80" placeholder="▶ Ver cómo se hizo en Instagram"></label>
       <p class="error" id="prod-error" hidden></p>
       <p class="ok" id="prod-ok" hidden></p>
       <div class="acciones">
@@ -218,6 +231,7 @@
     <h2 id="sec-filtro">Filtro de palabras</h2>
     <p class="nota">Si un comentario trae una de estas palabras o frases, no sale al público hasta que lo apruebes en Comentarios. La persona que lo publicó sí lo ve, como si nada.</p>
     <div id="filtro-lista"></div>
+    <p class="error" id="filtro-error" hidden></p>
     <form id="form-filtro" class="fila-form">
       <input type="text" id="filtro-nueva" maxlength="60" placeholder="Palabra o frase a filtrar" aria-label="Palabra o frase a filtrar">
       <button class="btn-panel principal" type="submit">Añadir</button>
@@ -254,7 +268,7 @@
       <h2>Qué hacer</h2>
       <div id="que-hacer"></div>
       <h2>Embudo de venta</h2>
-      <p class="nota">Dispositivos distintos en cada paso y qué parte pasa al siguiente. El código de dispositivo existe desde el 4 de diciembre; los toques anteriores no cuentan en el embudo.</p>
+      <p class="nota">Dispositivos distintos en cada paso. WhatsApp y unirse al grupo son dos salidas en paralelo, no pasos uno tras otro: cada una se mide sobre los dispositivos que entraron. El código de dispositivo existe desde el 4 de diciembre; los toques anteriores no cuentan en el embudo.</p>
       <div id="embudo"></div>
       <h2>Piezas que venden o interesan</h2>
       <p class="nota">Conversión: toques de WhatsApp por cada 100 vistas.</p>
@@ -269,8 +283,8 @@
       <div id="origenes"></div>
       <h2>Tendencia por día (últimos 30 días)</h2>
       <div id="tendencia"></div>
-      <h2>Hora del día</h2>
-      <p class="nota">Actividad por hora de Cuba, para saber cuándo publicar.</p>
+      <h2>Parte del día</h2>
+      <p class="nota">Actividad por franjas de 6 horas de Cuba, para saber cuándo publicar. Las franjas con menos de 5 dispositivos no se muestran.</p>
       <div id="por-hora"></div>
       <h2>Piezas sin interés y Novedades</h2>
       <div id="sin-interes"></div>
@@ -285,7 +299,7 @@
       <div id="vistas"></div>
       <h2>Categorías que más se filtran</h2>
       <div id="filtros"></div>
-      <h2>Lo que buscan</h2>
+      <h2>Búsquedas</h2>
       <div id="busquedas"></div>
       <h2>Hasta dónde llegan</h2>
       <div id="scroll"></div>
@@ -316,12 +330,38 @@
   var SUPA = "https://cjquipvwiccvimfyujxw.supabase.co";
   var SUPA_CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k";
   var sesion = null;
-  var datos = { perfiles: [], comentarios: [], likes: [], eventos: [], productos: [], filtro: [], admins: [] };
+  var datos = { perfiles: [], comentarios: [], likes: [], eventos: [], productos: [], filtro: [], admins: [],
+    conteosComentarios: { revision: 0, oculto: 0, publico: 0, total: 0 }, emailDisponible: false };
+  var MOD_PAGINA = 50;
+  var PANEL_MS = 4 * 60 * 60 * 1000; /* caducidad corta del panel (#24) */
   var slugsCatalogo = {};
+  var categoriasCatalogo = {};
+  var promesaSlugs = null;
   var editandoEvento = null;
   var editandoProducto = null;
 
   function $(id) { return document.getElementById(id); }
+  function esc(t) {
+    return String(t === null || t === undefined ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function num(n) { var v = Number(n); return isFinite(v) ? v : 0; }
+  function panelVigente() {
+    try { return Number(localStorage.getItem("amelies-panel-hasta") || 0) > Date.now(); }
+    catch (e) { return false; }
+  }
+  function renovarPanel() {
+    try { localStorage.setItem("amelies-panel-hasta", String(Date.now() + PANEL_MS)); } catch (e) {}
+  }
+  function fetchConTimeout(url, opciones, ms) {
+    opciones = opciones || {};
+    var corte = ("AbortController" in window) ? new AbortController() : null;
+    var reloj = corte ? setTimeout(function () { corte.abort(); }, ms || 12000) : null;
+    if (corte) opciones.signal = corte.signal;
+    return fetch(url, opciones).then(function (r) { if (reloj) clearTimeout(reloj); return r; },
+      function (e) { if (reloj) clearTimeout(reloj); throw e; });
+  }
   function el(tag, clase, texto) {
     var e = document.createElement(tag);
     if (clase) e.className = clase;
@@ -335,7 +375,10 @@
       "Authorization": "Bearer " + (sesion ? sesion.token : SUPA_CLAVE),
       "Content-Type": "application/json"
     };
-    if (opciones.prefer) cab["Prefer"] = opciones.prefer;
+    var prefer = [];
+    if (opciones.prefer) prefer.push(opciones.prefer);
+    if (opciones.conteo) prefer.push("count=exact");
+    if (prefer.length) cab["Prefer"] = prefer.join(",");
     var corte = ("AbortController" in window) ? new AbortController() : null;
     var reloj = corte ? setTimeout(function () { corte.abort(); }, 12000) : null;
     return fetch(SUPA + ruta, {
@@ -348,16 +391,137 @@
       return r.text().then(function (t) {
         var d = null;
         try { d = t ? JSON.parse(t) : null; } catch (e) { /* sin json */ }
-        if (!r.ok) { var err = new Error("supabase " + r.status); err.datos = d; throw err; }
+        if (!r.ok) { var err = new Error("supabase " + r.status); err.estado = r.status; err.datos = d; throw err; }
+        if (opciones.conteo) {
+          var rango = r.headers.get("content-range") || "";
+          var total = parseInt(rango.split("/")[1], 10);
+          return { filas: d || [], total: isFinite(total) ? total : (d || []).length };
+        }
         return d;
       });
+    }).catch(function (err) {
+      /* token caducado con el panel abierto: renovar una vez y reintentar */
+      if (err && err.estado === 401 && sesion && sesion.refresh &&
+          !opciones._reintento && !opciones._sinRenovar) {
+        return refrescarSesion().then(function (ok) {
+          if (!ok) throw err;
+          var otra = {};
+          Object.keys(opciones).forEach(function (k) { otra[k] = opciones[k]; });
+          otra._reintento = true;
+          return supaFetch(ruta, otra);
+        });
+      }
+      throw err;
     });
+  }
+  /* Mutaciones que deben tocar filas: un no-op de RLS devuelve 204 y
+     parecia exito (#18/#30). Se pide la fila de vuelta y se exige. */
+  function exigirFilas(promesa) {
+    return promesa.then(function (filas) {
+      if (!filas || !filas.length) throw new Error("sin filas afectadas");
+      return filas;
+    });
+  }
+  function avisarFallo(que) {
+    return function (e) {
+      if (e && (e.cancelado || e.yaAvisado)) return;
+      window.alert("No se pudo " + que + ". Puede ser la conexion o que tu sesion caduco: " +
+        "toca «Actualizar datos» y comprueba el estado real antes de repetirlo.");
+    };
   }
   function guardarSesion() {
     try {
       if (sesion) localStorage.setItem("amelies-sesion", JSON.stringify(sesion));
       else localStorage.removeItem("amelies-sesion");
     } catch (e) { /* en memoria */ }
+  }
+  var renovacionTimer = null;
+  var renovando = null;
+  function programarRenovacion() {
+    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+    if (!sesion || !sesion.refresh) return;
+    /* renovar antes de que caduque el token (~1 h), no solo al cargar:
+       la caducidad de 4 h del panel es otra cosa y sigue vigente */
+    var espera = Math.max(5000, sesion.expira - Date.now() - 5 * 60 * 1000);
+    renovacionTimer = setTimeout(function () { refrescarSesion(); }, espera);
+  }
+  function sesionInvalida(err) {
+    if (!err) return false;
+    if (err.estado === 401) return true;
+    var d = err.datos || {};
+    return err.estado === 400 &&
+      (d.error === "invalid_grant" || d.error_code === "refresh_token_not_found" ||
+       /invalid_grant|refresh token/i.test(d.msg || d.error_description || ""));
+  }
+  function caducarSesionPanel() {
+    /* otra pestana pudo rotar el refresh mientras esta dormia: su
+       sesion guardada no se borra por el fallo de la vieja */
+    try {
+      var guardada = JSON.parse(localStorage.getItem("amelies-sesion") || "null");
+      if (guardada && sesion && guardada.refresh && guardada.refresh !== sesion.refresh) {
+        sesion = guardada; programarRenovacion(); return;
+      }
+    } catch (e) { /* se caduca la de memoria */ }
+    sesion = null;
+    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+    guardarSesion();
+    mostrarLogin("Tu sesion caduco. Vuelve a entrar con Google.");
+  }
+  function refrescarSesion() {
+    if (!sesion || !sesion.refresh) return Promise.resolve(false);
+    if (renovando) return renovando;
+    function hacer(reintento) {
+      try {
+        var guardada = JSON.parse(localStorage.getItem("amelies-sesion") || "null");
+        if (guardada && guardada.refresh && guardada.refresh !== sesion.refresh) {
+          /* adoptarla aunque su access ya caduco (pestana dormida):
+             renovar con el refresh nuevo, no con el rotado viejo */
+          sesion = guardada;
+          if (guardada.expira > Date.now()) {
+            programarRenovacion();
+            return Promise.resolve(true);
+          }
+        }
+      } catch (e) { /* se renueva con la de memoria */ }
+      var refreshUsado = sesion.refresh;
+      return supaFetch("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST", body: { refresh_token: sesion.refresh }, _sinRenovar: true
+      }).then(function (d) {
+        sesion.token = d.access_token || sesion.token;
+        sesion.refresh = d.refresh_token || sesion.refresh;
+        sesion.expira = Date.now() + (d.expires_in || 3600) * 1000;
+        if (d.user) {
+          if (!sesion.id) sesion.id = d.user.id;
+          if (d.user.email) sesion.correo = d.user.email.toLowerCase();
+        }
+        guardarSesion();
+        programarRenovacion();
+        return true;
+      }).catch(function (err) {
+        if (sesionInvalida(err)) {
+          /* rotacion en otra pestana durante la peticion: adoptar la
+             guardada y reintentar una vez antes de caducar nada */
+          try {
+            var nueva = JSON.parse(localStorage.getItem("amelies-sesion") || "null");
+            if (!reintento && nueva && nueva.refresh && nueva.refresh !== refreshUsado) {
+              sesion = nueva;
+              return hacer(true);
+            }
+          } catch (e) { /* caduca abajo */ }
+          caducarSesionPanel(); return false;
+        }
+        /* red o 5xx: la sesion guardada NO se borra; reintento en 1 min */
+        if (renovacionTimer) clearTimeout(renovacionTimer);
+        renovacionTimer = setTimeout(function () { refrescarSesion(); }, 60000);
+        return false;
+      });
+    }
+    var promesa = (navigator.locks && navigator.locks.request)
+      ? navigator.locks.request("amelies-renovar-sesion", function () { return hacer(false); })
+      : hacer();
+    renovando = promesa.then(function (ok) { renovando = null; return ok; },
+      function () { renovando = null; return false; });
+    return renovando;
   }
   function slugify(t) {
     return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -397,7 +561,7 @@
   function subirFoto(archivo, nombreBase) {
     return reducirFoto(archivo).then(function (blob) {
       var nombre = nombreBase + "-" + Date.now() + ".jpg";
-      return fetch(SUPA + "/storage/v1/object/catalogo/panel/" + nombre, {
+      return fetchConTimeout(SUPA + "/storage/v1/object/catalogo/panel/" + nombre, {
         method: "POST",
         headers: {
           "apikey": SUPA_CLAVE,
@@ -405,6 +569,19 @@
           "Content-Type": "image/jpeg"
         },
         body: blob
+      }, 60000).then(function (r) {
+        if (r.status === 401 && sesion && sesion.refresh) {
+          return refrescarSesion().then(function (ok) {
+            if (!ok) throw new Error("subida 401");
+            return fetchConTimeout(SUPA + "/storage/v1/object/catalogo/panel/" + nombre, {
+              method: "POST",
+              headers: { "apikey": SUPA_CLAVE, "Authorization": "Bearer " + sesion.token,
+                "Content-Type": "image/jpeg" },
+              body: blob
+            }, 60000);
+          });
+        }
+        return r;
       }).then(function (r) {
         if (!r.ok) throw new Error("subida " + r.status);
         return SUPA + "/storage/v1/object/public/catalogo/panel/" + nombre;
@@ -430,32 +607,55 @@
   }
 
   /* ----- entrada ----- */
-  function mostrarLogin(mensaje) {
+  function mostrarLogin(mensaje, reintentar) {
     $("panel-cargando").hidden = true;
     $("panel-contenido").hidden = true;
     $("panel-login").hidden = false;
-    if (mensaje) {
-      var e = $("login-error");
-      e.textContent = mensaje;
-      e.hidden = false;
-    }
+    var e = $("login-error");
+    e.textContent = mensaje || "";
+    e.hidden = !mensaje;
+    $("login-reintentar").hidden = !reintentar;
   }
   function comprobarAdmin() {
-    /* solo la cuenta del taller puede leer la lista del filtro */
-    return supaFetch("/rest/v1/palabras_filtro?select=palabra&limit=1")
-      .then(function (filas) { return !!(filas && filas.length); })
-      .catch(function () { return false; });
+    /* Contra la tabla admins por el correo de la sesión (como app.js),
+       NO contra palabras_filtro: vaciar el filtro no debe dejar fuera
+       a ningún admin (#13). Devuelve {admin} o {error}. */
+    var correo = sesion && sesion.correo;
+    var listo = correo ? Promise.resolve(correo)
+      : supaFetch("/auth/v1/user").then(function (u) {
+          sesion.correo = (u.email || "").toLowerCase();
+          if (!sesion.id) sesion.id = u.id;
+          guardarSesion();
+          return sesion.correo;
+        });
+    return listo.then(function (c) {
+      if (!c) return { admin: false };
+      return supaFetch("/rest/v1/admins?select=email&email=eq." + encodeURIComponent(c))
+        .then(function (filas) { return { admin: !!(filas && filas.length) }; });
+    }).catch(function () { return { error: true }; });
   }
   function entrar() {
-    return comprobarAdmin().then(function (esAdmin) {
-      if (!esAdmin) {
-        mostrarLogin("Esa cuenta no es la del taller. Entra con alaincruz446@gmail.com.");
+    if (!panelVigente()) {
+      mostrarLogin("Por seguridad, el panel pide entrar de nuevo con Google cada pocas horas. Tu sesión de la tienda no se cerró.");
+      return Promise.resolve();
+    }
+    return comprobarAdmin().then(function (r) {
+      if (r.error) {
+        /* red/timeout no es cuenta equivocada (#16): no se manda a
+           re-entrar ni se nombra ninguna cuenta concreta */
+        mostrarLogin("No se pudo comprobar el acceso por un problema de conexión. " +
+          "Tu sesión sigue guardada: reintenta cuando haya conexión.", true);
+        return;
+      }
+      if (!r.admin) {
+        mostrarLogin("Esa cuenta de Google no tiene acceso al panel. Entra con una cuenta que tenga acceso.");
         return;
       }
       $("panel-cargando").hidden = true;
       $("panel-login").hidden = true;
       $("panel-contenido").hidden = false;
       $("panel-usuario").textContent = "@" + (sesion.usuario || "");
+      programarRenovacion();
       cargarTodo();
       if (window.cargarEstadisticas) window.cargarEstadisticas();
     });
@@ -467,17 +667,24 @@
         token: p.get("access_token"),
         refresh: p.get("refresh_token") || "",
         expira: Date.now() + (parseInt(p.get("expires_in"), 10) || 3600) * 1000,
-        id: "", usuario: ""
+        id: "", usuario: "", correo: ""
       };
+      renovarPanel();
       history.replaceState(null, "", location.pathname + location.search);
       supaFetch("/auth/v1/user").then(function (u) {
         sesion.id = u.id;
+        sesion.correo = (u.email || "").toLowerCase();
         guardarSesion();
         return supaFetch("/rest/v1/perfiles?id=eq." + sesion.id + "&select=usuario");
       }).then(function (filas) {
         if (filas && filas[0]) { sesion.usuario = filas[0].usuario; guardarSesion(); }
         entrar();
-      }).catch(function () { sesion = null; guardarSesion(); mostrarLogin(); });
+      }).catch(function (e) {
+        if (sesionInvalida(e)) { sesion = null; guardarSesion();
+          mostrarLogin("Esa entrada con Google no valió. Prueba de nuevo."); }
+        else mostrarLogin("No se pudo terminar la entrada por un problema de conexión. " +
+          "Tu sesión sigue guardada: reintenta cuando haya conexión.", true);
+      });
     } else {
       try {
         var cruda = localStorage.getItem("amelies-sesion");
@@ -489,15 +696,11 @@
       else if (!sesion) mostrarLogin();
     };
     if (sesion && sesion.id && sesion.expira - Date.now() < 5 * 60 * 1000) {
-      supaFetch("/auth/v1/token?grant_type=refresh_token", {
-        method: "POST", body: { refresh_token: sesion.refresh }
-      }).then(function (d) {
-        sesion.token = d.access_token;
-        sesion.refresh = d.refresh_token;
-        sesion.expira = Date.now() + (d.expires_in || 3600) * 1000;
-        guardarSesion();
-        seguir();
-      }).catch(function () { sesion = null; guardarSesion(); seguir(); });
+      refrescarSesion().then(function (ok) {
+        if (ok || !sesion) seguir();
+        else mostrarLogin("No se pudo renovar la sesión por un problema de conexión. " +
+          "Sigue guardada: reintenta cuando haya conexión.", true);
+      });
     } else seguir();
 
     $("login-google").addEventListener("click", function () {
@@ -505,23 +708,58 @@
       location.href = SUPA + "/auth/v1/authorize?provider=google&redirect_to=" +
         encodeURIComponent(destino);
     });
+    $("login-reintentar").addEventListener("click", function () {
+      $("panel-login").hidden = true;
+      $("panel-cargando").hidden = false;
+      var listo = (sesion && sesion.refresh && sesion.expira - Date.now() < 5 * 60 * 1000)
+        ? refrescarSesion() : Promise.resolve(true);
+      listo.then(function () { if (sesion) entrar(); });
+    });
+    window.addEventListener("storage", function (ev) {
+      if (ev.key !== "amelies-sesion") return;
+      var nueva = null;
+      try { nueva = ev.newValue ? JSON.parse(ev.newValue) : null; } catch (e) {}
+      if (!nueva) {
+        if (sesion) { sesion = null;
+          if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+          mostrarLogin("La sesión se cerró en otra pestaña."); }
+        return;
+      }
+      if (!sesion || nueva.refresh !== sesion.refresh) {
+        sesion = nueva;
+        programarRenovacion();
+      }
+    });
+    window.addEventListener("online", function () {
+      if (sesion && sesion.expira - Date.now() < 5 * 60 * 1000) refrescarSesion();
+    });
     $("panel-salir").addEventListener("click", function () {
-      if (sesion) supaFetch("/auth/v1/logout", { method: "POST" }).catch(function () {});
+      if (sesion) supaFetch("/auth/v1/logout", { method: "POST", _sinRenovar: true }).catch(function () {});
       sesion = null;
+      if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
       guardarSesion();
+      try { localStorage.removeItem("amelies-panel-hasta"); } catch (e) {}
       mostrarLogin();
     });
+    setInterval(function () {
+      if (!$("panel-contenido").hidden && !panelVigente()) {
+        mostrarLogin("La sesión del panel caducó. Vuelve a entrar con Google; tu sesión de la tienda no se cerró.");
+      }
+    }, 60000);
     $("panel-actualizar").addEventListener("click", function () {
       cargarTodo();
       if (window.cargarEstadisticas) window.cargarEstadisticas();
     });
     atarFormularios();
     /* slugs ya usados por el catálogo fijo, para no repetir al crear piezas */
-    fetch("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
-      (cat.categorias || []).forEach(function (c) {
-        (c.fotos || []).forEach(function (f) { if (f.slug) slugsCatalogo[f.slug] = true; });
-      });
-    }).catch(function () {});
+    promesaSlugs = fetchConTimeout("datos.json", null, 12000)
+      .then(function (r) { return r.json(); }).then(function (cat) {
+        (cat.categorias || []).forEach(function (c) {
+          if (c.slug) categoriasCatalogo[c.slug] = c.nombre || c.slug;
+          (c.fotos || []).forEach(function (f) { if (f.slug) slugsCatalogo[f.slug] = true; });
+        });
+        poblarCategorias();
+      }).catch(function () {});
   }
 
 
@@ -531,21 +769,52 @@
     caja.innerHTML = "";
     datos.admins.forEach(function (a) {
       var fila = el("div", "tarjeta-panel");
-      fila.appendChild(el("div", "cab", a.email));
+      var perfil = datos.perfiles.filter(function (u) {
+        return (u.email || "").toLowerCase() === a.email.toLowerCase();
+      })[0];
+      /* el correo de los perfiles no es legible desde el panel (sin
+         grant de lectura de esa columna): sin ese dato no se afirma
+         "pendiente" de quien quiza ya entro (#15). La propia sesion
+         si se conoce. */
+      var soyYo = sesion && (sesion.correo || "").toLowerCase() === a.email.toLowerCase();
+      var cabA = el("div", "cab", a.email);
+      if (perfil || soyYo) {
+        cabA.appendChild(el("span", "chip-estado abierto",
+          "ya entró (@" + ((perfil && perfil.usuario) || sesion.usuario || "") + ")"));
+      } else if (datos.emailDisponible) {
+        cabA.appendChild(el("span", "chip-estado revision", "pendiente de primer acceso"));
+      } else {
+        cabA.appendChild(el("span", "chip-estado revision", "primer acceso no comprobable"));
+      }
+      fila.appendChild(cabA);
+      if (!perfil && !soyYo) fila.appendChild(el("div", "meta", datos.emailDisponible
+        ? "Tendrá acceso cuando entre con esa cuenta de Google y cree su usuario. Si el correo está mal escrito, quítalo y añádelo de nuevo."
+        : "El panel no puede leer el correo de los perfiles, así que no sabe si ya entró y creó su usuario. El acceso funciona igual al entrar con esa cuenta de Google; si el correo está mal escrito, quítalo y añádelo de nuevo."));
       var acciones = el("div", "acciones");
       var quitar = el("button", null, "Quitar acceso");
       quitar.type = "button";
       quitar.addEventListener("click", function () {
-        if (datos.admins.length <= 1) {
-          $("admin-error").textContent = "No puedes quitar la última cuenta con acceso.";
-          $("admin-error").hidden = false;
-          return;
-        }
-        if (!confirm("¿Quitar el acceso completo a " + a.email + "?")) return;
-        supaFetch("/rest/v1/admins?email=eq." + encodeURIComponent(a.email), { method: "DELETE" })
-          .then(cargarTodo)
+        $("admin-error").hidden = true;
+        /* conteo fresco antes de quitar: la lista en memoria puede
+           estar vieja y dejar el panel sin ningun admin (#14) */
+        supaFetch("/rest/v1/admins?select=email").then(function (actuales) {
+          datos.admins = actuales || datos.admins;
+          if (datos.admins.length <= 1) {
+            $("admin-error").textContent = "No puedes quitar la última cuenta con acceso.";
+            $("admin-error").hidden = false;
+            pintarAdmins();
+            return null;
+          }
+          var aviso = "¿Quitar el acceso completo a " + a.email + "?";
+          if (sesion && (sesion.correo || "").toLowerCase() === a.email.toLowerCase())
+            aviso += "\n\nEs tu propia cuenta: perderás el acceso al panel.";
+          if (!confirm(aviso)) return null;
+          return exigirFilas(supaFetch(
+            "/rest/v1/admins?email=eq." + encodeURIComponent(a.email) + "&select=email",
+            { method: "DELETE", prefer: "return=representation" }));
+        }).then(function (r) { if (r) cargarTodo(); })
           .catch(function () {
-            $("admin-error").textContent = "No se pudo quitar. Prueba de nuevo.";
+            $("admin-error").textContent = "No se pudo quitar (o ya no estaba). Toca «Actualizar datos» y comprueba la lista.";
             $("admin-error").hidden = false;
           });
       });
@@ -559,23 +828,50 @@
     var caja = $("insignias-lista");
     if (!caja) return;
     caja.innerHTML = "";
+    if (!datos.emailDisponible) {
+      caja.appendChild(el("p", "nota",
+        "El panel no puede leer el correo de los perfiles, así que junto a cada @usuario no sale su correo " +
+        "ni se puede cruzar con la lista de acceso: comprueba el @usuario exacto antes de poner la insignia. " +
+        "Quien tenga acceso pero aún no haya creado su usuario no aparece en esta lista."));
+    } else {
+      var sinPerfil = datos.admins.filter(function (a) {
+        return !datos.perfiles.some(function (u) {
+          return (u.email || "").toLowerCase() === a.email.toLowerCase();
+        });
+      });
+      if (sinPerfil.length) {
+        caja.appendChild(el("p", "nota",
+          "Con acceso pero sin perfil todavía (no se les puede poner insignia hasta que entren y creen su usuario): " +
+          sinPerfil.map(function (a) { return a.email; }).join(", ") + "."));
+      }
+    }
     if (!datos.perfiles.length) {
-      caja.innerHTML = '<p class="nota">Todavía no hay usuarios registrados.</p>';
+      caja.appendChild(el("p", "nota", "Todavía no hay usuarios registrados."));
       return;
     }
     datos.perfiles.forEach(function (u) {
       var fila = el("div", "tarjeta-panel");
       fila.appendChild(el("div", "cab", "@" + u.usuario + (u.es_taller ? "  ·  con insignia" : "")));
+      var correoU = u.email || (sesion && u.id === sesion.id ? sesion.correo : "");
+      fila.appendChild(el("div", "meta", correoU ||
+        (datos.emailDisponible ? "sin correo registrado en su perfil" : "correo no visible desde el panel")));
       var acciones = el("div", "acciones");
       var boton = el("button", u.es_taller ? null : "principal",
         u.es_taller ? "Quitar insignia" : "Poner insignia");
       boton.type = "button";
       boton.addEventListener("click", function () {
         boton.disabled = true;
-        supaFetch("/rest/v1/perfiles?id=eq." + u.id,
-          { method: "PATCH", body: { es_taller: !u.es_taller } })
+        /* select acotado: la representacion completa pediria email,
+           que el panel no puede leer */
+        exigirFilas(supaFetch("/rest/v1/perfiles?id=eq." + u.id + "&select=id,es_taller",
+          { method: "PATCH", body: { es_taller: !u.es_taller }, prefer: "return=representation" }))
           .then(cargarTodo)
-          .catch(function () { boton.disabled = false; });
+          .catch(function () {
+            boton.disabled = false;
+            $("admin-error").textContent = "No se pudo cambiar la insignia de @" + u.usuario +
+              ". Toca «Actualizar datos» y comprueba cómo quedó.";
+            $("admin-error").hidden = false;
+          });
       });
       acciones.appendChild(boton);
       fila.appendChild(acciones);
@@ -583,26 +879,84 @@
     });
   }
   /* ----- cargar y pintar todo ----- */
+  function consultaComentarios(estado, desde) {
+    return supaFetch("/rest/v1/comentarios?select=id,pieza,evento_id,texto,estado,creado_en,respuesta_a,perfiles(usuario)" +
+      "&estado=eq." + estado + "&order=creado_en.desc&limit=" + MOD_PAGINA + "&offset=" + (desde || 0),
+      { conteo: true });
+  }
+  function cargarMasComentarios(estado, boton) {
+    var desde = datos.comentarios.filter(function (c) { return c.estado === estado; }).length;
+    boton.disabled = true;
+    consultaComentarios(estado, desde).then(function (r) {
+      datos.comentarios = datos.comentarios.concat(r.filas);
+      datos.conteosComentarios[estado] = r.total;
+      datos.conteosComentarios.total =
+        datos.conteosComentarios.revision + datos.conteosComentarios.oculto + datos.conteosComentarios.publico;
+      boton.disabled = false;
+      pintarResumen();
+      pintarModeracion();
+    }).catch(function () {
+      boton.disabled = false;
+      avisarFallo("cargar más comentarios")();
+    });
+  }
   function cargarTodo() {
-    Promise.all([
-      supaFetch("/rest/v1/perfiles?select=id,usuario,creado_en,es_taller&order=creado_en.desc"),
-      supaFetch("/rest/v1/comentarios?select=id,pieza,evento_id,texto,estado,creado_en,perfiles(usuario)&order=creado_en.desc&limit=300"),
+    var perfiles = supaFetch("/rest/v1/rpc/perfiles_admin", { method: "POST", body: {} })
+      .then(function (filas) { datos.emailDisponible = true; return filas; })
+      .catch(function () {
+        datos.emailDisponible = false;
+        return supaFetch("/rest/v1/perfiles?select=id,usuario,creado_en,es_taller&order=creado_en.desc");
+      });
+    var peticiones = [
+      perfiles,
+      consultaComentarios("revision", 0),
+      consultaComentarios("oculto", 0),
+      consultaComentarios("publico", 0),
       supaFetch("/rest/v1/conteos_me_gusta?select=pieza,n&order=n.desc"),
       supaFetch("/rest/v1/eventos?select=*&order=creado_en.desc"),
       supaFetch("/rest/v1/productos?select=*&order=creado_en.desc"),
       supaFetch("/rest/v1/palabras_filtro?select=palabra&order=palabra.asc"),
       supaFetch("/rest/v1/admins?select=email&order=email.asc")
-    ]).then(function (r) {
-      datos = { perfiles: r[0] || [], comentarios: r[1] || [], likes: r[2] || [], eventos: r[3] || [], productos: r[4] || [], filtro: r[5] || [], admins: r[6] || [] };
-      pintarResumen();
-      pintarModeracion();
-      pintarEventos();
-      pintarProductos();
-      pintarFiltro();
-      pintarAdmins();
-      pintarInsignias();
-    }).catch(function () {
-      $("datos-resumen").innerHTML = '<p class="error">No se pudieron cargar los datos. Revisa la conexión y toca «Actualizar datos».</p>';
+    ];
+    var nombres = ["cuentas", "comentarios en revisión", "comentarios ocultos", "comentarios publicados",
+      "me gusta", "eventos", "productos", "filtro", "acceso"];
+    Promise.allSettled(peticiones).then(function (r) {
+      function valor(i, defecto) { return r[i].status === "fulfilled" ? r[i].value : defecto; }
+      var rev = valor(1, null), ocu = valor(2, null), pub = valor(3, null);
+      if (rev || ocu || pub) {
+        datos.comentarios = [].concat(rev ? rev.filas : [], ocu ? ocu.filas : [], pub ? pub.filas : []);
+        if (rev) datos.conteosComentarios.revision = rev.total;
+        if (ocu) datos.conteosComentarios.oculto = ocu.total;
+        if (pub) datos.conteosComentarios.publico = pub.total;
+        datos.conteosComentarios.total =
+          datos.conteosComentarios.revision + datos.conteosComentarios.oculto + datos.conteosComentarios.publico;
+      }
+      datos.perfiles = valor(0, datos.perfiles) || [];
+      datos.likes = valor(4, datos.likes) || [];
+      datos.eventos = valor(5, datos.eventos) || [];
+      datos.productos = valor(6, datos.productos) || [];
+      datos.filtro = valor(7, datos.filtro) || [];
+      datos.admins = valor(8, datos.admins) || [];
+      var fallos = nombres.filter(function (n, i) { return r[i].status !== "fulfilled"; });
+      /* conteo exacto de comentarios por evento, sin depender de la página cargada */
+      return Promise.all(datos.eventos.map(function (ev) {
+        return supaFetch("/rest/v1/comentarios?select=id&evento_id=eq." + ev.id + "&limit=1", { conteo: true })
+          .then(function (c) { ev._nComentarios = c.total; })
+          .catch(function () { ev._nComentarios = null; });
+      })).then(function () {
+        pintarResumen();
+        pintarModeracion();
+        pintarEventos();
+        pintarProductos();
+        pintarFiltro();
+        pintarAdmins();
+        pintarInsignias();
+        if (fallos.length) {
+          $("datos-resumen").insertAdjacentHTML("afterbegin",
+            '<p class="error">No se pudo cargar: ' + esc(fallos.join(", ")) +
+            ". Revisa la conexión y toca «Actualizar datos».</p>");
+        }
+      });
     });
   }
   function tituloEvento(id) {
@@ -610,14 +964,14 @@
     return ev ? ev.titulo : "evento";
   }
   function pintarResumen() {
-    var enRevision = datos.comentarios.filter(function (c) { return c.estado === "revision"; }).length;
-    var ocultos = datos.comentarios.filter(function (c) { return c.estado === "oculto"; }).length;
-    var totalLikes = datos.likes.reduce(function (s, f) { return s + f.n; }, 0);
+    var enRevision = datos.conteosComentarios.revision;
+    var ocultos = datos.conteosComentarios.oculto;
+    var totalLikes = datos.likes.reduce(function (s, f) { return s + num(f.n); }, 0);
     var abiertos = datos.eventos.filter(function (e) { return e.estado === "abierto"; }).length;
-    function caja(n, texto) { return '<div class="caja"><b>' + n + "</b>" + texto + "</div>"; }
+    function caja(n, texto) { return '<div class="caja"><b>' + num(n) + "</b>" + esc(texto) + "</div>"; }
     $("datos-resumen").innerHTML = '<div class="resumen">' +
       caja(datos.perfiles.length, "cuentas creadas") +
-      caja(datos.comentarios.length, "comentarios") +
+      caja(datos.conteosComentarios.total, "comentarios") +
       caja(enRevision, "en revisión") +
       caja(ocultos, "ocultos") +
       caja(totalLikes, "me gusta") +
@@ -629,19 +983,21 @@
       html += '<p class="periodo">Lo que más gusta (corazones)</p><table><tbody>' +
         datos.likes.slice(0, 10).map(function (f) {
           var nombre = f.pieza.indexOf("evento:") === 0 ? "Evento: " + f.pieza.slice(7) : f.pieza;
-          return "<tr><td>" + nombre + "</td><td>♥ " + f.n + "</td></tr>";
+          return "<tr><td>" + esc(nombre) + "</td><td>♥ " + num(f.n) + "</td></tr>";
         }).join("") + "</tbody></table>";
     }
     if (datos.eventos.length) {
       html += '<p class="periodo">Comentarios por evento</p><table><tbody>' +
         datos.eventos.map(function (ev) {
-          var n = datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length;
-          return "<tr><td>" + ev.titulo + " (" + ev.estado + ")</td><td>" + n + "</td></tr>";
+          var n = (ev._nComentarios === null || ev._nComentarios === undefined)
+            ? datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length
+            : ev._nComentarios;
+          return "<tr><td>" + esc(ev.titulo) + " (" + esc(ev.estado) + ")</td><td>" + num(n) + "</td></tr>";
         }).join("") + "</tbody></table>";
     }
     if (datos.perfiles.length) {
       html += '<p class="periodo">Cuentas más nuevas</p><p class="nota">' +
-        datos.perfiles.slice(0, 10).map(function (p) { return "@" + p.usuario; }).join(", ") + "</p>";
+        datos.perfiles.slice(0, 10).map(function (p) { return "@" + esc(p.usuario); }).join(", ") + "</p>";
     }
     $("datos-detalle").innerHTML = html || '<p class="vacio">Todavía no hay cuentas, comentarios ni me gusta. En cuanto la gente empiece, aquí se verá todo.</p>';
   }
@@ -656,6 +1012,22 @@
     cab.appendChild(chip);
     caja.appendChild(cab);
     caja.appendChild(el("div", "meta", donde + " · " + fecha(c.creado_en)));
+    var padre = null;
+    if (c.respuesta_a) {
+      padre = datos.comentarios.filter(function (x) { return x.id === c.respuesta_a; })[0] || null;
+      if (padre) {
+        caja.appendChild(el("div", "meta", "Respuesta a @" +
+          ((padre.perfiles && padre.perfiles.usuario) || "alguien") + ": «" +
+          String(padre.texto || "").slice(0, 120) + "» (" + padre.estado + ")"));
+        if (padre.estado !== "publico" && c.estado === "publico") {
+          caja.appendChild(el("p", "error",
+            "Comentario padre no disponible para el público: esta respuesta no se ve en la tienda hasta publicar el padre."));
+        }
+      } else {
+        caja.appendChild(el("p", "error",
+          "Respuesta a un comentario padre no cargado o no disponible: si el padre está oculto, en revisión o borrado, esta respuesta no se ve en la tienda."));
+      }
+    }
     caja.appendChild(el("p", null, c.texto));
     var acciones = el("div", "acciones");
     function boton(texto, clase, accion) {
@@ -663,20 +1035,55 @@
       b.type = "button";
       b.addEventListener("click", function () {
         b.disabled = true;
-        accion().then(cargarTodo).catch(function () { b.disabled = false; });
+        accion().then(cargarTodo).catch(function (e) {
+          b.disabled = false;
+          avisarFallo("completar esa acción sobre el comentario")(e);
+        });
       });
       acciones.appendChild(b);
     }
     function cambiarEstado(estado) {
-      return supaFetch("/rest/v1/comentarios?id=eq." + c.id, {
-        method: "PATCH", body: { estado: estado }
+      return exigirFilas(supaFetch("/rest/v1/comentarios?id=eq." + c.id + "&select=id,estado", {
+        method: "PATCH", body: { estado: estado }, prefer: "return=representation"
+      }));
+    }
+    function cancelado() { var e = new Error("no"); e.cancelado = true; return e; }
+    function contarRespuestas() {
+      return supaFetch("/rest/v1/comentarios?select=id&respuesta_a=eq." + c.id + "&limit=1", { conteo: true })
+        .then(function (r) { return r.total; }).catch(function () { return -1; });
+    }
+    if (c.respuesta_a && (!padre || padre.estado !== "publico")) {
+      boton("Publicar también el padre", null, function () {
+        return exigirFilas(supaFetch("/rest/v1/comentarios?id=eq." + c.respuesta_a + "&select=id,estado", {
+          method: "PATCH", body: { estado: "publico" }, prefer: "return=representation"
+        }));
       });
     }
     if (c.estado !== "publico") boton("Publicar", "principal", function () { return cambiarEstado("publico"); });
-    if (c.estado !== "oculto") boton("Ocultar", null, function () { return cambiarEstado("oculto"); });
+    if (c.estado !== "oculto") boton("Ocultar", null, function () {
+      return contarRespuestas().then(function (n) {
+        if (n < 0 && !window.confirm("No se pudo comprobar si este comentario tiene respuestas. Si las tiene, al ocultarlo dejan de verse en la tienda (no se borran). ¿Ocultar igual?"))
+          throw cancelado();
+        if (n && !window.confirm("Este comentario tiene " + n + " respuesta(s). Al ocultarlo, esas respuestas dejan de verse en la tienda (no se borran). ¿Ocultar igual?"))
+          throw cancelado();
+        return cambiarEstado("oculto");
+      });
+    });
     boton("Eliminar", "peligro", function () {
-      if (!window.confirm("¿Eliminar este comentario para todos?")) return Promise.reject(new Error("no"));
-      return supaFetch("/rest/v1/comentarios?id=eq." + c.id, { method: "DELETE" });
+      return contarRespuestas().then(function (n) {
+        /* la FK respuesta_a es ON DELETE CASCADE: borrar la raiz
+           borra tambien sus respuestas, y las respuestas a esas */
+        var aviso = n < 0
+          ? "¿Eliminar este comentario para todos? No se pudo comprobar si tiene respuestas: " +
+            "si las tiene, se borrarán también en cascada, junto con cualquier respuesta a ellas. No se puede deshacer."
+          : n
+          ? "¿Eliminar este comentario para todos? Tiene " + n + " respuesta(s) directa(s) " +
+            "y se borrarán también, junto con cualquier respuesta a ellas. No se puede deshacer."
+          : "¿Eliminar este comentario para todos? No se puede deshacer.";
+        if (!window.confirm(aviso)) throw cancelado();
+        return exigirFilas(supaFetch("/rest/v1/comentarios?id=eq." + c.id + "&select=id",
+          { method: "DELETE", prefer: "return=representation" }));
+      });
     });
     caja.appendChild(acciones);
     return caja;
@@ -684,9 +1091,13 @@
   function pintarModeracion() {
     var revision = datos.comentarios.filter(function (c) { return c.estado === "revision"; });
     var ocultos = datos.comentarios.filter(function (c) { return c.estado === "oculto"; });
-    var publicos = datos.comentarios.filter(function (c) { return c.estado === "publico"; }).slice(0, 30);
-    $("mod-revision-n").textContent = revision.length ? "(" + revision.length + ")" : "";
-    $("mod-ocultos-n").textContent = ocultos.length ? "(" + ocultos.length + ")" : "";
+    var publicos = datos.comentarios.filter(function (c) { return c.estado === "publico"; });
+    function etiqueta(cargados, total) {
+      return total ? "(" + cargados + " de " + total + ")" : "";
+    }
+    $("mod-revision-n").textContent = etiqueta(revision.length, datos.conteosComentarios.revision);
+    $("mod-ocultos-n").textContent = etiqueta(ocultos.length, datos.conteosComentarios.oculto);
+    $("mod-publicos-n").textContent = etiqueta(publicos.length, datos.conteosComentarios.publico);
     function llenar(id, lista, vacio) {
       var cont = $(id);
       cont.innerHTML = "";
@@ -696,6 +1107,13 @@
     llenar("mod-revision", revision, "Nada en revisión. El filtro no ha detenido ningún comentario.");
     llenar("mod-ocultos", ocultos, "No hay comentarios ocultos.");
     llenar("mod-publicos", publicos, "Todavía no hay comentarios publicados.");
+    [["mod-revision-mas", "revision", revision.length],
+     ["mod-ocultos-mas", "oculto", ocultos.length],
+     ["mod-publicos-mas", "publico", publicos.length]].forEach(function (cfg) {
+      var b = $(cfg[0]);
+      b.hidden = cfg[2] >= datos.conteosComentarios[cfg[1]];
+      b.onclick = function () { cargarMasComentarios(cfg[1], b); };
+    });
   }
 
   /* ----- eventos ----- */
@@ -711,7 +1129,9 @@
       var cab = el("div", "cab", ev.titulo);
       cab.appendChild(el("span", "chip-estado " + ev.estado, ev.estado));
       caja.appendChild(cab);
-      var n = datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length;
+      var n = (ev._nComentarios === null || ev._nComentarios === undefined)
+        ? datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length
+        : ev._nComentarios;
       caja.appendChild(el("div", "meta", "Creado el " + fecha(ev.creado_en) + " · " + n + " comentarios"));
       if (ev.descripcion) caja.appendChild(el("p", null, ev.descripcion));
       var acciones = el("div", "acciones");
@@ -720,21 +1140,26 @@
         b.type = "button";
         b.addEventListener("click", function () {
           b.disabled = true;
-          accion().then(cargarTodo).catch(function () { b.disabled = false; });
+          accion().then(cargarTodo).catch(function (e) {
+            b.disabled = false;
+            avisarFallo("completar esa acción")(e);
+          });
         });
         acciones.appendChild(b);
       }
       if (ev.estado === "abierto") {
         boton("Cerrar evento", "principal", function () {
-          return supaFetch("/rest/v1/eventos?id=eq." + ev.id, {
-            method: "PATCH", body: { estado: "cerrado", cerrado_en: new Date().toISOString() }
-          });
+          return exigirFilas(supaFetch("/rest/v1/eventos?id=eq." + ev.id + "&select=id,estado", {
+            method: "PATCH", body: { estado: "cerrado", cerrado_en: new Date().toISOString() },
+            prefer: "return=representation"
+          }));
         });
       } else {
         boton("Reabrir evento", null, function () {
-          return supaFetch("/rest/v1/eventos?id=eq." + ev.id, {
-            method: "PATCH", body: { estado: "abierto", cerrado_en: null }
-          });
+          return exigirFilas(supaFetch("/rest/v1/eventos?id=eq." + ev.id + "&select=id,estado", {
+            method: "PATCH", body: { estado: "abierto", cerrado_en: null },
+            prefer: "return=representation"
+          }));
         });
       }
       var editar = el("button", null, "Editar");
@@ -746,14 +1171,18 @@
         $("ev-descripcion").value = ev.descripcion || "";
         $("ev-cta-texto").value = ev.cta_texto || "";
         $("ev-cta-mensaje").value = ev.cta_mensaje || "";
+        $("ev-estado").value = ev.estado === "abierto" ? "abierto" : "cerrado";
         $("ev-guardar").textContent = "Guardar cambios";
         $("ev-cancelar").hidden = false;
         $("form-evento").scrollIntoView({ behavior: "smooth" });
       });
       acciones.appendChild(editar);
       boton("Eliminar", "peligro", function () {
-        if (!window.confirm("¿Eliminar el evento «" + ev.titulo + "» con todos sus comentarios?")) return Promise.reject(new Error("no"));
-        return supaFetch("/rest/v1/eventos?id=eq." + ev.id, { method: "DELETE" })
+        if (!window.confirm("¿Eliminar el evento «" + ev.titulo + "» con todos sus comentarios y respuestas? No se puede deshacer.")) {
+          var e = new Error("no"); e.cancelado = true; return Promise.reject(e);
+        }
+        return exigirFilas(supaFetch("/rest/v1/eventos?id=eq." + ev.id + "&select=id",
+            { method: "DELETE", prefer: "return=representation" }))
           .then(function () { return borrarFoto(ev.imagen); });
       });
       caja.appendChild(acciones);
@@ -762,11 +1191,36 @@
   }
 
   /* ----- productos ----- */
+  function poblarCategorias() {
+    var sel = $("prod-categoria");
+    if (!sel) return;
+    var actual = sel.value;
+    var vistas = {};
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (o.value !== "otra") vistas[o.value.split("|")[0]] = true;
+    });
+    function anadir(slug, nombre) {
+      if (!slug || !nombre || vistas[slug]) return;
+      vistas[slug] = true;
+      var o = document.createElement("option");
+      o.value = slug + "|" + nombre;
+      o.textContent = nombre;
+      sel.insertBefore(o, sel.querySelector('option[value="otra"]'));
+    }
+    Object.keys(categoriasCatalogo).forEach(function (slug) {
+      anadir(slug, categoriasCatalogo[slug]);
+    });
+    /* las ya usadas por piezas del panel entran en el selector:
+       si no, "Diadema" y "Diademas" fragmentan el catalogo (#66) */
+    datos.productos.forEach(function (p) { anadir(p.categoria_slug, p.categoria_nombre); });
+    if (actual) sel.value = actual;
+  }
   function pintarProductos() {
+    poblarCategorias();
     var cont = $("productos-lista-panel");
     cont.innerHTML = "";
     if (!datos.productos.length) {
-      cont.appendChild(el("p", "vacio", "Todavía no has añadido piezas desde el panel. Las 101 del catálogo fijo siguen como siempre."));
+      cont.appendChild(el("p", "vacio", "Todavía no has añadido piezas desde el panel. Las del catálogo fijo siguen como siempre."));
       return;
     }
     datos.productos.forEach(function (p) {
@@ -780,6 +1234,15 @@
       caja.appendChild(cab);
       caja.appendChild(el("div", "meta", p.categoria_nombre + (p.tamano ? " · " + p.tamano : "") + " · " + fecha(p.creado_en)));
       if (p.descripcion) caja.appendChild(el("p", null, p.descripcion));
+      if (p.video && /^https:\/\/(www\.)?instagram\.com\//.test(p.video)) {
+        var enlaceVideo = el("a", null, p.video_texto || "▶ Ver cómo se hizo en Instagram");
+        enlaceVideo.href = p.video;
+        enlaceVideo.target = "_blank";
+        enlaceVideo.rel = "noopener";
+        var filaVideo = el("div", "meta");
+        filaVideo.appendChild(enlaceVideo);
+        caja.appendChild(filaVideo);
+      }
       var acciones = el("div", "acciones");
       acciones.style.clear = "both";
       function boton(texto, clase, accion) {
@@ -787,14 +1250,17 @@
         b.type = "button";
         b.addEventListener("click", function () {
           b.disabled = true;
-          accion().then(cargarTodo).catch(function () { b.disabled = false; });
+          accion().then(cargarTodo).catch(function (e) {
+            b.disabled = false;
+            avisarFallo("completar esa acción")(e);
+          });
         });
         acciones.appendChild(b);
       }
       boton(p.activo ? "Ocultar del catálogo" : "Mostrar en el catálogo", null, function () {
-        return supaFetch("/rest/v1/productos?id=eq." + p.id, {
-          method: "PATCH", body: { activo: !p.activo }
-        });
+        return exigirFilas(supaFetch("/rest/v1/productos?id=eq." + p.id + "&select=id,activo", {
+          method: "PATCH", body: { activo: !p.activo }, prefer: "return=representation"
+        }));
       });
       var editar = el("button", null, "Editar");
       editar.type = "button";
@@ -804,6 +1270,8 @@
         $("prod-titulo").value = p.titulo;
         $("prod-descripcion").value = p.descripcion || "";
         $("prod-tamano").value = p.tamano || "";
+        $("prod-video").value = p.video || "";
+        $("prod-video-texto").value = p.video_texto || "";
         var sel = $("prod-categoria");
         var valor = p.categoria_slug + "|" + p.categoria_nombre;
         var existe = Array.prototype.some.call(sel.options, function (o) { return o.value === valor; });
@@ -819,9 +1287,44 @@
       });
       acciones.appendChild(editar);
       boton("Eliminar", "peligro", function () {
-        if (!window.confirm("¿Eliminar la pieza «" + p.titulo + "» del catálogo?")) return Promise.reject(new Error("no"));
-        return supaFetch("/rest/v1/productos?id=eq." + p.id, { method: "DELETE" })
-          .then(function () { return borrarFoto(p.foto_url); });
+        if (!window.confirm("¿Eliminar la pieza «" + p.titulo + "» del catálogo? También se borran sus comentarios (con sus respuestas) y corazones, para que una pieza nueva con el mismo nombre no los herede."))
+          { var ec = new Error("no"); ec.cancelado = true; return Promise.reject(ec); }
+        var slug = encodeURIComponent(p.slug || "");
+        return Promise.all([
+          supaFetch("/rest/v1/comentarios?pieza=eq." + slug, { method: "DELETE" }),
+          supaFetch("/rest/v1/me_gusta?pieza=eq." + slug, { method: "DELETE" })
+        ]).then(function () {
+          /* comprobar que no queda nada heredable: los corazones de
+             otras cuentas pueden no dejarse borrar desde el panel */
+          return Promise.all([
+            supaFetch("/rest/v1/comentarios?select=id&pieza=eq." + slug + "&limit=1", { conteo: true })
+              .then(function (r) { return r.total; }).catch(function () { return -1; }),
+            supaFetch("/rest/v1/conteos_me_gusta?select=n&pieza=eq." + slug)
+              .then(function (f) { return f && f[0] ? num(f[0].n) : 0; }).catch(function () { return -1; })
+          ]);
+        }).then(function (restos) {
+          if (restos[0] < 0 || restos[1] < 0) {
+            window.alert("No se pudo comprobar si quedaron comentarios o corazones de esta pieza. " +
+              "La pieza NO se eliminó del catálogo: toca Eliminar otra vez cuando haya conexión para terminar de borrarla.");
+            var ef = new Error("chequeo de restos fallido"); ef.yaAvisado = true; throw ef;
+          }
+          return exigirFilas(supaFetch("/rest/v1/productos?id=eq." + p.id + "&select=id",
+              { method: "DELETE", prefer: "return=representation" }))
+            .then(function () { return borrarFoto(p.foto_url); })
+            .then(function () {
+              if (restos[0] > 0 || restos[1] > 0)
+                window.alert("La pieza se eliminó, pero quedaron " +
+                  (restos[0] > 0 ? restos[0] + " comentario(s) " : "") +
+                  (restos[1] > 0 ? restos[1] + " corazón(es) " : "") +
+                  "que el panel no pudo borrar. Si creas otra pieza con el mismo nombre, los heredará.");
+            });
+        }).catch(function (e) {
+          if (!(e && (e.cancelado || e.yaAvisado))) {
+            window.alert("No se pudo eliminar del todo. Comprueba en la lista si la pieza sigue en el catálogo antes de repetirlo.");
+            if (e) e.yaAvisado = true;
+          }
+          throw e;
+        });
       });
       caja.appendChild(acciones);
       cont.appendChild(caja);
@@ -842,8 +1345,20 @@
       quitar.type = "button";
       quitar.setAttribute("aria-label", "Quitar " + f.palabra + " del filtro");
       quitar.addEventListener("click", function () {
-        supaFetch("/rest/v1/palabras_filtro?palabra=eq." + encodeURIComponent(f.palabra), { method: "DELETE" })
-          .then(cargarTodo).catch(function () {});
+        var errFiltro = $("filtro-error");
+        if (datos.filtro.length <= 1) {
+          errFiltro.textContent = "No se puede vaciar el filtro: deja al menos una palabra. Si quieres que no detenga nada, deja una palabra que nadie use.";
+          errFiltro.hidden = false;
+          return;
+        }
+        errFiltro.hidden = true;
+        exigirFilas(supaFetch("/rest/v1/palabras_filtro?palabra=eq." +
+            encodeURIComponent(f.palabra) + "&select=palabra",
+            { method: "DELETE", prefer: "return=representation" }))
+          .then(cargarTodo).catch(function () {
+            errFiltro.textContent = "No se pudo quitar esa palabra (o ya no estaba). Toca «Actualizar datos» y comprueba la lista.";
+            errFiltro.hidden = false;
+          });
       });
       chip.appendChild(quitar);
       cont.appendChild(chip);
@@ -863,13 +1378,26 @@
     var correo = $("admin-nuevo").value.trim().toLowerCase();
     $("admin-error").hidden = true;
     $("admin-ok").hidden = true;
-    if (!correo || correo.indexOf("@") === -1) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      $("admin-error").textContent = "Escribe un correo completo, por ejemplo nombre@gmail.com.";
+      $("admin-error").hidden = false;
+      return;
+    }
+    if (datos.admins.some(function (a) { return a.email.toLowerCase() === correo; })) {
+      $("admin-error").textContent = correo + " ya tiene acceso al panel.";
+      $("admin-error").hidden = false;
+      return;
+    }
+    if (!confirm("¿Dar acceso completo al panel a esta cuenta de Google?\n\n" + correo +
+        "\n\nRevisa cada letra: si hay un error, el acceso va para otra persona o no sirve."))
+      return;
     /* dar acceso al panel NO pone insignia: la insignia se pone
        a mano en la lista de abajo, a quien se decida */
-    supaFetch("/rest/v1/admins", { method: "POST", body: { email: correo } })
+    exigirFilas(supaFetch("/rest/v1/admins?select=email",
+      { method: "POST", body: { email: correo }, prefer: "return=representation" }))
       .then(function () {
         $("admin-nuevo").value = "";
-        $("admin-ok").textContent = correo + " ya tiene acceso completo al panel.";
+        $("admin-ok").textContent = correo + " quedó añadido y pendiente de primer acceso: tendrá acceso completo cuando entre con esa cuenta de Google.";
         $("admin-ok").hidden = false;
         cargarTodo();
       })
@@ -880,11 +1408,28 @@
   });
 $("form-filtro").addEventListener("submit", function (ev) {
       ev.preventDefault();
+      var errFiltro = $("filtro-error");
       var palabra = $("filtro-nueva").value.trim().toLowerCase();
-      if (!palabra) return;
-      supaFetch("/rest/v1/palabras_filtro", { method: "POST", body: { palabra: palabra } })
+      errFiltro.hidden = true;
+      /* el filtro busca por subcadena: una palabra de 1-2 letras o con
+         comodines %/_ retendria casi todo comentario (#27) */
+      if (palabra.length < 3 || /[%_]/.test(palabra)) {
+        errFiltro.textContent = "Escribe al menos 3 letras y sin % ni _: una palabra demasiado corta detendría casi todos los comentarios.";
+        errFiltro.hidden = false;
+        return;
+      }
+      if (datos.filtro.some(function (f) { return f.palabra.toLowerCase() === palabra; })) {
+        errFiltro.textContent = "Esa palabra ya está en el filtro.";
+        errFiltro.hidden = false;
+        return;
+      }
+      exigirFilas(supaFetch("/rest/v1/palabras_filtro?select=palabra",
+          { method: "POST", body: { palabra: palabra }, prefer: "return=representation" }))
         .then(function () { $("filtro-nueva").value = ""; cargarTodo(); })
-        .catch(function () {});
+        .catch(function () {
+          errFiltro.textContent = "No se pudo añadir esa palabra. ¿Ya estaba en la lista? Toca «Actualizar datos» y compruébalo.";
+          errFiltro.hidden = false;
+        });
     });
 
     function limpiarEvento() {
@@ -902,32 +1447,49 @@ $("form-filtro").addEventListener("submit", function (ev) {
       error.hidden = true; ok.hidden = true;
       guardar.disabled = true;
       var titulo = $("ev-titulo").value.trim();
+      var estado = $("ev-estado").value === "cerrado" ? "cerrado" : "abierto";
       var cuerpo = {
         titulo: titulo,
         descripcion: $("ev-descripcion").value.trim(),
         cta_texto: $("ev-cta-texto").value.trim() || "Pedir por WhatsApp",
-        cta_mensaje: $("ev-cta-mensaje").value.trim()
+        cta_mensaje: $("ev-cta-mensaje").value.trim(),
+        estado: estado,
+        cerrado_en: estado === "cerrado" ? new Date().toISOString() : null
       };
       var archivo = $("ev-foto").files && $("ev-foto").files[0];
+      var fotoNueva = null;
+      var fotoAnterior = editandoEvento ? editandoEvento.imagen : null;
+      var eraEdicion = !!editandoEvento;
+      if (archivo) guardar.textContent = "Subiendo foto…";
       var promesa = archivo
-        ? subirFoto(archivo, "evento-" + slugify(titulo)).then(function (url) { cuerpo.imagen = url; })
+        ? subirFoto(archivo, "evento-" + slugify(titulo)).then(function (url) { fotoNueva = url; cuerpo.imagen = url; })
         : Promise.resolve();
       promesa.then(function () {
         if (editandoEvento) {
-          return supaFetch("/rest/v1/eventos?id=eq." + editandoEvento.id, { method: "PATCH", body: cuerpo });
+          return exigirFilas(supaFetch("/rest/v1/eventos?id=eq." + editandoEvento.id + "&select=id",
+            { method: "PATCH", body: cuerpo, prefer: "return=representation" }));
         }
         var usados = {};
         datos.eventos.forEach(function (e) { usados[e.slug] = true; });
         cuerpo.slug = slugUnico(slugify(titulo), usados);
-        return supaFetch("/rest/v1/eventos", { method: "POST", body: cuerpo });
+        return exigirFilas(supaFetch("/rest/v1/eventos?select=id",
+          { method: "POST", body: cuerpo, prefer: "return=representation" }));
+      }).then(function () {
+        if (fotoNueva && fotoAnterior && fotoAnterior !== fotoNueva) return borrarFoto(fotoAnterior);
       }).then(function () {
         guardar.disabled = false;
-        ok.textContent = editandoEvento ? "Evento actualizado." : "Evento creado: ya se ve en la web, abierto para comentarios.";
+        ok.textContent = eraEdicion
+          ? "Evento actualizado (" + estado + ")."
+          : (estado === "abierto"
+            ? "Evento creado: ya se ve en la web, abierto para comentarios."
+            : "Evento creado cerrado: se ve en «Eventos anteriores» y no acepta comentarios hasta que lo abras.");
         ok.hidden = false;
         limpiarEvento();
         cargarTodo();
       }).catch(function () {
         guardar.disabled = false;
+        guardar.textContent = eraEdicion ? "Guardar cambios" : "Crear evento";
+        if (fotoNueva) borrarFoto(fotoNueva);
         error.textContent = "No se pudo guardar el evento. Revisa la conexión y prueba de nuevo.";
         error.hidden = false;
       });
@@ -954,6 +1516,12 @@ $("form-filtro").addEventListener("submit", function (ev) {
         error.hidden = false;
         return;
       }
+      var video = $("prod-video").value.trim();
+      if (video && !/^https:\/\/(www\.)?instagram\.com\//.test(video)) {
+        error.textContent = "El enlace de Instagram debe empezar por https://www.instagram.com/ (o déjalo vacío).";
+        error.hidden = false;
+        return;
+      }
       var selValor = $("prod-categoria").value;
       var catSlug, catNombre;
       if (selValor === "otra") {
@@ -970,6 +1538,9 @@ $("form-filtro").addEventListener("submit", function (ev) {
         catNombre = partes[1];
       }
       guardar.disabled = true;
+      var eraEdicion = !!editandoProducto;
+      var fotoNueva = null;
+      var fotoAnterior = editandoProducto ? editandoProducto.foto_url : null;
       var cuerpo = {
         titulo: titulo,
         categoria_slug: catSlug,
@@ -977,26 +1548,74 @@ $("form-filtro").addEventListener("submit", function (ev) {
         descripcion: $("prod-descripcion").value.trim(),
         tamano: $("prod-tamano").value.trim() || null
       };
+      /* Solo se manda video si hay enlace o la pieza ya lo tenía:
+         así guardar sin Instagram no depende de esa columna. */
+      if (video || (editandoProducto && "video" in editandoProducto)) {
+        cuerpo.video = video || null;
+        cuerpo.video_texto = $("prod-video-texto").value.trim() || null;
+      }
+      if (archivo) guardar.textContent = "Subiendo foto…";
       var promesa = archivo
-        ? subirFoto(archivo, slugify(titulo)).then(function (url) { cuerpo.foto_url = url; })
+        ? subirFoto(archivo, slugify(titulo)).then(function (url) { fotoNueva = url; cuerpo.foto_url = url; })
         : Promise.resolve();
-      promesa.then(function () {
+      var sinInstagram = false;
+      function guardarPieza(c) {
         if (editandoProducto) {
-          return supaFetch("/rest/v1/productos?id=eq." + editandoProducto.id, { method: "PATCH", body: cuerpo });
+          return exigirFilas(supaFetch("/rest/v1/productos?id=eq." + editandoProducto.id + "&select=id",
+            { method: "PATCH", body: c, prefer: "return=representation" }));
         }
-        var usados = {};
-        Object.keys(slugsCatalogo).forEach(function (s) { usados[s] = true; });
-        datos.productos.forEach(function (p) { usados[p.slug] = true; });
-        cuerpo.slug = slugUnico(slugify(titulo), usados);
-        return supaFetch("/rest/v1/productos", { method: "POST", body: cuerpo });
+        /* slugs frescos: catálogo fijo (esperado) + productos en la base ahora */
+        return Promise.all([
+          promesaSlugs || Promise.resolve(),
+          supaFetch("/rest/v1/productos?select=slug").catch(function () { return datos.productos; })
+        ]).then(function (r) {
+          var usados = {};
+          Object.keys(slugsCatalogo).forEach(function (x) { usados[x] = true; });
+          (r[1] || []).forEach(function (x) { if (x.slug) usados[x.slug] = true; });
+          var base = slugify(titulo);
+          var intento = function (n) {
+            while (usados[base + "-" + n] && n > 1) n++;
+            c.slug = n === 1 ? slugUnico(base, usados) : base + "-" + n;
+            return exigirFilas(supaFetch("/rest/v1/productos?select=id",
+                { method: "POST", body: c, prefer: "return=representation" }))
+              .catch(function (e) {
+                if (e && e.estado === 409 && n < 6) { usados[c.slug] = true; return intento(n + 1); }
+                throw e;
+              });
+          };
+          return intento(1);
+        });
+      }
+      promesa.then(function () {
+        return guardarPieza(cuerpo).catch(function (e) {
+          /* si la base aun no tiene las columnas video/video_texto,
+             el enlace de Instagram no debe romper el guardado (#67):
+             se reintenta sin esos campos y se avisa */
+          var d = (e && e.datos) || {};
+          var textoError = [d.code, d.message, d.details, d.hint].join(" ");
+          var faltaColumna = /video/.test(textoError) ||
+            (e && (e.estado === 400 || e.estado === 404));
+          if (!("video" in cuerpo) || !faltaColumna) throw e;
+          var sinVideo = {};
+          Object.keys(cuerpo).forEach(function (k) {
+            if (k !== "video" && k !== "video_texto") sinVideo[k] = cuerpo[k];
+          });
+          sinInstagram = true;
+          return guardarPieza(sinVideo);
+        });
+      }).then(function () {
+        if (fotoNueva && fotoAnterior && fotoAnterior !== fotoNueva) return borrarFoto(fotoAnterior);
       }).then(function () {
         guardar.disabled = false;
-        ok.textContent = editandoProducto ? "Pieza actualizada." : "Pieza publicada: ya se ve en el catálogo y en Novedades.";
+        ok.textContent = (eraEdicion ? "Pieza actualizada." : "Pieza publicada: ya se ve en el catálogo y en Novedades.") +
+          (sinInstagram ? " El enlace de Instagram no se guardó: falta habilitarlo en la base de datos." : "");
         ok.hidden = false;
         limpiarProducto();
         cargarTodo();
       }).catch(function () {
         guardar.disabled = false;
+        guardar.textContent = eraEdicion ? "Guardar cambios" : "Publicar pieza";
+        if (fotoNueva) borrarFoto(fotoNueva);
         error.textContent = "No se pudo guardar la pieza. Revisa la conexión y prueba de nuevo.";
         error.hidden = false;
       });
@@ -1024,11 +1643,32 @@ window.cargarEstadisticas = (function () {
     bolsos: "Bolsos", patucos: "Patucos", accesorios: "Accesorios"
   };
   function $(id) { return document.getElementById(id); }
-  function texto(t) { return String(t === null || t === undefined ? "" : t); }
+  function texto(t) {
+    return String(t === null || t === undefined ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function num(n) { var v = Number(n); return isFinite(v) ? v : 0; }
+  /* el worker suprime celdas de 1 a 4 como null (#69): se pinta <5,
+     nunca 0 ni «null»; undefined = campo ausente en resumen viejo = 0 */
+  function celda(n) {
+    if (n === null) return "<5";
+    var v = num(n); return v > 0 && v < 5 ? "<5" : v;
+  }
+  /* solo para filtrar/ordenar: null vale entre 1 y 4, nunca se imprime */
+  function valor(n) { return n === null ? 2.5 : num(n); }
+  function pct(a, b) {
+    return (a === null || b === null || !b) ? "—"
+      : Math.min(100, Math.round((a / b) * 100)) + "%";
+  }
+  function conv(wa, vistas) {
+    return (wa === null || vistas === null || !vistas) ? "—"
+      : Math.round((wa / vistas) * 100) + "%";
+  }
   function tabla(filas, columnas) {
     if (!filas.length) return '<p class="vacio">Todavía no hay datos aquí.</p>';
     var html = "<table><thead><tr>";
-    columnas.forEach(function (c) { html += "<th>" + c[0] + "</th>"; });
+    columnas.forEach(function (c) { html += "<th>" + texto(c[0]) + "</th>"; });
     html += "</tr></thead><tbody>";
     filas.forEach(function (f) {
       html += "<tr>";
@@ -1039,19 +1679,22 @@ window.cargarEstadisticas = (function () {
   }
   function barras(filas, etiqueta, max) {
     if (!filas.length) return '<p class="vacio">Todavía no hay datos aquí.</p>';
-    var tope = max || Math.max.apply(null, filas.map(function (f) { return f.n; }));
+    var tope = max || Math.max.apply(null, filas.map(function (f) {
+      return f.n === null ? 2.5 : num(f.n);
+    }));
     return filas.map(function (f) {
-      var pct = tope ? Math.round((f.n / tope) * 100) : 0;
+      var v = f.n === null ? 2.5 : num(f.n);
+      var pct = tope ? Math.round((v / tope) * 100) : 0;
       return '<div class="barra-fila"><span class="barra-etiqueta">' + texto(etiqueta(f)) +
-        '</span><span class="barra-externa"><span class="barra-interna" style="width:' + pct + '%"></span></span>' +
-        '<span class="barra-num">' + f.n + "</span></div>";
+        '</span><span class="barra-externa"><span class="barra-interna" style="width:' + num(pct) + '%"></span></span>' +
+        '<span class="barra-num">' + (f.n === null ? "&lt;5" : num(f.n)) + "</span></div>";
     }).join("");
   }
   function bloque(titulo, x, dispositivos) {
-    return '<p class="periodo">' + titulo + '</p><div class="resumen">' +
-      '<div class="caja"><b>' + (dispositivos || 0) + "</b>dispositivos distintos</div>" +
-      '<div class="caja"><b>' + ((x && x.wa) || 0) + "</b>toques en WhatsApp</div>" +
-      '<div class="caja"><b>' + ((x && x.total) || 0) + "</b>toques en total</div></div>";
+    return '<p class="periodo">' + texto(titulo) + '</p><div class="resumen">' +
+      '<div class="caja"><b>' + celda(dispositivos) + "</b>dispositivos distintos</div>" +
+      '<div class="caja"><b>' + celda(x && x.wa) + "</b>toques en WhatsApp</div>" +
+      '<div class="caja"><b>' + celda(x && x.total) + "</b>toques en total</div></div>";
   }
   function pintar(d) {
     var t = d.totales || {};
@@ -1060,50 +1703,51 @@ window.cargarEstadisticas = (function () {
       bloque("Hoy", d.hoy, d.hoy && d.hoy.dispositivos) +
       bloque("Últimos 7 días", d.ultimos7, d.ultimos7 && d.ultimos7.dispositivos) +
       bloque("Total desde el 3 de diciembre", t, v.dispositivos) +
-      '<p class="nota" style="margin-top:.6rem">' + (v.ips || 0) + " IPs distintas · " +
+      '<p class="nota" style="margin-top:.6rem">' + celda(v.ips) + " IPs distintas · " +
       (d.porDia || []).length + " días con actividad</p>";
     pintarAccionable(d);
     $("wa-pieza").innerHTML = tabla(d.waPieza || [], [
       ["Pieza", function (f) { return f.pieza; }],
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
-      ["Toques", function (f) { return f.n; }]
+      ["Toques", function (f) { return celda(f.n); }]
     ]);
     $("wa-boton").innerHTML = barras(d.waBoton || [], function (f) { return BOTONES[f.boton] || f.boton; });
     $("abiertas").innerHTML = tabla(d.masAbiertas || [], [
       ["Pieza", function (f) { return f.pieza; }],
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
-      ["Veces", function (f) { return f.n; }]
+      ["Veces", function (f) { return celda(f.n); }]
     ]);
     $("vistas").innerHTML = tabla(d.masVistas || [], [
       ["Pieza", function (f) { return f.pieza; }],
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
-      ["Veces", function (f) { return f.n; }]
+      ["Veces", function (f) { return celda(f.n); }]
     ]);
     $("filtros").innerHTML = barras(d.filtros || [], function (f) { return CATEGORIAS[f.categoria] || f.categoria; });
-    $("busquedas").innerHTML = tabla(d.busquedas || [], [
-      ["Palabra", function (f) { return f.valor; }],
-      ["Veces", function (f) { return f.n; }]
-    ]);
+    /* el resumen ya no publica los terminos buscados (#69): solo el
+       total, y solo si llega a 5 */
+    $("busquedas").innerHTML = (d.busquedasTotal === null || d.busquedasTotal === undefined)
+      ? '<p class="vacio">Menos de 5 búsquedas registradas (o ninguna): no se enseña el número exacto ni qué se buscó, por privacidad.</p>'
+      : '<div class="resumen"><div class="caja"><b>' + num(d.busquedasTotal) +
+        '</b>búsquedas en total</div></div>' +
+        '<p class="nota">Qué palabras se buscaron no se publica, por privacidad.</p>';
     $("scroll").innerHTML = barras(d.scroll || [], function (f) { return "Hasta el " + f.valor + "%"; });
     $("grupo").innerHTML = barras(d.grupo || [], function (f) { return BOTONES[f.boton] || f.boton; });
-    $("por-dia").innerHTML = barras(d.porDia || [], function (f) { return f.dia.slice(5); });
+    $("por-dia").innerHTML = barras(d.porDia || [], function (f) { return String(f.dia || "").slice(5); });
     $("por-dispositivo").innerHTML = barras(d.porDispositivo || [], function (f) { return f.valor || "Otro"; });
     $("por-pantalla").innerHTML = barras(d.porPantalla || [], function (f) { return f.valor; });
     $("por-idioma").innerHTML = barras(d.porIdioma || [], function (f) { return f.valor; });
     $("por-origen").innerHTML = barras(d.porOrigen || [], function (f) { return f.valor; });
     var nombresSocial = { corazon: "Toques de corazón", comentarios: "Abrieron comentarios",
-      comentario: "Comentarios publicados", cuenta: "Entradas con Google",
-      compartir: "Veces compartido" };
+      comentario: "Comentarios publicados", cuenta: "Toques en entrar con Google",
+      compartir: "Veces compartido", instagram: "Toques en Instagram" };
     $("social-telemetria").innerHTML = barras(d.social || [], function (f) {
       return (nombresSocial[f.tipo] || f.tipo) + (f.boton ? " (" + f.boton + ")" : "");
     });
-    $("visitantes-por-dia").innerHTML = barras(d.visitantesPorDia || [], function (f) { return f.dia.slice(5); });
+    $("visitantes-por-dia").innerHTML = barras(d.visitantesPorDia || [], function (f) { return String(f.dia || "").slice(5); });
     $("cargando").hidden = true;
     $("carga-error").hidden = true;
     $("contenido").hidden = false;
   }
-  function pct(a, b) { return b ? Math.round((a / b) * 100) + "%" : "—"; }
-  function conv(wa, vistas) { return vistas ? Math.round((wa / vistas) * 100) + "%" : "—"; }
   function pintarAccionable(d) {
     var piezas = d.piezas || [];
     var cats = d.categorias || [];
@@ -1112,87 +1756,116 @@ window.cargarEstadisticas = (function () {
     /* Embudo */
     function embudoHtml(titulo, e) {
       if (!e) return "";
+      /* grupo es rama paralela a WhatsApp, no un paso posterior (#75):
+         ambas salidas se miden sobre los que entraron */
+      function paso(nombre, v, base, sufijo) {
+        var p = pct(v, base);
+        return [nombre, v, p === "—" ? "" : p + sufijo];
+      }
       var pasos = [
-        ["Entraron (dispositivos)", e.dispositivos],
-        ["Vieron piezas", e.vieron],
-        ["Abrieron foto grande", e.abrieron],
-        ["Tocaron WhatsApp", e.wa],
-        ["Tocaron unirse al grupo", e.grupo]
+        ["Entraron (dispositivos)", e.dispositivos, ""],
+        paso("Vieron piezas", e.vieron, e.dispositivos, " de los que entraron"),
+        paso("Abrieron foto grande", e.abrieron, e.vieron, " de los que vieron piezas"),
+        paso("Tocaron WhatsApp", e.wa, e.dispositivos, " de los que entraron"),
+        paso("Tocaron unirse al grupo", e.grupo, e.dispositivos, " de los que entraron")
       ];
-      var html = '<p class="periodo">' + titulo + '</p><table><tbody>';
-      pasos.forEach(function (p, i) {
-        var paso = i === 0 ? "" : pct(p[1], pasos[i - 1][1]) + " del paso anterior";
-        html += "<tr><td>" + p[0] + "</td><td>" + p[1] + "</td><td>" + paso + "</td></tr>";
+      var html = '<p class="periodo">' + texto(titulo) + '</p><table><tbody>';
+      pasos.forEach(function (p) {
+        html += "<tr><td>" + texto(p[0]) + "</td><td>" + celda(p[1]) + "</td><td>" + texto(p[2]) + "</td></tr>";
       });
       return html + "</tbody></table>";
     }
     var emb = d.embudo || {};
     $("embudo").innerHTML = embudoHtml("Hoy", emb.hoy) + embudoHtml("Últimos 7 días", emb.ultimos7) + embudoHtml("Total", emb.total);
     /* Piezas */
-    var venden = piezas.filter(function (p) { return p.wa > 0 || p.abiertas > 0; }).slice(0, 15);
+    var venden = piezas.filter(function (p) { return valor(p.wa) > 0 || valor(p.abiertas) > 0; }).slice(0, 15);
     if (!venden.length) venden = piezas.slice(0, 10);
-    $("piezas-venden").innerHTML = tabla(venden, [
+    var columnasVenden = [
       ["Pieza", function (f) { return f.pieza; }],
-      ["Vistas", function (f) { return f.vistas; }],
-      ["Abiertas", function (f) { return f.abiertas; }],
-      ["WhatsApp", function (f) { return f.wa; }],
-      ["Conversión", function (f) { return conv(f.wa, f.vistas); }]
-    ]);
-    var sinWa = piezas.filter(function (p) { return p.wa === 0 && p.vistas >= 3; })
-      .sort(function (a, b) { return b.vistas - a.vistas; }).slice(0, 10);
+      ["Vistas", function (f) { return celda(f.vistas); }],
+      ["Abiertas", function (f) { return celda(f.abiertas); }],
+      ["WhatsApp", function (f) { return celda(f.wa); }]
+    ];
+    if (venden.some(function (f) { return f.instagram !== undefined; }))
+      columnasVenden.push(["Instagram", function (f) { return celda(f.instagram); }]);
+    columnasVenden.push(["Conversión", function (f) { return conv(f.wa, f.vistas); }]);
+    $("piezas-venden").innerHTML = tabla(venden, columnasVenden);
+    /* vistas null (<5) no prueba el >=3 y wa null no es «sin WhatsApp» */
+    var sinWa = piezas.filter(function (p) {
+        return p.wa === 0 && typeof p.vistas === "number" && p.vistas >= 3;
+      }).sort(function (a, b) { return valor(b.vistas) - valor(a.vistas); }).slice(0, 10);
     $("vistas-sin-wa").innerHTML = tabla(sinWa, [
       ["Pieza", function (f) { return f.pieza; }],
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
-      ["Vistas", function (f) { return f.vistas; }],
-      ["Abiertas", function (f) { return f.abiertas; }]
+      ["Vistas", function (f) { return celda(f.vistas); }],
+      ["Abiertas", function (f) { return celda(f.abiertas); }]
     ]);
     $("categorias").innerHTML = tabla(cats, [
       ["Categoría", function (f) { return CATEGORIAS[f.categoria] || f.categoria; }],
-      ["Vistas", function (f) { return f.vistas; }],
-      ["Abiertas", function (f) { return f.abiertas; }],
-      ["WhatsApp", function (f) { return f.wa; }],
+      ["Vistas", function (f) { return celda(f.vistas); }],
+      ["Abiertas", function (f) { return celda(f.abiertas); }],
+      ["WhatsApp", function (f) { return celda(f.wa); }],
       ["Conversión", function (f) { return conv(f.wa, f.vistas); }]
     ]);
-    $("origenes").innerHTML = tabla(origenes, [
+    var columnasOrigen = [
       ["Origen", function (f) { return f.origen; }],
-      ["Dispositivos", function (f) { return f.dispositivos; }],
-      ["Abrieron pieza", function (f) { return f.abrieron || 0; }],
-      ["Preguntaron", function (f) { return f.preguntaron || 0; }],
-      ["Toques WhatsApp", function (f) { return f.wa; }],
-      ["Conversión", function (f) { return conv(f.wa, f.dispositivos); }]
-    ]);
+      ["Dispositivos", function (f) { return celda(f.dispositivos); }],
+      ["Abrieron pieza", function (f) { return celda(f.abrieron); }],
+      ["Preguntaron", function (f) { return celda(f.preguntaron); }],
+      ["Toques WhatsApp", function (f) { return celda(f.wa); }]
+    ];
+    if (origenes.some(function (f) { return f.grupo !== undefined; }))
+      columnasOrigen.push(["Al grupo", function (f) { return celda(f.grupo); }]);
+    columnasOrigen.push(["Conversión", function (f) { return conv(f.wa, f.dispositivos); }]);
+    $("origenes").innerHTML = tabla(origenes, columnasOrigen);
     $("tendencia").innerHTML = tabla(d.tendencia || [], [
       ["Día", function (f) { return f.dia; }],
-      ["Dispositivos", function (f) { return f.dispositivos; }],
-      ["WhatsApp", function (f) { return f.wa; }],
-      ["Toques", function (f) { return f.total; }]
+      ["Dispositivos", function (f) { return celda(f.dispositivos); }],
+      ["WhatsApp", function (f) { return celda(f.wa); }],
+      ["Toques", function (f) { return celda(f.total); }]
     ]);
     $("por-hora").innerHTML = barras(
       horas.map(function (h) { return { n: h.total, hora: h.hora, wa: h.wa }; }),
-      function (f) { return f.hora + ":00" + (f.wa ? " · WA " + f.wa : ""); });
+      function (f) {
+        return f.hora + ":00–" + (num(f.hora) + 5) + ":59" +
+          (f.wa === null || f.wa > 0 ? " · WA " + celda(f.wa) : "");
+      });
     /* Qué hacer */
     var ideas = [];
-    var totalWa = (d.totales && d.totales.wa) || 0;
-    var disp = (d.visitantes && d.visitantes.dispositivos) || 0;
-    if (disp < 5 || totalWa < 3) {
-      ideas.push("Todavía hay pocos datos (" + disp + " dispositivos con código y " + totalWa + " toques de WhatsApp): las conclusiones de abajo son pistas, no certezas. Lo primero es traer más visitas con las publicaciones diarias.");
+    var totalWa = d.totales ? d.totales.wa : 0;
+    var disp = d.visitantes ? d.visitantes.dispositivos : 0;
+    if (valor(disp) < 5 || valor(totalWa) < 3) {
+      ideas.push("Todavía hay pocos datos (" + celda(disp) + " dispositivos con código y " + celda(totalWa) + " toques de WhatsApp): las conclusiones de abajo son pistas, no certezas. Lo primero es traer más visitas con las publicaciones diarias.");
     }
-    var catFuerte = cats.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.vistas - a.vistas); })[0];
-    if (catFuerte) ideas.push("Categoría más fuerte: " + (CATEGORIAS[catFuerte.categoria] || catFuerte.categoria) + " (" + catFuerte.vistas + " vistas, " + catFuerte.wa + " toques de WhatsApp). Publica más piezas de esa categoría.");
-    var estrella = piezas.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.abiertas - a.abiertas) || (b.vistas - a.vistas); })[0];
-    if (estrella) ideas.push("Pieza estrella: " + estrella.pieza + " (" + estrella.vistas + " vistas, " + estrella.abiertas + " abiertas, " + estrella.wa + " WhatsApp). Repítela en las publicaciones y haz variantes.");
+    var catFuerte = cats.slice().sort(function (a, b) {
+      return (valor(b.wa) - valor(a.wa)) || (valor(b.vistas) - valor(a.vistas));
+    })[0];
+    if (catFuerte && (valor(catFuerte.wa) > 0 || valor(catFuerte.vistas) > 0))
+      ideas.push("Categoría más fuerte: " + (CATEGORIAS[catFuerte.categoria] || catFuerte.categoria) + " (" + celda(catFuerte.vistas) + " vistas, " + celda(catFuerte.wa) + " toques de WhatsApp). Publica más piezas de esa categoría.");
+    var estrella = piezas.slice().sort(function (a, b) {
+      return (valor(b.wa) - valor(a.wa)) || (valor(b.abiertas) - valor(a.abiertas)) ||
+        (valor(b.vistas) - valor(a.vistas));
+    })[0];
+    if (estrella && (valor(estrella.wa) > 0 || valor(estrella.abiertas) > 0 || valor(estrella.vistas) > 0))
+      ideas.push("Pieza estrella: " + estrella.pieza + " (" + celda(estrella.vistas) + " vistas, " + celda(estrella.abiertas) + " abiertas, " + celda(estrella.wa) + " WhatsApp). Repítela en las publicaciones y haz variantes.");
     if (sinWa.length) ideas.push("A revisar: " + sinWa[0].pieza + " se vio " + sinWa[0].vistas + " veces y nadie preguntó. Prueba otra foto principal o un título más claro.");
-    var mejorHora = horas.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.total - a.total); })[0];
-    if (mejorHora) ideas.push("Mejor hora: sobre las " + mejorHora.hora + ":00 (hora de Cuba) hay más actividad" + (mejorHora.wa ? " y toques de WhatsApp" : "") + ". Publica un poco antes de esa hora.");
-    var origenFuerte = origenes.slice().sort(function (a, b) { return (b.wa - a.wa) || (b.dispositivos - a.dispositivos); })[0];
-    if (origenFuerte && origenFuerte.wa > 0) ideas.push("Origen que más pregunta: " + origenFuerte.origen + " (" + origenFuerte.wa + " toques de WhatsApp). Refuerza ese canal.");
+    var mejorHora = horas.slice().sort(function (a, b) {
+      return (valor(b.wa) - valor(a.wa)) || (valor(b.total) - valor(a.total));
+    })[0];
+    if (mejorHora && valor(mejorHora.total) > 0)
+      ideas.push("Mejor franja: de " + mejorHora.hora + ":00 a " + (num(mejorHora.hora) + 5) + ":59 (hora de Cuba) hay más actividad" + (valor(mejorHora.wa) > 0 ? " y toques de WhatsApp" : "") + ". Publica un poco antes de esa franja.");
+    var origenFuerte = origenes.slice().sort(function (a, b) {
+      return (valor(b.wa) - valor(a.wa)) || (valor(b.dispositivos) - valor(a.dispositivos));
+    })[0];
+    if (origenFuerte && valor(origenFuerte.wa) > 0)
+      ideas.push("Origen que más pregunta: " + origenFuerte.origen + " (" + celda(origenFuerte.wa) + " toques de WhatsApp). Refuerza ese canal.");
     $("que-hacer").innerHTML = ideas.length
-      ? "<ul>" + ideas.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>"
+      ? "<ul>" + ideas.map(function (i) { return "<li>" + texto(i) + "</li>"; }).join("") + "</ul>"
       : '<p class="vacio">Todavía no hay datos suficientes para concluir nada.</p>';
     pintarSinInteres(piezas);
   }
   function pintarSinInteres(piezas) {
-    fetch("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
+    fetchTimeout("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
       var porClave = {};
       piezas.forEach(function (p) { porClave[p.categoria + "|" + p.pieza] = p; });
       var nunca = [], vistasSinWa = [], novedades = [];
@@ -1203,33 +1876,42 @@ window.cargarEstadisticas = (function () {
           var datos = porClave[c.slug + "|" + f.titulo];
           var vistas = datos ? datos.vistas : 0;
           var wa = datos ? datos.wa : 0;
-          if (!vistas) nunca.push(f.titulo);
-          else if (!wa) vistasSinWa.push(f.titulo + " (" + vistas + " vistas)");
+          /* vistas/wa null = entre 1 y 4: ni «nunca vista» ni «sin WhatsApp» */
+          if (vistas === 0 || vistas === undefined) nunca.push(f.titulo);
+          else if (typeof vistas === "number" && wa === 0)
+            vistasSinWa.push(f.titulo + " (" + vistas + " vistas)");
           var archivo = (f.archivo || "").split("/").pop();
           if (archivosNovedad[archivo]) novedades.push({ pieza: f.titulo, vistas: vistas, wa: wa });
         });
       });
       function lista(titulo, arr) {
-        if (!arr.length) return "<p><b>" + titulo + ":</b> ninguna.</p>";
-        var muestra = arr.slice(0, 15).join(", ");
-        return "<p><b>" + titulo + " (" + arr.length + "):</b> " + muestra + (arr.length > 15 ? "… y " + (arr.length - 15) + " más." : ".") + "</p>";
+        if (!arr.length) return "<p><b>" + texto(titulo) + ":</b> ninguna.</p>";
+        var muestra = arr.slice(0, 15).map(texto).join(", ");
+        return "<p><b>" + texto(titulo) + " (" + arr.length + "):</b> " + muestra + (arr.length > 15 ? "… y " + (arr.length - 15) + " más." : ".") + "</p>";
       }
       $("sin-interes").innerHTML =
         lista("Nunca vistas", nunca) +
         lista("Vistas sin ningún WhatsApp", vistasSinWa);
       $("novedades").innerHTML = "<p class=\"periodo\">Cómo van las Novedades</p>" + tabla(novedades, [
         ["Pieza", function (f) { return f.pieza; }],
-        ["Vistas", function (f) { return f.vistas; }],
-        ["WhatsApp", function (f) { return f.wa; }]
+        ["Vistas", function (f) { return celda(f.vistas); }],
+        ["WhatsApp", function (f) { return celda(f.wa); }]
       ]);
     }).catch(function () {
       $("sin-interes").innerHTML = '<p class="vacio">No se pudo cruzar con el catálogo ahora mismo.</p>';
     });
   }
+  function fetchTimeout(url) {
+    var corte = ("AbortController" in window) ? new AbortController() : null;
+    var reloj = corte ? setTimeout(function () { corte.abort(); }, 12000) : null;
+    return fetch(url, corte ? { signal: corte.signal } : undefined)
+      .then(function (r) { if (reloj) clearTimeout(reloj); return r; },
+            function (e) { if (reloj) clearTimeout(reloj); throw e; });
+  }
   function cargar() {
     $("carga-error").hidden = true;
     $("cargando").hidden = false;
-    fetch(URL_RESUMEN)
+    fetchTimeout(URL_RESUMEN)
       .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
       .then(function (d) {
         if (!d.ok) throw new Error("datos");

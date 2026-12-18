@@ -1,18 +1,67 @@
 /* Amélie's Handicrafts · service worker: el sitio funciona sin conexión
    Y siempre muestra la última versión cuando hay internet.
-   - HTML, datos.json, CSS y JS: primero la red, sin usar el caché del
-     navegador; si no hay internet, usa la copia guardada.
-   - Fotos y logo: se muestran al momento desde la copia guardada y se
-     actualizan en segundo plano, para no gastar datos de más.
+   - HTML (incluidas navegaciones a /panel, /privacidad y /pieza/*),
+     datos.json, CSS y JS: primero la red con revalidación condicional
+     (no-cache, aprovecha el ETag: un 304 si no cambió); si la red tarda
+     más de 3 s o falla, se sirve la copia guardada y la red sigue en
+     segundo plano actualizando la copia para la próxima visita.
+   - Fotos y logo, también las del Worker amelies-fotos y las de
+     Supabase Storage: al momento desde la copia guardada y se
+     actualizan en segundo plano, con tope de entradas para no llenar
+     el teléfono. Sin conexión, el catálogo se ve con sus fotos.
+   - Las claves de caché van sin query (?utm_source=..., ?pieza=...):
+     una sola copia por dirección, no una por combinación de parámetros.
    Cuando se publica una versión nueva, el service worker nuevo toma el
    control enseguida y la página se recarga sola una vez. */
-var CACHE = "amelies-v1";
-var NUCLEO = ["./", "index.html", "estilos.css", "app.js", "datos.json", "logo.jpg", "favicon.svg"];
+/* v4: la v3 guardaba respuestas opacas (no-cors) sin ver su status,
+   así que un 404/502 del Worker quedaba cacheado como si fuera la
+   foto; subir la versión purga esas copias envenenadas. */
+var CACHE = "amelies-v4";
+var CACHE_FOTOS = "amelies-fotos-v4";
+var TOPE_FOTOS = 160;
+var TIMEOUT_MS = 3000;
+var NUCLEO = ["./", "index.html", "estilos.css", "app.js", "datos.json", "logo.jpg", "favicon.svg", "privacidad.html"];
 var VIVO = ["index.html", "datos.json", "app.js", "estilos.css"];
+/* Orígenes de fotos permitidos para la caché en tiempo de ejecución.
+   Cualquier otro origen se deja pasar sin tocar (Supabase API, eventos,
+   Instagram...), para no guardar respuestas de datos ni de terceros. */
+var ORIGENES_FOTOS = [
+  "https://amelies-fotos.tienda-ul5r2q.workers.dev",
+  "https://cjquipvwiccvimfyujxw.supabase.co"
+];
 
 function esVivo(url) {
   if (url.pathname === "/" || url.pathname.endsWith("/")) return true;
-  return VIVO.some(function (n) { return url.pathname.endsWith(n); });
+  return VIVO.some(function (n) { return url.pathname.endsWith("/" + n); });
+}
+
+function esFotoExterna(url) {
+  if (ORIGENES_FOTOS.indexOf(url.origin) === -1) return false;
+  /* solo fotos: el Worker en /foto y el bucket público de Storage */
+  return url.pathname === "/foto" ||
+    url.pathname.indexOf("/storage/v1/object/public/catalogo/") === 0;
+}
+
+/* clave sin query: /?pieza=appa&utm_source=x y / comparten copia */
+function claveSinQuery(url) {
+  return url.origin + url.pathname;
+}
+
+function guardar(cacheNombre, clave, respuesta) {
+  var copia = respuesta.clone();
+  return caches.open(cacheNombre).then(function (c) { return c.put(clave, copia); })
+    .catch(function () { /* sin espacio: el sitio sigue igual */ });
+}
+
+/* borra las fotos más viejas (orden de inserción) hasta quedar en el tope */
+function podarFotos() {
+  return caches.open(CACHE_FOTOS).then(function (c) {
+    return c.keys().then(function (claves) {
+      var sobran = claves.length - TOPE_FOTOS;
+      if (sobran <= 0) return null;
+      return Promise.all(claves.slice(0, sobran).map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () { return null; });
 }
 
 self.addEventListener("install", function (ev) {
@@ -25,38 +74,111 @@ self.addEventListener("install", function (ev) {
 self.addEventListener("activate", function (ev) {
   ev.waitUntil(
     caches.keys().then(function (nombres) {
-      return Promise.all(nombres.filter(function (n) { return n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+      /* Solo cachés propias: en un origen compartido (GitHub Pages)
+         borrar todas arrasaba las de otros sitios del mismo origen. */
+      return Promise.all(nombres
+        .filter(function (n) {
+          return n.indexOf("amelies-") === 0 && n !== CACHE && n !== CACHE_FOTOS;
+        })
+        .map(function (n) { return caches.delete(n); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
 
-self.addEventListener("fetch", function (ev) {
-  var url = new URL(ev.request.url);
-  if (url.origin !== self.location.origin || ev.request.method !== "GET") return;
-  if (esVivo(url)) {
-    // primero la red, sin caché del navegador; si no hay red, la copia guardada
-    ev.respondWith(fetch(ev.request.url, {cache: "no-store"}).then(function (res) {
-      // solo guardar respuestas buenas: un error guardado se vería siempre
-      if (res.ok) {
-        var copia = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(ev.request, copia); });
+/* primero la red, con timeout: si tarda o falla, la copia guardada */
+function redPrimero(ev, url) {
+  var clave = claveSinQuery(url);
+  var esNavegacion = ev.request.mode === "navigate";
+  var red = fetch(ev.request.url, { cache: "no-cache" }).then(function (res) {
+    /* solo guardar respuestas buenas: un error guardado se vería siempre.
+       En navegaciones a /pieza/* y /panel también se guarda la página,
+       para poder abrirla sin conexión. */
+    if (res.ok) guardar(CACHE, clave, res);
+    return res;
+  });
+  var copiaGuardada = caches.match(clave, { ignoreSearch: true }).then(function (res) {
+    if (res || !esNavegacion) return res;
+    /* navegación sin copia propia (p. ej. /panel sin visitar): el
+       catálogo guardado es mejor que el error del navegador */
+    return caches.match(self.location.origin + "/index.html", { ignoreSearch: true });
+  });
+  return copiaGuardada.then(function (copia) {
+    if (!copia) return red;
+    var vencio = new Promise(function (resolve) {
+      setTimeout(function () { resolve(copia); }, TIMEOUT_MS);
+    });
+    /* si la red gana, se sirve fresca; si vence el timeout o la red
+       falla, la copia. La petición sigue viva y actualiza la copia. */
+    return Promise.race([red, vencio]).catch(function () { return copia; });
+  });
+}
+
+/* fotos: al momento desde la copia, y se actualizan en segundo plano */
+function fotoPrimeroCopia(ev, url, externa) {
+  var cacheNombre = externa ? CACHE_FOTOS : CACHE;
+  /* en fotos externas la query SÍ distingue la imagen (?w= y ?src=),
+     así que la clave la conserva; en las propias se guarda sin query */
+  var clave = externa ? ev.request.url : claveSinQuery(url);
+  return caches.match(clave, { ignoreSearch: !externa }).then(function (copia) {
+    function pedir(modo) {
+      var opciones = { cache: "no-cache" };
+      if (modo) opciones.mode = modo;
+      return fetch(ev.request.url, opciones);
+    }
+    function borrarCopia() {
+      return caches.open(cacheNombre)
+        .then(function (c) { return c.delete(clave); })
+        .catch(function () { return null; });
+    }
+    /* Solo se guarda una foto de verdad, con status legible: 2xx y
+       tipo imagen. Una respuesta opaca (no-cors) no deja ver si es
+       200 o 404/502, y guardarla envenenaba la caché con el error
+       como si fuera la foto (#77/#78/#79). Un 404/410 legible además
+       borra la copia vieja: la foto ya no existe. */
+    function guardarSiFoto(r) {
+      var tipo = r.headers.get("content-type") || "";
+      if (r.ok && tipo.indexOf("image/") === 0) {
+        guardar(cacheNombre, clave, r).then(function () {
+          if (externa) podarFotos();
+        });
+      } else if (r.status === 404 || r.status === 410) {
+        borrarCopia();
       }
-      return res;
-    }).catch(function () { return caches.match(ev.request); }));
+    }
+    /* Fotos externas en cors: el Worker amelies-fotos y Supabase
+       Storage mandan Access-Control-Allow-Origin, así que la
+       respuesta es legible y se puede exigir status 2xx antes de
+       guardar. Si el CORS rechazara (p. ej. Worker viejo aún sin
+       ACAO desplegado), se reintenta en no-cors solo para mostrar
+       la foto: esa respuesta opaca NUNCA se guarda. */
+    var red = pedir(externa ? "cors" : null).then(function (r) {
+      if (r.type === "opaque" || r.status === 0) {
+        return pedir("no-cors").catch(function () { return copia; });
+      }
+      guardarSiFoto(r);
+      return r;
+    }).catch(function () {
+      if (!externa) return copia;
+      return pedir("no-cors").catch(function () { return copia; });
+    });
+    if (copia) {
+      ev.waitUntil(red.catch(function () { return null; }));
+      return copia;
+    }
+    return red;
+  });
+}
+
+self.addEventListener("fetch", function (ev) {
+  if (ev.request.method !== "GET") return;
+  var url = new URL(ev.request.url);
+  if (url.origin !== self.location.origin) {
+    if (esFotoExterna(url)) ev.respondWith(fotoPrimeroCopia(ev, url, true));
+    return;
+  }
+  if (ev.request.mode === "navigate" || esVivo(url)) {
+    ev.respondWith(redPrimero(ev, url));
   } else {
-    // fotos: al momento desde la copia, y se actualizan en segundo plano
-    ev.respondWith(caches.match(ev.request).then(function (res) {
-      var red = fetch(ev.request.url, {cache: "no-store"}).then(function (r) {
-        // solo guardar fotos de verdad: si falta la foto, Cloudflare
-        // devuelve la página principal y eso no es una imagen
-        var tipo = r.headers.get("content-type") || "";
-        if (r.ok && tipo.indexOf("image/") === 0) {
-          var copia = r.clone();
-          caches.open(CACHE).then(function (c) { c.put(ev.request, copia); });
-        }
-        return r;
-      }).catch(function () { return res; });
-      return res || red;
-    }));
+    ev.respondWith(fotoPrimeroCopia(ev, url, false));
   }
 });
