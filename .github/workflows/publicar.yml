@@ -31,6 +31,7 @@ jobs:
 
       - name: Sintaxis de los JS y de los Workers
         run: |
+          node --check comun.js
           node --check app.js
           node --check sw.js
           for w in herramientas/workers/*.js functions/*.js; do
@@ -121,7 +122,7 @@ jobs:
           mkdir -p _dist
           # Lista blanca: solo lo que el sitio sirve. contenido.json,
           # herramientas/, docs/ y el resto del repo quedan fuera.
-          cp index.html estilos.css app.js datos.json logo.jpg favicon.svg \
+          cp index.html estilos.css comun.js app.js datos.json logo.jpg favicon.svg \
              sitemap.xml robots.txt sw.js panel.html privacidad.html \
              estadisticas.html _dist/
           cp -r fotos pieza _dist/
@@ -177,7 +178,7 @@ jobs:
 
       - name: Comprobar el dist
         run: |
-          for f in index.html datos.json robots.txt sitemap.xml favicon.svg 404.html _headers _routes.json sw.js; do
+          for f in index.html comun.js app.js datos.json robots.txt sitemap.xml favicon.svg 404.html _headers _routes.json sw.js; do
             test -f "_dist/$f" || { echo "ERROR: falta _dist/$f"; exit 1; }
           done
           # el middleware viaja desde la raíz del repo, no desde el dist

@@ -20,7 +20,6 @@
      hasta dónde se llega) se manda al Worker de Cloudflare, que lo
      guarda en D1. Si falla o no hay internet, el sitio sigue igual:
      nunca se rompe nada por las estadísticas. */
-  var EVENTOS_URL = "https://amelies-eventos.tienda-ul5r2q.workers.dev/e";
   var vistos = {};
   var terminosBuscados = {};
   var profMax = 0;
@@ -229,19 +228,13 @@
 
   /* ---------- utilidades ---------- */
   function $(sel) { return document.querySelector(sel); }
-  function el(tag, clase, texto) {
-    var e = document.createElement(tag);
-    if (clase) e.className = clase;
-    if (texto !== undefined) e.textContent = texto;
-    return e;
-  }
   function textoSeguro(t) { return (t === undefined || t === null) ? "" : String(t); }
   function enlaceWa(foto, extras) {
     /* las piezas del panel no tienen página propia generada: su enlace
        abre el catálogo con la pieza ya abierta */
     var enlace = foto.delPanel
-      ? "https://amelies-handicrafts.pages.dev/?pieza=" + foto.slug
-      : "https://amelies-handicrafts.pages.dev/pieza/" + foto.slug;
+      ? SITIO_URL + "/?pieza=" + foto.slug
+      : SITIO_URL + "/pieza/" + foto.slug;
     if (campanaVisita) {
       enlace += (enlace.indexOf("?") === -1 ? "?" : "&") +
         "utm_source=whatsapp&utm_campaign=" + campanaVisita;
@@ -253,10 +246,8 @@
     return "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
   }
 
-  /* Fotos en Supabase Storage servidas a medida por el Worker
-     amelies-fotos (AVIF/WebP según el teléfono). Rama futuro. */
-  var BASE_FOTOS = "https://cjquipvwiccvimfyujxw.supabase.co/storage/v1/object/public/catalogo/";
-  var WORKER_FOTOS = "https://amelies-fotos.tienda-ul5r2q.workers.dev/foto";
+  /* BASE_FOTOS y WORKER_FOTOS (fotos a medida por el Worker
+     amelies-fotos) viven en comun.js, compartidos con el panel. */
   function urlFoto(ruta, ancho) {
     if (!ruta) return ruta;
     var origen = ruta.indexOf("http") === 0 ? ruta : BASE_FOTOS + ruta;
@@ -786,11 +777,11 @@
     }
     /* primero el endpoint ligero /ranking; si el Worker aún no lo
        tiene, el /resumen de siempre */
-    fetch("https://amelies-eventos.tienda-ul5r2q.workers.dev/ranking")
+    fetch(URL_RANKING)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(guardarYaplicar)
       .catch(function () {
-        fetch("https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen")
+        fetch(URL_RESUMEN)
           .then(function (r) { return r.json(); })
           .then(guardarYaplicar)
           .catch(function () { ranking = {}; });
@@ -837,8 +828,8 @@
   }
   function compartirPieza(foto, boton) {
     var enlace = foto.delPanel
-      ? "https://amelies-handicrafts.pages.dev/?pieza=" + foto.slug + "&utm_source=compartido"
-      : "https://amelies-handicrafts.pages.dev/pieza/" + foto.slug + "?utm_source=compartido";
+      ? SITIO_URL + "/?pieza=" + foto.slug + "&utm_source=compartido"
+      : SITIO_URL + "/pieza/" + foto.slug + "?utm_source=compartido";
     if (campanaVisita) enlace += "&utm_campaign=" + campanaVisita;
     var texto = foto.titulo + " · Amélie's Handicrafts, tejidos a mano en Holguín";
     compartirEnlace(enlace, texto, boton, function (como) {
@@ -1311,205 +1302,38 @@
   }
 
   /* ---------- cuentas, me gusta, comentarios y eventos (Supabase) ----------
-     La clave de abajo es pública a propósito: lo que cada quien puede
-     hacer lo deciden las reglas de la base de datos (RLS), no la clave.
-     Si Supabase no responde, el catálogo sigue funcionando sin esto. */
-  var SUPA = "https://cjquipvwiccvimfyujxw.supabase.co";
-  var SUPA_CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k";
-  var sesion = null; /* {token, refresh, expira, id, usuario} */
+     SUPA, SUPA_CLAVE, sesion, supaFetch y la renovación de la
+     sesión viven en comun.js, compartidos con el panel; la clave
+     es pública a propósito (manda el RLS). Aquí solo se configura
+     la tienda: timeout de 8 s y qué repintar al adoptar, renovar
+     o caducar la sesión. Si Supabase no responde, el catálogo
+     sigue funcionando sin esto. */
+  configurarComun({
+    timeoutSupa: 8000,
+    alPintarCuenta: pintarCuenta,
+    alCargarLikes: cargarMisLikes,
+    alCaducar: function () {
+      misLikes = {};
+      pintarCuenta();
+      refrescarCorazones();
+      remontarComentarios();
+      var saludo = $("#cuenta-saludo");
+      if (saludo) saludo.textContent = "Tu sesión caducó. Entra de nuevo con Google cuando quieras comentar o dar me gusta.";
+      /* no abrir el login solo: caducar en segundo plano no debe
+         interrumpir a quien está mirando el catálogo (P2) */
+    }
+  });
   var conteosLikes = {};
   var misLikes = {};
   var conteosComentarios = {};
   var novedadesPanel = [];
   var registroComentarios = [];
 
-  function supaFetch(ruta, opciones) {
-    opciones = opciones || {};
-    var cab = {
-      "apikey": SUPA_CLAVE,
-      "Authorization": "Bearer " + (sesion ? sesion.token : SUPA_CLAVE),
-      "Content-Type": "application/json"
-    };
-    if (opciones.prefer) cab["Prefer"] = opciones.prefer;
-    /* con timeout: si Supabase se cuelga, la petición muere a los 8 s
-       y el catálogo sigue vivo en vez de quedarse esperando */
-    var control = ("AbortController" in window) ? new AbortController() : null;
-    var corte = control ? setTimeout(function () { control.abort(); }, 8000) : null;
-    return fetch(SUPA + ruta, {
-      method: opciones.method || "GET",
-      headers: cab,
-      body: opciones.body ? JSON.stringify(opciones.body) : undefined,
-      signal: control ? control.signal : undefined
-    }).then(function (r) {
-      if (corte) clearTimeout(corte);
-      return r.text().then(function (t) {
-        var datos = null;
-        try { datos = t ? JSON.parse(t) : null; } catch (e) { /* sin json */ }
-        if (!r.ok) {
-          var err = new Error("supabase " + r.status);
-          err.estado = r.status;
-          err.datos = datos;
-          throw err;
-        }
-        return datos;
-      });
-    }).catch(function (err) {
-      if (corte) clearTimeout(corte);
-      /* token caducado con la página abierta: renovar una vez y reintentar */
-      if (err && err.estado === 401 && sesion && sesion.refresh &&
-          !opciones._reintento && !opciones._sinRenovar) {
-        return refrescarSesion().then(function (ok) {
-          if (!ok) throw err;
-          var otra = {};
-          Object.keys(opciones).forEach(function (k) { otra[k] = opciones[k]; });
-          otra._reintento = true;
-          return supaFetch(ruta, otra);
-        });
-      }
-      throw err;
-    });
-  }
-
-  /* ----- sesión ----- */
-  function guardarSesion() {
-    try {
-      if (sesion) localStorage.setItem("amelies-sesion", JSON.stringify(sesion));
-      else localStorage.removeItem("amelies-sesion");
-    } catch (e) { /* sin guardado, la sesión vive en memoria */ }
-  }
-  var renovacionTimer = null;
-  var renovando = null;
-  function aplicarSesion(datos, usuario) {
-    sesion = {
-      token: datos.access_token,
-      refresh: datos.refresh_token,
-      expira: Date.now() + (datos.expires_in || 3600) * 1000,
-      id: (datos.user && datos.user.id) || (sesion && sesion.id) || "",
-      correo: ((datos.user && datos.user.email) || (sesion && sesion.correo) || "").toLowerCase(),
-      usuario: usuario || (sesion && sesion.usuario) || ""
-    };
-    guardarSesion();
-    pintarCuenta();
-    programarRenovacion();
-  }
-  /* renovar antes de que caduque, también con la página abierta */
-  function programarRenovacion() {
-    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
-    if (!sesion || !sesion.refresh) return;
-    var espera = Math.max(5000, sesion.expira - Date.now() - 5 * 60 * 1000);
-    renovacionTimer = setTimeout(function () { refrescarSesion(); }, espera);
-  }
-  function sesionInvalida(err) {
-    if (!err) return false;
-    if (err.estado === 401) return true;
-    var d = err.datos || {};
-    return err.estado === 400 &&
-      (d.error === "invalid_grant" || d.error_code === "refresh_token_not_found" ||
-       /invalid_grant|refresh token/i.test(d.msg || d.error_description || ""));
-  }
-  function sesionGuardada() {
-    try { return JSON.parse(localStorage.getItem("amelies-sesion") || "null"); }
-    catch (e) { return null; }
-  }
-  function caducarSesion(refreshUsado) {
-    /* nunca borrar una sesión más nueva guardada por otra pestaña:
-       si la guardada ya no es la que caducó, se adopta (#21) */
-    var guardada = sesionGuardada();
-    if (guardada && guardada.refresh && refreshUsado && guardada.refresh !== refreshUsado) {
-      sesion = guardada;
-      pintarCuenta();
-      programarRenovacion();
-      cargarMisLikes();
-      return;
-    }
-    sesion = null;
-    misLikes = {};
-    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
-    guardarSesion();
-    pintarCuenta();
-    refrescarCorazones();
-    remontarComentarios();
-    var saludo = $("#cuenta-saludo");
-    if (saludo) saludo.textContent = "Tu sesión caducó. Entra de nuevo con Google cuando quieras comentar o dar me gusta.";
-    /* no abrir el login solo: caducar en segundo plano no debe
-       interrumpir a quien está mirando el catálogo (P2) */
-  }
-  /* Una sola renovación a la vez y coordinada entre pestañas: el
-     refresh token rota al usarse, así que antes de gastar el nuestro
-     se mira si otra pestaña ya guardó una sesión más nueva. */
-  function refrescarSesion() {
-    if (!sesion || !sesion.refresh) return Promise.resolve(false);
-    if (renovando) return renovando;
-    function hacer(reintento) {
-      /* Otra pestaña pudo renovar mientras esta dormía: su refresh es
-         el bueno aunque su access también haya caducado ya. Adoptarla
-         sin mirar expira; si está caducada se renueva con SU refresh,
-         nunca con el nuestro ya rotado, cuyo invalid_grant caducaría
-         la sesión nueva guardada (#19/#20/#21/#24). */
-      var guardada = sesionGuardada();
-      if (guardada && guardada.refresh && guardada.refresh !== sesion.refresh) {
-        sesion = guardada;
-        pintarCuenta();
-        if (guardada.expira > Date.now()) {
-          programarRenovacion();
-          cargarMisLikes();
-          return Promise.resolve(true);
-        }
-      }
-      var refreshUsado = sesion.refresh;
-      return supaFetch("/auth/v1/token?grant_type=refresh_token", {
-        method: "POST", body: { refresh_token: refreshUsado }, _sinRenovar: true
-      }).then(function (d) {
-        /* sin Web Locks otra pestaña pudo guardar una sesión distinta
-           en vuelo: no pisarla con la nuestra */
-        var otra = sesionGuardada();
-        if (otra && otra.refresh && otra.refresh !== refreshUsado &&
-            otra.expira > Date.now()) {
-          sesion = otra;
-          pintarCuenta();
-          programarRenovacion();
-          cargarMisLikes();
-          return true;
-        }
-        aplicarSesion(d);
-        cargarMisLikes();
-        return true;
-      }).catch(function (err) {
-        if (sesionInvalida(err)) {
-          /* el refresh usado ya rotó: si hay una sesión guardada
-             distinta, se adopta y se renueva con ella una vez */
-          var nueva = sesionGuardada();
-          if (!reintento && nueva && nueva.refresh && nueva.refresh !== refreshUsado) {
-            sesion = nueva;
-            pintarCuenta();
-            if (nueva.expira > Date.now()) {
-              programarRenovacion();
-              cargarMisLikes();
-              return true;
-            }
-            return hacer(true);
-          }
-          caducarSesion(refreshUsado);
-          return false;
-        }
-        /* fallo de red o 5xx: la sesión se conserva y se reintenta */
-        if (renovacionTimer) clearTimeout(renovacionTimer);
-        renovacionTimer = setTimeout(function () { refrescarSesion(); }, 60000);
-        return false;
-      });
-    }
-    var promesa = (navigator.locks && navigator.locks.request)
-      ? navigator.locks.request("amelies-renovar-sesion", function () { return hacer(false); })
-      : hacer(false);
-    renovando = promesa.then(function (ok) { renovando = null; return ok; },
-      function () { renovando = null; return false; });
-    return renovando;
-  }
   function cerrarSesion() {
     if (sesion) supaFetch("/auth/v1/logout", { method: "POST", _sinRenovar: true }).catch(function () {});
     sesion = null;
     misLikes = {};
-    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+    detenerRenovacion();
     guardarSesion();
     pintarCuenta();
     refrescarCorazones();
@@ -1816,7 +1640,7 @@
         if (sesion) {
           sesion = null;
           misLikes = {};
-          if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+          detenerRenovacion();
           pintarCuenta();
           refrescarCorazones();
           remontarComentarios();
@@ -2374,7 +2198,7 @@
 
   /* ----- eventos del taller ----- */
   function enlaceEvento(ev) {
-    var enlace = "https://amelies-handicrafts.pages.dev/?evento=" +
+    var enlace = SITIO_URL + "/?evento=" +
       encodeURIComponent(ev.slug) + "&utm_source=compartido";
     if (campanaVisita) enlace += "&utm_campaign=" + campanaVisita;
     return enlace;

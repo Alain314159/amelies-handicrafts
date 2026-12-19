@@ -86,7 +86,7 @@ function scriptsEnLinea(html) {
 
 function checkSintaxis() {
   const fallos = [];
-  const archivos = ["app.js", "sw.js"];
+  const archivos = ["comun.js", "app.js", "sw.js"];
   const dirWorkers = path.join(RAIZ, "herramientas", "workers");
   if (fs.existsSync(dirWorkers))
     for (const f of fs.readdirSync(dirWorkers).filter((f) => f.endsWith(".js")).sort())
@@ -112,6 +112,15 @@ function checkSintaxis() {
       try { new vm.Script(s.codigo, { filename: rel + " (script en línea)" }); }
       catch (e) { fallos.push(rel + " script en línea: " + e.message); }
     }
+  }
+  // comun.js debe cargarse antes que app.js (tienda y privacidad) y
+  // antes del script del panel: sin él no hay sesión ni supaFetch.
+  for (const [rel, despues] of [["index.html", 'src="app.js"'],
+      ["privacidad.html", 'src="app.js"'], ["panel.html", "configurarComun"]]) {
+    const html = leer(rel);
+    const iComun = html.indexOf('src="comun.js"');
+    if (iComun === -1 || iComun > html.indexOf(despues))
+      fallos.push(rel + ": comun.js no se carga antes de " + despues);
   }
   return { fallos, avisos: [], detalle: archivos.length + " archivos JS + " + enLinea + " scripts en línea únicos" };
 }

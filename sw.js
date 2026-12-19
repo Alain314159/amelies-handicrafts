@@ -20,8 +20,8 @@ var CACHE = "amelies-v4";
 var CACHE_FOTOS = "amelies-fotos-v4";
 var TOPE_FOTOS = 160;
 var TIMEOUT_MS = 3000;
-var NUCLEO = ["./", "index.html", "estilos.css", "app.js", "datos.json", "logo.jpg", "favicon.svg", "privacidad.html"];
-var VIVO = ["index.html", "datos.json", "app.js", "estilos.css"];
+var NUCLEO = ["./", "index.html", "estilos.css", "comun.js", "app.js", "datos.json", "logo.jpg", "favicon.svg", "privacidad.html"];
+var VIVO = ["index.html", "datos.json", "comun.js", "app.js", "estilos.css"];
 /* Orígenes de fotos permitidos para la caché en tiempo de ejecución.
    Cualquier otro origen se deja pasar sin tocar (Supabase API, eventos,
    Instagram...), para no guardar respuestas de datos ni de terceros. */

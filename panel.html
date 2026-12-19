@@ -327,12 +327,21 @@
   </div>
 </div>
 
+<script src="comun.js"></script>
 <script>
 (function () {
   "use strict";
-  var SUPA = "https://cjquipvwiccvimfyujxw.supabase.co";
-  var SUPA_CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqcXVpcHZ3aWNjdmltZnl1anh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODkzNjksImV4cCI6MjExMjk2NTM2OX0.zvp9BnezBd6FFV5GtmLtta0OmFzuSy4XIEmNkpb8B3k";
-  var sesion = null;
+  /* SUPA, SUPA_CLAVE, sesion, supaFetch y la renovación viven en
+     comun.js, compartidos con la tienda. Aquí solo se configura el
+     panel: timeout de 12 s, sus protecciones al renovar y qué
+     mostrar al caducar. La caducidad de 4 h sigue abajo (PANEL_MS). */
+  configurarComun({
+    timeoutSupa: 12000,
+    esPanel: true,
+    alCaducar: function () {
+      mostrarLogin("Tu sesion caduco. Vuelve a entrar con Google.");
+    }
+  });
   var datos = { perfiles: [], comentarios: [], likes: [], eventos: [], productos: [], filtro: [], admins: [],
     conteosComentarios: { revision: 0, oculto: 0, publico: 0, total: 0 }, emailDisponible: false };
   var MOD_PAGINA = 50;
@@ -357,66 +366,6 @@
   function renovarPanel() {
     try { localStorage.setItem("amelies-panel-hasta", String(Date.now() + PANEL_MS)); } catch (e) {}
   }
-  function fetchConTimeout(url, opciones, ms) {
-    opciones = opciones || {};
-    var corte = ("AbortController" in window) ? new AbortController() : null;
-    var reloj = corte ? setTimeout(function () { corte.abort(); }, ms || 12000) : null;
-    if (corte) opciones.signal = corte.signal;
-    return fetch(url, opciones).then(function (r) { if (reloj) clearTimeout(reloj); return r; },
-      function (e) { if (reloj) clearTimeout(reloj); throw e; });
-  }
-  function el(tag, clase, texto) {
-    var e = document.createElement(tag);
-    if (clase) e.className = clase;
-    if (texto !== undefined) e.textContent = texto;
-    return e;
-  }
-  function supaFetch(ruta, opciones) {
-    opciones = opciones || {};
-    var cab = {
-      "apikey": SUPA_CLAVE,
-      "Authorization": "Bearer " + (sesion ? sesion.token : SUPA_CLAVE),
-      "Content-Type": "application/json"
-    };
-    var prefer = [];
-    if (opciones.prefer) prefer.push(opciones.prefer);
-    if (opciones.conteo) prefer.push("count=exact");
-    if (prefer.length) cab["Prefer"] = prefer.join(",");
-    var corte = ("AbortController" in window) ? new AbortController() : null;
-    var reloj = corte ? setTimeout(function () { corte.abort(); }, 12000) : null;
-    return fetch(SUPA + ruta, {
-      method: opciones.method || "GET",
-      headers: cab,
-      signal: corte ? corte.signal : undefined,
-      body: opciones.body ? JSON.stringify(opciones.body) : undefined
-    }).then(function (r) { if (reloj) clearTimeout(reloj); return r; },
-            function (e) { if (reloj) clearTimeout(reloj); throw e; }).then(function (r) {
-      return r.text().then(function (t) {
-        var d = null;
-        try { d = t ? JSON.parse(t) : null; } catch (e) { /* sin json */ }
-        if (!r.ok) { var err = new Error("supabase " + r.status); err.estado = r.status; err.datos = d; throw err; }
-        if (opciones.conteo) {
-          var rango = r.headers.get("content-range") || "";
-          var total = parseInt(rango.split("/")[1], 10);
-          return { filas: d || [], total: isFinite(total) ? total : (d || []).length };
-        }
-        return d;
-      });
-    }).catch(function (err) {
-      /* token caducado con el panel abierto: renovar una vez y reintentar */
-      if (err && err.estado === 401 && sesion && sesion.refresh &&
-          !opciones._reintento && !opciones._sinRenovar) {
-        return refrescarSesion().then(function (ok) {
-          if (!ok) throw err;
-          var otra = {};
-          Object.keys(opciones).forEach(function (k) { otra[k] = opciones[k]; });
-          otra._reintento = true;
-          return supaFetch(ruta, otra);
-        });
-      }
-      throw err;
-    });
-  }
   /* Mutaciones que deben tocar filas: un no-op de RLS devuelve 204 y
      parecia exito (#18/#30). Se pide la fila de vuelta y se exige. */
   function exigirFilas(promesa) {
@@ -431,128 +380,6 @@
       window.alert("No se pudo " + que + ". Puede ser la conexion o que tu sesion caduco: " +
         "toca «Actualizar datos» y comprueba el estado real antes de repetirlo.");
     };
-  }
-  function guardarSesion() {
-    try {
-      if (sesion) localStorage.setItem("amelies-sesion", JSON.stringify(sesion));
-      else localStorage.removeItem("amelies-sesion");
-    } catch (e) { /* en memoria */ }
-  }
-  var renovacionTimer = null;
-  var renovando = null;
-  function programarRenovacion() {
-    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
-    if (!sesion || !sesion.refresh) return;
-    /* renovar antes de que caduque el token (~1 h), no solo al cargar:
-       la caducidad de 4 h del panel es otra cosa y sigue vigente */
-    var espera = Math.max(5000, sesion.expira - Date.now() - 5 * 60 * 1000);
-    renovacionTimer = setTimeout(function () { refrescarSesion(); }, espera);
-  }
-  function sesionInvalida(err) {
-    if (!err) return false;
-    if (err.estado === 401) return true;
-    var d = err.datos || {};
-    return err.estado === 400 &&
-      (d.error === "invalid_grant" || d.error_code === "refresh_token_not_found" ||
-       /invalid_grant|refresh token/i.test(d.msg || d.error_description || ""));
-  }
-  function caducarSesionPanel() {
-    /* otra pestana pudo rotar el refresh mientras esta dormia: su
-       sesion guardada no se borra por el fallo de la vieja */
-    try {
-      var guardada = JSON.parse(localStorage.getItem("amelies-sesion") || "null");
-      if (guardada && sesion && guardada.refresh && guardada.refresh !== sesion.refresh) {
-        sesion = guardada; programarRenovacion(); return;
-      }
-    } catch (e) { /* se caduca la de memoria */ }
-    sesion = null;
-    if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
-    guardarSesion();
-    mostrarLogin("Tu sesion caduco. Vuelve a entrar con Google.");
-  }
-  function refrescarSesion() {
-    if (!sesion || !sesion.refresh) return Promise.resolve(false);
-    if (renovando) return renovando;
-    function hacer(reintento) {
-      try {
-        var guardada = JSON.parse(localStorage.getItem("amelies-sesion") || "null");
-        if (guardada && guardada.refresh && guardada.refresh !== sesion.refresh) {
-          /* adoptarla aunque su access ya caduco (pestana dormida):
-             renovar con el refresh nuevo, no con el rotado viejo */
-          sesion = guardada;
-          if (guardada.expira > Date.now()) {
-            programarRenovacion();
-            return Promise.resolve(true);
-          }
-        }
-      } catch (e) { /* se renueva con la de memoria */ }
-      var refreshUsado = sesion.refresh;
-      var crudaAlEmpezar = null;
-      try { crudaAlEmpezar = localStorage.getItem("amelies-sesion"); } catch (e) { /* solo memoria */ }
-      return supaFetch("/auth/v1/token?grant_type=refresh_token", {
-        method: "POST", body: { refresh_token: sesion.refresh }, _sinRenovar: true
-      }).then(function (d) {
-        /* otra pestana pudo entrar/rotar/cerrar durante la peticion:
-           su sesion guardada manda y este exito no la pisa (#19-#24) */
-        if (!sesion || sesion.refresh !== refreshUsado) {
-          if (sesion) programarRenovacion();
-          return !!sesion;
-        }
-        try {
-          var crudaAhora = localStorage.getItem("amelies-sesion");
-          if (crudaAhora !== crudaAlEmpezar) {
-            var guardadaAhora = crudaAhora ? JSON.parse(crudaAhora) : null;
-            if (guardadaAhora && guardadaAhora.refresh &&
-                guardadaAhora.refresh !== refreshUsado) {
-              sesion = guardadaAhora;
-              programarRenovacion();
-              return true;
-            }
-            if (!crudaAhora && crudaAlEmpezar) {
-              /* cierre en otra pestana: no resucitar la sesion */
-              caducarSesionPanel();
-              return false;
-            }
-            /* mismo refresh, otros campos mas nuevos: partir de ellos */
-            if (guardadaAhora && guardadaAhora.refresh === refreshUsado)
-              sesion = guardadaAhora;
-          }
-        } catch (e) { /* sin lectura, se guarda la de memoria */ }
-        sesion.token = d.access_token || sesion.token;
-        sesion.refresh = d.refresh_token || sesion.refresh;
-        sesion.expira = Date.now() + (d.expires_in || 3600) * 1000;
-        if (d.user) {
-          if (!sesion.id) sesion.id = d.user.id;
-          if (d.user.email) sesion.correo = d.user.email.toLowerCase();
-        }
-        guardarSesion();
-        programarRenovacion();
-        return true;
-      }).catch(function (err) {
-        if (sesionInvalida(err)) {
-          /* rotacion en otra pestana durante la peticion: adoptar la
-             guardada y reintentar una vez antes de caducar nada */
-          try {
-            var nueva = JSON.parse(localStorage.getItem("amelies-sesion") || "null");
-            if (!reintento && nueva && nueva.refresh && nueva.refresh !== refreshUsado) {
-              sesion = nueva;
-              return hacer(true);
-            }
-          } catch (e) { /* caduca abajo */ }
-          caducarSesionPanel(); return false;
-        }
-        /* red o 5xx: la sesion guardada NO se borra; reintento en 1 min */
-        if (renovacionTimer) clearTimeout(renovacionTimer);
-        renovacionTimer = setTimeout(function () { refrescarSesion(); }, 60000);
-        return false;
-      });
-    }
-    var promesa = (navigator.locks && navigator.locks.request)
-      ? navigator.locks.request("amelies-renovar-sesion", function () { return hacer(false); })
-      : hacer();
-    renovando = promesa.then(function (ok) { renovando = null; return ok; },
-      function () { renovando = null; return false; });
-    return renovando;
   }
   function slugify(t) {
     return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -760,7 +587,7 @@
       try { nueva = ev.newValue ? JSON.parse(ev.newValue) : null; } catch (e) {}
       if (!nueva) {
         if (sesion) { sesion = null;
-          if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+          detenerRenovacion();
           mostrarLogin("La sesión se cerró en otra pestaña."); }
         return;
       }
@@ -775,7 +602,7 @@
     $("panel-salir").addEventListener("click", function () {
       if (sesion) supaFetch("/auth/v1/logout", { method: "POST", _sinRenovar: true }).catch(function () {});
       sesion = null;
-      if (renovacionTimer) { clearTimeout(renovacionTimer); renovacionTimer = null; }
+      detenerRenovacion();
       guardarSesion();
       try { localStorage.removeItem("amelies-panel-hasta"); } catch (e) {}
       mostrarLogin();
@@ -1714,7 +1541,6 @@ $("form-filtro").addEventListener("submit", function (ev) {
 /* Estadísticas de visitas: el mismo código de la página de antes */
 window.cargarEstadisticas = (function () {
   "use strict";
-  var URL_RESUMEN = "https://amelies-eventos.tienda-ul5r2q.workers.dev/resumen";
   var BOTONES = {
     tarjeta: "Botón de la pieza", visor: "Botón de la foto grande",
     cabecera: "Botón de arriba", hero: "Botón del inicio",
@@ -1950,7 +1776,7 @@ window.cargarEstadisticas = (function () {
     pintarSinInteres(piezas);
   }
   function pintarSinInteres(piezas) {
-    fetchTimeout("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
+    fetchConTimeout("datos.json").then(function (r) { return r.json(); }).then(function (cat) {
       var porClave = {};
       piezas.forEach(function (p) { porClave[p.categoria + "|" + p.pieza] = p; });
       var nunca = [], vistasSinWa = [], novedades = [];
@@ -1986,17 +1812,10 @@ window.cargarEstadisticas = (function () {
       $("sin-interes").innerHTML = '<p class="vacio">No se pudo cruzar con el catálogo ahora mismo.</p>';
     });
   }
-  function fetchTimeout(url) {
-    var corte = ("AbortController" in window) ? new AbortController() : null;
-    var reloj = corte ? setTimeout(function () { corte.abort(); }, 12000) : null;
-    return fetch(url, corte ? { signal: corte.signal } : undefined)
-      .then(function (r) { if (reloj) clearTimeout(reloj); return r; },
-            function (e) { if (reloj) clearTimeout(reloj); throw e; });
-  }
   function cargar() {
     $("carga-error").hidden = true;
     $("cargando").hidden = false;
-    fetchTimeout(URL_RESUMEN)
+    fetchConTimeout(URL_RESUMEN)
       .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
       .then(function (d) {
         if (!d.ok) throw new Error("datos");
