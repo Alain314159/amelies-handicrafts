@@ -92,10 +92,21 @@ function redPrimero(ev, url) {
   var red = fetch(ev.request.url, { cache: "no-cache" }).then(function (res) {
     /* solo guardar respuestas buenas: un error guardado se vería siempre.
        En navegaciones a /pieza/* y /panel también se guarda la página,
-       para poder abrirla sin conexión. */
-    if (res.ok) guardar(CACHE, clave, res);
+       para poder abrirla sin conexión. Guardar va dentro de waitUntil
+       (#78/#79): si la copia ganó el timeout, la respuesta ya se sirvió
+       y sin waitUntil el navegador podía terminar el SW antes de que
+       la copia nueva quedara guardada. */
+    /* con ?pieza=/?evento= el HTML trae title/OG de esa pieza/evento
+       (middleware #38/#61): guardarlo bajo la clave sin query
+       envenenaría la copia de / al servirla sin conexión */
+    var ogDinamico = url.searchParams.has("pieza") || url.searchParams.has("evento");
+    if (res.ok && !ogDinamico) ev.waitUntil(guardar(CACHE, clave, res));
     return res;
   });
+  /* waitUntil registrado ya, en síncrono desde el fetch: mantiene vivo
+     el evento hasta que la red resuelva y pueda registrar el guardado,
+     aunque el timeout ya haya servido la copia. */
+  ev.waitUntil(red.catch(function () { return null; }));
   var copiaGuardada = caches.match(clave, { ignoreSearch: true }).then(function (res) {
     if (res || !esNavegacion) return res;
     /* navegación sin copia propia (p. ej. /panel sin visitar): el
@@ -119,6 +130,12 @@ function fotoPrimeroCopia(ev, url, externa) {
   /* en fotos externas la query SÍ distingue la imagen (?w= y ?src=),
      así que la clave la conserva; en las propias se guarda sin query */
   var clave = externa ? ev.request.url : claveSinQuery(url);
+  /* Fondo registrado en síncrono desde el fetch (#78/#79): la búsqueda
+     en caché es asíncrona y sin esto el evento podía terminar antes de
+     registrar el guardado/borrado de la foto en waitUntil. */
+  var avisarFin;
+  var fondo = new Promise(function (resolve) { avisarFin = resolve; });
+  ev.waitUntil(fondo);
   return caches.match(clave, { ignoreSearch: !externa }).then(function (copia) {
     function pedir(modo) {
       var opciones = { cache: "no-cache" };
@@ -135,15 +152,25 @@ function fotoPrimeroCopia(ev, url, externa) {
        200 o 404/502, y guardarla envenenaba la caché con el error
        como si fuera la foto (#77/#78/#79). Un 404/410 legible además
        borra la copia vieja: la foto ya no existe. */
+    /* Devuelve la promesa del trabajo de caché y la registra en
+       waitUntil (#78/#79): guardar la foto, podar y borrar la copia
+       envenenada por un 404/410 ya no quedan como promesas flotantes
+       que el navegador pueda cortar al terminar el SW. */
     function guardarSiFoto(r) {
       var tipo = r.headers.get("content-type") || "";
       if (r.ok && tipo.indexOf("image/") === 0) {
-        guardar(cacheNombre, clave, r).then(function () {
-          if (externa) podarFotos();
+        var guardado = guardar(cacheNombre, clave, r).then(function () {
+          return externa ? podarFotos() : null;
         });
-      } else if (r.status === 404 || r.status === 410) {
-        borrarCopia();
+        ev.waitUntil(guardado);
+        return guardado;
       }
+      if (r.status === 404 || r.status === 410) {
+        var borrado = borrarCopia();
+        ev.waitUntil(borrado);
+        return borrado;
+      }
+      return Promise.resolve(null);
     }
     /* Fotos externas en cors: el Worker amelies-fotos y Supabase
        Storage mandan Access-Control-Allow-Origin, así que la
@@ -155,17 +182,24 @@ function fotoPrimeroCopia(ev, url, externa) {
       if (r.type === "opaque" || r.status === 0) {
         return pedir("no-cors").catch(function () { return copia; });
       }
-      guardarSiFoto(r);
-      return r;
+      /* encadenado también en la respuesta: sin copia previa, el
+         respondWith no termina hasta que la caché quedó al día */
+      return guardarSiFoto(r).then(function () { return r; });
     }).catch(function () {
       if (!externa) return copia;
       return pedir("no-cors").catch(function () { return copia; });
     });
+    /* el fondo síncrono se cierra cuando la red y su trabajo de caché
+       terminan, se sirva la copia o la respuesta fresca */
+    red.then(avisarFin, avisarFin);
     if (copia) {
       ev.waitUntil(red.catch(function () { return null; }));
       return copia;
     }
     return red;
+  }).catch(function (err) {
+    avisarFin();
+    throw err;
   });
 }
 

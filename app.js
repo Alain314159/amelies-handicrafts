@@ -74,21 +74,26 @@
     }
   } catch (e) { /* sin origen, no pasa nada */ }
   /* Los eventos se juntan unos segundos y salen en lote
-     {"eventos":[...]} (el Worker ya lo acepta entero) con
-     sendBeacon en text/plain (sin preflight CORS, el Worker lee el
-     cuerpo igual) para que sobrevivan a cerrar la página; si
-     sendBeacon no existe o se niega, fetch keepalive, y si el lote
-     no da 200 se reenvía uno a uno para no perder ninguno. */
+     {"eventos":[...]} (el Worker ya lo acepta entero) en text/plain
+     (sin preflight CORS, el Worker lee el cuerpo igual). Con la
+     página visible salen con fetch para poder leer la respuesta:
+     si el lote falla en parte, el Worker responde 500/503/429 con
+     {fallidos:[índices]} y se reenvían SOLO esos, uno a uno; los
+     ya guardados no se duplican (#6/#77/#85). sendBeacon, que no
+     confirma nada, solo se usa al ocultar o cerrar la página,
+     cuando ya no se puede esperar la respuesta. */
   var colaEventos = [];
   var colaTimer = null;
-  function enviarEventoSuelto(body) {
+  function enviarEventoSuelto(body, alOcultar) {
     var texto = JSON.stringify(body);
-    try {
-      if (navigator.sendBeacon &&
-          navigator.sendBeacon(EVENTOS_URL, new Blob([texto], { type: "text/plain;charset=UTF-8" }))) {
-        return;
-      }
-    } catch (e) { /* se intenta con fetch */ }
+    if (alOcultar) {
+      try {
+        if (navigator.sendBeacon &&
+            navigator.sendBeacon(EVENTOS_URL, new Blob([texto], { type: "text/plain;charset=UTF-8" }))) {
+          return;
+        }
+      } catch (e) { /* se intenta con fetch */ }
+    }
     fetch(EVENTOS_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
@@ -96,32 +101,56 @@
       keepalive: true
     }).catch(function () { /* sin internet, no pasa nada */ });
   }
-  function vaciarColaEventos() {
+  function vaciarColaEventos(alOcultar) {
     if (colaTimer) { clearTimeout(colaTimer); colaTimer = null; }
     if (!colaEventos.length) return;
     var lote = colaEventos;
     colaEventos = [];
-    if (lote.length === 1) { enviarEventoSuelto(lote[0]); return; }
+    if (lote.length === 1) { enviarEventoSuelto(lote[0], alOcultar); return; }
     var texto = JSON.stringify({ eventos: lote });
-    try {
-      if (navigator.sendBeacon &&
-          navigator.sendBeacon(EVENTOS_URL, new Blob([texto], { type: "text/plain;charset=UTF-8" }))) {
-        return;
-      }
-    } catch (e) { /* se intenta con fetch */ }
+    if (alOcultar) {
+      try {
+        if (navigator.sendBeacon &&
+            navigator.sendBeacon(EVENTOS_URL, new Blob([texto], { type: "text/plain;charset=UTF-8" }))) {
+          return;
+        }
+      } catch (e) { /* se intenta con fetch */ }
+      fetch(EVENTOS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: texto,
+        keepalive: true
+      }).catch(function () { /* la página se va: sin confirmación */ });
+      return;
+    }
     fetch(EVENTOS_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: texto,
       keepalive: true
     }).then(function (r) {
-      if (!r.ok) lote.forEach(enviarEventoSuelto);
-    }).catch(function () { /* sin internet, no pasa nada */ });
+      if (r.ok) return null;
+      return r.json().catch(function () { return null; }).then(function (datos) {
+        /* solo los índices fallidos; sin esa lista no se reenvía el
+           lote entero, porque duplicaría los ya guardados */
+        if (!datos || !Array.isArray(datos.fallidos)) return;
+        var vistosIdx = {};
+        datos.fallidos.forEach(function (i) {
+          if (typeof i === "number" && i % 1 === 0 && i >= 0 && i < lote.length &&
+              !vistosIdx[i]) {
+            vistosIdx[i] = true;
+            enviarEventoSuelto(lote[i]);
+          }
+        });
+      });
+    }).catch(function () {
+      /* sin respuesta no se sabe si llegó: reenviar duplicaría */
+    });
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") vaciarColaEventos();
+    if (document.visibilityState === "hidden") vaciarColaEventos(true);
   });
-  window.addEventListener("pagehide", vaciarColaEventos);
+  window.addEventListener("pagehide", function () { vaciarColaEventos(true); });
   function track(tipo, datos) {
     try {
       var body = { t: tipo };
@@ -193,6 +222,8 @@
     if (profEnviada || profMax === 0) return;
     profEnviada = true;
     track("scroll", { valor: String(profMax) });
+    /* solo se llama al ocultar/cerrar: sale ya, sin esperar el lote */
+    vaciarColaEventos(true);
   }
 
   /* ---------- utilidades ---------- */
@@ -1442,6 +1473,61 @@
     refrescarCorazones();
     remontarComentarios();
   }
+  /* Borrar mi cuenta (#71): lo hace la RPC borrar_mi_cuenta() con la
+     sesión de Google de la propia persona, sin pedirlo por WhatsApp
+     ni tener que comprobar a mano de quién es la cuenta. */
+  var borrandoCuenta = false;
+  /* Dos vías, mismo borrado (#71): el botón del diálogo de cuenta en
+     el catálogo (#cuenta-borrar) y el de privacidad.html
+     (#borrar-cuenta, con su estado #borrar-cuenta-estado). */
+  function botonesBorrarCuenta() {
+    return [$("#cuenta-borrar"), $("#borrar-cuenta")].filter(Boolean);
+  }
+  function avisosBorrarCuenta() {
+    return [$("#cuenta-borrar-aviso"), $("#borrar-cuenta-estado")].filter(Boolean);
+  }
+  function avisarBorrarCuenta(texto) {
+    avisosBorrarCuenta().forEach(function (aviso) {
+      aviso.textContent = texto;
+      aviso.hidden = !texto;
+    });
+  }
+  function borrarMiCuenta() {
+    if (borrandoCuenta) return;
+    if (!sesion) {
+      avisarBorrarCuenta("Primero entra con tu cuenta de Google en el catálogo; " +
+        "después vuelve aquí y toca «Borrar mi cuenta».");
+      return;
+    }
+    if (!window.confirm("¿Seguro que quieres borrar tu cuenta? " +
+        "Esta acción no se puede deshacer.")) return;
+    borrandoCuenta = true;
+    var idBorrado = sesion.id;
+    botonesBorrarCuenta().forEach(function (btn) {
+      btn.disabled = true; btn.textContent = "Borrando tu cuenta…";
+    });
+    avisarBorrarCuenta("");
+    function terminar() {
+      borrandoCuenta = false;
+      botonesBorrarCuenta().forEach(function (btn) {
+        btn.disabled = false; btn.textContent = "Borrar mi cuenta";
+      });
+    }
+    supaFetch("/rest/v1/rpc/borrar_mi_cuenta", { method: "POST", body: {} })
+      .then(function () {
+        terminar();
+        /* cerrar la sesión local solo si sigue siendo la borrada */
+        if (sesion && sesion.id === idBorrado) cerrarSesion();
+        avisarBorrarCuenta("Tu cuenta fue borrada.");
+      })
+      .catch(function (err) {
+        terminar();
+        var detalle = err && err.datos && (err.datos.message || err.datos.msg);
+        avisarBorrarCuenta(detalle && /único admin/.test(detalle)
+          ? "Eres el único admin: da acceso a otra cuenta antes de borrar la tuya."
+          : "No se pudo borrar tu cuenta. Revisa tu conexión y prueba de nuevo.");
+      });
+  }
   function cargarSesionGuardada() {
     try {
       var cruda = localStorage.getItem("amelies-sesion");
@@ -1484,6 +1570,12 @@
     var listo = !!(sesion && sesion.usuario);
     if (bloqueSesion) bloqueSesion.hidden = !listo;
     if (bloqueForm) bloqueForm.hidden = listo;
+    /* borrar la cuenta vale con cualquier sesión de Google, también
+       antes de elegir nombre de usuario (#71) */
+    var btnBorrar = $("#cuenta-borrar");
+    if (btnBorrar) btnBorrar.hidden = !sesion;
+    var avisoBorrar = $("#cuenta-borrar-aviso");
+    if (avisoBorrar && sesion) { avisoBorrar.hidden = true; avisoBorrar.textContent = ""; }
     var btnGoogle = $("#cuenta-google");
     var formUsuario = $("#form-usuario");
     if (btnGoogle) {
@@ -1497,6 +1589,7 @@
     cerrarDialogo("cuenta");
   }
   function abrirCuenta() {
+    if (!$("#cuenta-fondo")) return; /* privacidad: sin diálogo de cuenta */
     pintarCuenta();
     var recien = $("#cuenta-fondo").hidden;
     if (recien) abrirCapa("cuenta", cerrarCuentaReal);
@@ -1637,8 +1730,13 @@
   function iniciarCuenta() {
     var deGoogle = recogerSesionDeGoogle();
     if (!deGoogle) cargarSesionGuardada();
+    /* privacidad.html (#71): botón propio, sin diálogo ni catálogo;
+       la sesión guardada ya se cargó arriba y borrarMiCuenta avisa
+       si no hay sesión de Google */
+    var btnPrivacidad = $("#borrar-cuenta");
+    if (btnPrivacidad) btnPrivacidad.addEventListener("click", borrarMiCuenta);
     var fondo = $("#cuenta-fondo");
-    if (!fondo) return;
+    if (fondo) {
     $("#cuenta-btn").addEventListener("click", abrirCuenta);
     function cerrarCuenta() {
       if (!cerrarCapa("cuenta")) cerrarCuentaReal();
@@ -1649,6 +1747,24 @@
       if (ev.key === "Escape" && !fondo.hidden) cerrarCuenta();
     });
     $("#cuenta-salir").addEventListener("click", function () { cerrarSesion(); cerrarCuenta(); });
+    /* botón de borrar la cuenta, creado aquí porque esta zona solo
+       toca app.js; pintarCuenta lo muestra solo con sesión (#71) */
+    if (!$("#cuenta-borrar")) {
+      var cajaCuenta = fondo.querySelector(".cuenta-caja") || fondo;
+      var btnBorrar = el("button", "btn btn-sec", "Borrar mi cuenta");
+      btnBorrar.type = "button";
+      btnBorrar.id = "cuenta-borrar";
+      btnBorrar.hidden = !sesion;
+      btnBorrar.style.cssText = "margin-top:14px;min-height:44px";
+      btnBorrar.addEventListener("click", borrarMiCuenta);
+      var avisoBorrar = el("p", "cuenta-nota");
+      avisoBorrar.id = "cuenta-borrar-aviso";
+      avisoBorrar.setAttribute("role", "status");
+      avisoBorrar.hidden = true;
+      cajaCuenta.appendChild(btnBorrar);
+      cajaCuenta.appendChild(avisoBorrar);
+    }
+    } /* fin diálogo de cuenta: lo de abajo vale también en privacidad */
     /* otra pestaña renueva o cierra sesión: esta se entera al momento */
     window.addEventListener("storage", function (ev) {
       if (ev.key !== "amelies-sesion") return;
@@ -1687,6 +1803,7 @@
     window.addEventListener("focus", function () {
       if (sesion && sesion.expira - Date.now() < 5 * 60 * 1000) refrescarSesion();
     });
+    if (!fondo) return;
     $("#cuenta-google").addEventListener("click", entrarConGoogle);
     $("#form-usuario").addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -1833,6 +1950,7 @@
   }
   var socialCargadoEn = 0;
   function cargarSocial(forzar) {
+    if (!$("#rejilla")) return; /* privacidad: sin corazones ni conteos */
     var ahora = Date.now();
     if (!forzar && ahora - socialCargadoEn < 30000) return;
     socialCargadoEn = ahora;
@@ -2040,9 +2158,10 @@
         input.disabled = false;
       }
       if (destino.evento_id) {
-        supaFetch("/rest/v1/eventos?id=eq." + destino.evento_id + "&select=estado")
+        supaFetch("/rest/v1/eventos?id=eq." + destino.evento_id + "&select=*")
           .then(function (filas) {
-            if (filas && filas[0] && filas[0].estado !== "abierto") {
+            /* borrador, cerrado, pasado cierra_en o cupo lleno (#63) */
+            if (filas && filas[0] && !eventoAbierto(filas[0])) {
               liberar();
               input.placeholder = "Este evento ya cerró: ya no se puede comentar.";
               cargarEventos(true);
@@ -2218,7 +2337,43 @@
     if (campanaVisita) enlace += "&utm_campaign=" + campanaVisita;
     return enlace;
   }
+  /* Un evento en borrador no se muestra en la web (#63). Si vienen
+     cierra_en o cupo, se respetan: pasado el cierre o con el cupo
+     lleno el evento se trata como cerrado aunque estado diga
+     abierto. Sin esas columnas, todo sigue como antes. */
+  function eventoVisible(ev) {
+    return !!ev && ev.estado !== "borrador";
+  }
+  function cupoEvento(ev) {
+    if (!ev || ev.cupo === null || ev.cupo === undefined || ev.cupo === "") return null;
+    var cupo = Number(ev.cupo);
+    return isFinite(cupo) && cupo >= 0 ? cupo : null;
+  }
+  function ocupadosEvento(ev) {
+    var crudo = ev.ocupados !== null && ev.ocupados !== undefined ? ev.ocupados
+      : ev.inscritos !== null && ev.inscritos !== undefined ? ev.inscritos
+      : ev.apuntados !== null && ev.apuntados !== undefined ? ev.apuntados
+      : ev.participantes;
+    if (crudo === null || crudo === undefined || crudo === "") return null;
+    var n = Number(crudo);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  function eventoCompleto(ev) {
+    var cupo = cupoEvento(ev);
+    if (cupo === null) return false;
+    var ocupados = ocupadosEvento(ev);
+    return ocupados !== null && ocupados >= cupo;
+  }
+  function eventoAbierto(ev) {
+    if (!eventoVisible(ev) || ev.estado !== "abierto") return false;
+    if (ev.cierra_en) {
+      var cierre = Date.parse(ev.cierra_en);
+      if (!isNaN(cierre) && cierre <= Date.now()) return false;
+    }
+    return !eventoCompleto(ev);
+  }
   function tarjetaEvento(ev) {
+    var abierto = eventoAbierto(ev);
     var caja = el("article", "evento");
     caja.id = "evento-" + ev.slug;
     caja.tabIndex = -1;
@@ -2230,10 +2385,27 @@
       caja.appendChild(img);
     }
     caja.appendChild(el("h3", null, ev.titulo));
-    var estado = el("span", "evento-estado " + ev.estado,
-      ev.estado === "abierto" ? "Evento abierto" : "Evento cerrado");
+    var estado = el("span", "evento-estado " + (abierto ? "abierto" : "cerrado"),
+      abierto ? "Evento abierto"
+        : eventoCompleto(ev) ? "Cupo completo" : "Evento cerrado");
     caja.appendChild(estado);
     if (ev.descripcion) caja.appendChild(el("p", "evento-desc", ev.descripcion));
+    if (abierto && ev.cierra_en) {
+      var cierreMs = Date.parse(ev.cierra_en);
+      if (!isNaN(cierreMs)) {
+        caja.appendChild(el("p", "evento-desc", "Cierra el " +
+          new Date(cierreMs).toLocaleString("es", {
+            day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+          }) + "."));
+      }
+    }
+    var cupo = cupoEvento(ev);
+    if (cupo !== null) {
+      var ocupados = ocupadosEvento(ev);
+      caja.appendChild(el("p", "evento-desc", ocupados !== null && abierto
+        ? "Quedan " + Math.max(0, cupo - ocupados) + " de " + cupo + "."
+        : "Cupo: " + cupo + "."));
+    }
     var social = el("div", "social-fila");
     social.appendChild(botonCorazon("evento:" + ev.slug, ev.titulo));
     var conteo = el("span", "conteo-comentarios");
@@ -2250,7 +2422,7 @@
     });
     social.appendChild(btnCompartirEv);
     caja.appendChild(social);
-    if (ev.estado === "abierto") {
+    if (abierto) {
       var msg = ev.cta_mensaje || ("Hola Amélie, quiero participar en *" + ev.titulo + "*.");
       var cta = el("a", "btn btn-wa evento-cta", ev.cta_texto || "Pedir por WhatsApp");
       cta.href = "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(msg);
@@ -2287,11 +2459,14 @@
   var eventosCargadosEn = 0;
   var eventoEnfocado = false;
   function cargarEventos(forzar) {
+    if (!$("#eventos")) return; /* privacidad: sin sección de eventos */
     var ahora = Date.now();
     if (!forzar && ahora - eventosCargadosEn < 30000) return;
     supaFetch("/rest/v1/eventos?order=creado_en.desc&select=*").then(function (eventos) {
       eventosCargadosEn = Date.now();
-      if (!eventos || !eventos.length) {
+      /* los borradores no salen en la web (#63) */
+      eventos = (eventos || []).filter(eventoVisible);
+      if (!eventos.length) {
         $("#eventos").hidden = true;
         var navVacio = $("#nav-eventos");
         if (navVacio) navVacio.hidden = true;
@@ -2302,8 +2477,8 @@
       $("#eventos").hidden = false;
       var nav = $("#nav-eventos");
       if (nav) nav.hidden = false;
-      var abiertos = eventos.filter(function (e) { return e.estado === "abierto"; });
-      var cerrados = eventos.filter(function (e) { return e.estado !== "abierto"; });
+      var abiertos = eventos.filter(eventoAbierto);
+      var cerrados = eventos.filter(function (e) { return !eventoAbierto(e); });
       var lista = $("#eventos-lista");
       lista.innerHTML = "";
       var anterioresPrev = $("#eventos-anteriores");
@@ -2458,8 +2633,13 @@
     });
     window.addEventListener("pagehide", enviarProfundidad);
   }
-  atarControles();
-  atarVisor();
+  /* privacidad.html carga app.js solo para borrar la cuenta (#71):
+     sin #rejilla no hay catálogo que arrancar ni visor que atar */
+  var hayCatalogo = !!$("#rejilla");
+  if (hayCatalogo) {
+    atarControles();
+    atarVisor();
+  }
 
   function pintarTodo() {
     PLANO = [];
@@ -2552,7 +2732,7 @@
   /* Primero se pinta el catálogo local; los productos del panel se
      fusionan después si llegan. Supabase colgado ya no deja la
      página muerta (y supaFetch tiene timeout de 8 s). */
-  fetch("datos.json")
+  if (hayCatalogo) fetch("datos.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (datos) {
       DATOS = datos;

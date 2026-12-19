@@ -1,0 +1,10 @@
+# amelies-tarjetas · tarjetas de marca al compartir (Browser Run)
+# Despliegue (líder): wrangler deploy -c herramientas/workers/wrangler.amelies-tarjetas.toml
+# Sin secretos. Bindings reales verificados en Cloudflare el 2026-12-19 (#92).
+name = "amelies-tarjetas"
+main = "amelies-tarjetas.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[browser]
+binding = "BROWSER"

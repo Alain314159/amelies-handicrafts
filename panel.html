@@ -66,7 +66,7 @@
   }
   .chip-estado.abierto, .chip-estado.publico { background: #e3f7ea; color: #137a3d; }
   .chip-estado.cerrado, .chip-estado.oculto { background: #fdeef3; color: #8a6a72; }
-  .chip-estado.revision { background: #fff3d6; color: #8a6100; }
+  .chip-estado.revision, .chip-estado.borrador { background: #fff3d6; color: #8a6100; }
   .foto-previa { max-width: 220px; border-radius: 14px; margin-top: 10px; }
   .palabra-chip {
     display: inline-flex; align-items: center; gap: 8px; margin: 6px 6px 0 0;
@@ -160,7 +160,7 @@
     <!-- Eventos -->
     <section class="panel-seccion" data-sec="eventos">
     <h2 id="sec-eventos">Eventos</h2>
-    <p class="nota">Crea un evento (cajitas sorpresa, una rifa, una edición especial…). Mientras esté abierto, la gente puede comentar. Al cerrarlo ya nadie comenta, pero queda visible con sus comentarios en «Eventos anteriores».</p>
+    <p class="nota">Crea un evento (cajitas sorpresa, una rifa, una edición especial…). En borrador no se ve en la web. Mientras esté abierto, la gente puede comentar. Al cerrarlo ya nadie comenta, pero queda visible con sus comentarios en «Eventos anteriores».</p>
     <form id="form-evento" class="tarjeta-panel">
       <div class="cab" id="evento-form-titulo">Nuevo evento</div>
       <label>Título<input type="text" id="ev-titulo" required maxlength="80" placeholder="Ej.: Cajitas sorpresa de diciembre"></label>
@@ -168,13 +168,16 @@
       <label>Texto del botón de WhatsApp<input type="text" id="ev-cta-texto" maxlength="40" placeholder="Pedir mi cajita por WhatsApp"></label>
       <label>Mensaje que llega por WhatsApp <span class="ayuda">(si lo dejas vacío, se escribe solo con el título)</span><input type="text" id="ev-cta-mensaje" maxlength="200" placeholder="Hola Amélie, quiero una cajita sorpresa."></label>
       <label>Foto del evento <span class="ayuda">(opcional)</span><input type="file" id="ev-foto" accept="image/*"></label>
+      <label>Cupo <span class="ayuda">(opcional; vacío = sin cupo)</span><input type="number" id="ev-cupo" min="1" step="1" inputmode="numeric" placeholder="Ej.: 20"></label>
+      <label>Fecha y hora de cierre <span class="ayuda">(opcional; vacío = sin fecha de cierre)</span><input type="datetime-local" id="ev-cierra-en"></label>
       <label>Estado al guardar
         <select id="ev-estado">
+          <option value="borrador">Borrador: no se ve en la web ni acepta comentarios</option>
           <option value="abierto">Abierto: se ve en la web y acepta comentarios</option>
           <option value="cerrado">Cerrado: no acepta comentarios y queda en «Eventos anteriores»</option>
         </select>
       </label>
-      <p class="ayuda">Todavía no hay borrador invisible: un evento cerrado se sigue viendo en la web, solo que sin comentarios nuevos.</p>
+      <p class="ayuda">Un evento nuevo nace en borrador: revísalo aquí y ponlo abierto cuando quieras publicarlo. Un evento cerrado se sigue viendo en la web, solo que sin comentarios nuevos.</p>
       <img class="foto-previa" id="ev-foto-previa" alt="" hidden>
       <p class="error" id="ev-error" hidden></p>
       <p class="ok" id="ev-ok" hidden></p>
@@ -484,9 +487,37 @@
         }
       } catch (e) { /* se renueva con la de memoria */ }
       var refreshUsado = sesion.refresh;
+      var crudaAlEmpezar = null;
+      try { crudaAlEmpezar = localStorage.getItem("amelies-sesion"); } catch (e) { /* solo memoria */ }
       return supaFetch("/auth/v1/token?grant_type=refresh_token", {
         method: "POST", body: { refresh_token: sesion.refresh }, _sinRenovar: true
       }).then(function (d) {
+        /* otra pestana pudo entrar/rotar/cerrar durante la peticion:
+           su sesion guardada manda y este exito no la pisa (#19-#24) */
+        if (!sesion || sesion.refresh !== refreshUsado) {
+          if (sesion) programarRenovacion();
+          return !!sesion;
+        }
+        try {
+          var crudaAhora = localStorage.getItem("amelies-sesion");
+          if (crudaAhora !== crudaAlEmpezar) {
+            var guardadaAhora = crudaAhora ? JSON.parse(crudaAhora) : null;
+            if (guardadaAhora && guardadaAhora.refresh &&
+                guardadaAhora.refresh !== refreshUsado) {
+              sesion = guardadaAhora;
+              programarRenovacion();
+              return true;
+            }
+            if (!crudaAhora && crudaAlEmpezar) {
+              /* cierre en otra pestana: no resucitar la sesion */
+              caducarSesionPanel();
+              return false;
+            }
+            /* mismo refresh, otros campos mas nuevos: partir de ellos */
+            if (guardadaAhora && guardadaAhora.refresh === refreshUsado)
+              sesion = guardadaAhora;
+          }
+        } catch (e) { /* sin lectura, se guarda la de memoria */ }
         sesion.token = d.access_token || sesion.token;
         sesion.refresh = d.refresh_token || sesion.refresh;
         sesion.expira = Date.now() + (d.expires_in || 3600) * 1000;
@@ -535,6 +566,14 @@
   function fecha(iso) {
     try { return new Date(iso).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return ""; }
+  }
+  /* timestamptz -> valor de input datetime-local en hora local */
+  function valorFechaLocal(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    function dos(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()) +
+      "T" + dos(d.getHours()) + ":" + dos(d.getMinutes());
   }
 
   /* ----- foto: reducir en el teléfono y subir a Supabase ----- */
@@ -1132,7 +1171,10 @@
       var n = (ev._nComentarios === null || ev._nComentarios === undefined)
         ? datos.comentarios.filter(function (c) { return c.evento_id === ev.id; }).length
         : ev._nComentarios;
-      caja.appendChild(el("div", "meta", "Creado el " + fecha(ev.creado_en) + " · " + n + " comentarios"));
+      caja.appendChild(el("div", "meta", "Creado el " + fecha(ev.creado_en) + " · " + n + " comentarios" +
+        (ev.cupo ? " · cupo " + num(ev.cupo) : "") +
+        (ev.cierra_en ? " · cierra el " + fecha(ev.cierra_en) : "") +
+        (ev.estado === "borrador" ? " · no visible en la web" : "")));
       if (ev.descripcion) caja.appendChild(el("p", null, ev.descripcion));
       var acciones = el("div", "acciones");
       function boton(texto, clase, accion) {
@@ -1155,7 +1197,8 @@
           }));
         });
       } else {
-        boton("Reabrir evento", null, function () {
+        boton(ev.estado === "borrador" ? "Publicar evento" : "Reabrir evento",
+          ev.estado === "borrador" ? "principal" : null, function () {
           return exigirFilas(supaFetch("/rest/v1/eventos?id=eq." + ev.id + "&select=id,estado", {
             method: "PATCH", body: { estado: "abierto", cerrado_en: null },
             prefer: "return=representation"
@@ -1171,7 +1214,10 @@
         $("ev-descripcion").value = ev.descripcion || "";
         $("ev-cta-texto").value = ev.cta_texto || "";
         $("ev-cta-mensaje").value = ev.cta_mensaje || "";
-        $("ev-estado").value = ev.estado === "abierto" ? "abierto" : "cerrado";
+        $("ev-cupo").value = ev.cupo || "";
+        $("ev-cierra-en").value = ev.cierra_en ? valorFechaLocal(ev.cierra_en) : "";
+        $("ev-estado").value = ["borrador", "abierto", "cerrado"].indexOf(ev.estado) >= 0
+          ? ev.estado : "cerrado";
         $("ev-guardar").textContent = "Guardar cambios";
         $("ev-cancelar").hidden = false;
         $("form-evento").scrollIntoView({ behavior: "smooth" });
@@ -1290,10 +1336,7 @@
         if (!window.confirm("¿Eliminar la pieza «" + p.titulo + "» del catálogo? También se borran sus comentarios (con sus respuestas) y corazones, para que una pieza nueva con el mismo nombre no los herede."))
           { var ec = new Error("no"); ec.cancelado = true; return Promise.reject(ec); }
         var slug = encodeURIComponent(p.slug || "");
-        return Promise.all([
-          supaFetch("/rest/v1/comentarios?pieza=eq." + slug, { method: "DELETE" }),
-          supaFetch("/rest/v1/me_gusta?pieza=eq." + slug, { method: "DELETE" })
-        ]).then(function () {
+        return supaFetch("/rest/v1/rpc/borrar_restos_pieza", { method: "POST", body: { p_slug: p.slug || "" } }).then(function () {
           /* comprobar que no queda nada heredable: los corazones de
              otras cuentas pueden no dejarse borrar desde el panel */
           return Promise.all([
@@ -1445,9 +1488,35 @@ $("form-filtro").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var error = $("ev-error"), ok = $("ev-ok"), guardar = $("ev-guardar");
       error.hidden = true; ok.hidden = true;
-      guardar.disabled = true;
       var titulo = $("ev-titulo").value.trim();
-      var estado = $("ev-estado").value === "cerrado" ? "cerrado" : "abierto";
+      var estado = ["borrador", "abierto", "cerrado"].indexOf($("ev-estado").value) >= 0
+        ? $("ev-estado").value : "borrador";
+      var cupoTexto = $("ev-cupo").value.trim();
+      var cupo = cupoTexto === "" ? null : Number(cupoTexto);
+      if (cupo !== null && (!isFinite(cupo) || Math.floor(cupo) !== cupo || cupo < 1 || cupo > 100000)) {
+        error.textContent = "El cupo debe ser un número entero entre 1 y 100000, o déjalo vacío para no poner cupo.";
+        error.hidden = false;
+        return;
+      }
+      var cierraTexto = $("ev-cierra-en").value;
+      var cierraEn = cierraTexto ? new Date(cierraTexto) : null;
+      if (cierraEn && isNaN(cierraEn.getTime())) {
+        error.textContent = "La fecha de cierre no vale: elige una fecha y hora, o déjala vacía.";
+        error.hidden = false;
+        return;
+      }
+      /* la base exige cierra_en > creado_en (#63): en un evento nuevo
+         creado_en es ahora, así que una fecha pasada no vale */
+      var creadoEn = editandoEvento && editandoEvento.creado_en
+        ? new Date(editandoEvento.creado_en) : new Date();
+      if (cierraEn && !isNaN(creadoEn.getTime()) && cierraEn <= creadoEn) {
+        error.textContent = editandoEvento
+          ? "La fecha de cierre debe ser posterior a la creación del evento."
+          : "La fecha de cierre ya pasó: elige una fecha y hora futuras, o déjala vacía.";
+        error.hidden = false;
+        return;
+      }
+      guardar.disabled = true;
       var cuerpo = {
         titulo: titulo,
         descripcion: $("ev-descripcion").value.trim(),
@@ -1456,6 +1525,11 @@ $("form-filtro").addEventListener("submit", function (ev) {
         estado: estado,
         cerrado_en: estado === "cerrado" ? new Date().toISOString() : null
       };
+      /* cupo/cierra_en solo si hay valor o la fila ya trae esas
+         columnas: guardar sin ellos no depende de la migracion (#63) */
+      if (cupo !== null || (editandoEvento && "cupo" in editandoEvento)) cuerpo.cupo = cupo;
+      if (cierraEn || (editandoEvento && "cierra_en" in editandoEvento))
+        cuerpo.cierra_en = cierraEn ? cierraEn.toISOString() : null;
       var archivo = $("ev-foto").files && $("ev-foto").files[0];
       var fotoNueva = null;
       var fotoAnterior = editandoEvento ? editandoEvento.imagen : null;
@@ -1479,18 +1553,28 @@ $("form-filtro").addEventListener("submit", function (ev) {
       }).then(function () {
         guardar.disabled = false;
         ok.textContent = eraEdicion
-          ? "Evento actualizado (" + estado + ")."
-          : (estado === "abierto"
+          ? "Evento actualizado (" + estado + ")." +
+            (estado === "borrador" ? " No se ve en la web." : "")
+          : (estado === "borrador"
+            ? "Evento guardado en borrador: no se ve en la web. Edítalo y ponlo abierto cuando quieras publicarlo."
+            : estado === "abierto"
             ? "Evento creado: ya se ve en la web, abierto para comentarios."
             : "Evento creado cerrado: se ve en «Eventos anteriores» y no acepta comentarios hasta que lo abras.");
         ok.hidden = false;
         limpiarEvento();
         cargarTodo();
-      }).catch(function () {
+      }).catch(function (e) {
         guardar.disabled = false;
         guardar.textContent = eraEdicion ? "Guardar cambios" : "Crear evento";
         if (fotoNueva) borrarFoto(fotoNueva);
-        error.textContent = "No se pudo guardar el evento. Revisa la conexión y prueba de nuevo.";
+        /* sin reintento que publique un borrador a la fuerza: si la
+           base aun no admite borrador/cupo/cierra_en, se dice y no
+           se guarda nada visible (#63) */
+        var d = (e && e.datos) || {};
+        var textoError = [d.code, d.message, d.details, d.hint].join(" ");
+        error.textContent = /borrador|cupo|cierra_en|check/i.test(textoError)
+          ? "No se pudo guardar: el borrador, el cupo o la fecha de cierre aún no están habilitados en la base de datos. No se publicó nada; prueba sin cupo ni fecha, o en estado abierto/cerrado."
+          : "No se pudo guardar el evento. Revisa la conexión y prueba de nuevo.";
         error.hidden = false;
       });
     });
@@ -1635,6 +1719,7 @@ window.cargarEstadisticas = (function () {
     tarjeta: "Botón de la pieza", visor: "Botón de la foto grande",
     cabecera: "Botón de arriba", hero: "Botón del inicio",
     cierre: "Botón del final", flotante: "Botón flotante",
+    novedades: "Botón de novedades",
     grupo: "Botón del grupo", "grupo-cierre": "Botón del grupo (final)"
   };
   var CATEGORIAS = {

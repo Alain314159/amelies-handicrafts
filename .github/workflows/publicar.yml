@@ -33,7 +33,7 @@ jobs:
         run: |
           node --check app.js
           node --check sw.js
-          for w in herramientas/workers/*.js; do
+          for w in herramientas/workers/*.js functions/*.js; do
             echo "node --check $w"
             node --check "$w"
           done
@@ -125,6 +125,16 @@ jobs:
              sitemap.xml robots.txt sw.js panel.html privacidad.html \
              estadisticas.html _dist/
           cp -r fotos pieza _dist/
+          # functions/ NO va en el dist: wrangler pages deploy compila
+          # el functions/ del directorio donde se ejecuta (la raíz del
+          # repo en CI) como Pages Functions (OG dinámico
+          # ?pieza=/?evento=, #38/#61). Copiarlo al dist lo dejaría
+          # además como asset estático servible en /functions/...
+          # _routes.json limita las Functions a / y /index.html: sin
+          # él el middleware correría en todas las rutas (fotos, JS).
+          cat > _dist/_routes.json <<'ROUTES'
+          {"version":1,"include":["/","/index.html"],"exclude":[]}
+          ROUTES
 
           # 404 real: sin esto, Cloudflare devuelve el index con 200
           # para cualquier dirección inventada (soft-404).
@@ -167,9 +177,12 @@ jobs:
 
       - name: Comprobar el dist
         run: |
-          for f in index.html datos.json robots.txt sitemap.xml favicon.svg 404.html _headers sw.js; do
+          for f in index.html datos.json robots.txt sitemap.xml favicon.svg 404.html _headers _routes.json sw.js; do
             test -f "_dist/$f" || { echo "ERROR: falta _dist/$f"; exit 1; }
           done
+          # el middleware viaja desde la raíz del repo, no desde el dist
+          test -f functions/_middleware.js || { echo "ERROR: falta functions/_middleware.js en la raíz"; exit 1; }
+          test ! -e _dist/functions || { echo "ERROR: functions/ no debe ir en el dist"; exit 1; }
           test ! -e _dist/contenido.json || { echo "ERROR: contenido.json no debe publicarse"; exit 1; }
           grep -q "Sitemap:" _dist/robots.txt
           piezas=$(ls _dist/pieza/*.html | wc -l)

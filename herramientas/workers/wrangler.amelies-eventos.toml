@@ -1,0 +1,14 @@
+# amelies-eventos · telemetría del sitio (D1, tabla eventos)
+# Despliegue (líder): wrangler deploy -c herramientas/workers/wrangler.amelies-eventos.toml
+# Secretos (nunca en el repo): IP_SAL y STATS_KEY, con
+#   wrangler secret put IP_SAL -c herramientas/workers/wrangler.amelies-eventos.toml
+# Bindings reales verificados en Cloudflare el 2026-12-19 (#92).
+name = "amelies-eventos"
+main = "amelies-eventos.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "amelies-eventos"
+database_id = "ed3081f0-9fd7-4e28-ba62-4ab8fdbfecd8"

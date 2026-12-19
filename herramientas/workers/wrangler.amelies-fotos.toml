@@ -1,0 +1,10 @@
+# amelies-fotos · fotos a medida (binding de Images)
+# Despliegue (líder): wrangler deploy -c herramientas/workers/wrangler.amelies-fotos.toml
+# Sin secretos. Bindings reales verificados en Cloudflare el 2026-12-19 (#92).
+name = "amelies-fotos"
+main = "amelies-fotos.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[images]
+binding = "IMAGES"

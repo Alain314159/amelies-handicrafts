@@ -11,9 +11,18 @@
 #   SUPABASE_URL             opcional, para descargar Storage.
 #   SUPABASE_SERVICE_ROLE_KEY opcional, solo para descargar Storage.
 #   BACKUP_RETENCION_DIAS    opcional, por defecto 30.
+#   BACKUP_PG_MAYOR_SERVIDOR opcional, por defecto 17 (el de Supabase).
+#   BACKUP_SIN_STORAGE=1     solo si se acepta a propósito un backup sin
+#                            Storage; sin esto, faltar las credenciales de
+#                            Storage es un error (un backup incompleto no
+#                            debe parecer bueno).
 #
 # Uso:  SUPABASE_DB_URL=... BACKUP_DIR=~/backups/amelies ./backup.sh
 #       ./backup.sh --dry-run   (comprueba requisitos sin copiar nada)
+#       BACKUP_DIR=~/backups/amelies ./backup.sh --verificar [carpeta]
+#                            (sin secretos: comprueba SHA256SUMS y que el
+#                            volcado se puede listar; por defecto, el
+#                            backup más reciente de BACKUP_DIR)
 #
 # El backup contiene correos y hashes de auth.users: tratarlo como privado,
 # cifrar el disco/carpeta destino y no subirlo a ningún repo público.
@@ -21,19 +30,23 @@ set -euo pipefail
 umask 077
 
 DRY_RUN=0
+VERIFICAR=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
+[ "${1:-}" = "--verificar" ] && VERIFICAR=1
 
 falla() { echo "ERROR: $*" >&2; exit 1; }
 
-[ -n "${SUPABASE_DB_URL:-}" ] || falla "falta SUPABASE_DB_URL en el entorno"
 [ -n "${BACKUP_DIR:-}" ] || falla "falta BACKUP_DIR en el entorno"
+if [ "$VERIFICAR" = 0 ]; then
+  [ -n "${SUPABASE_DB_URL:-}" ] || falla "falta SUPABASE_DB_URL en el entorno"
+fi
 
 # Los secretos dejan de estar exportados: así ningún proceso hijo los hereda
 # en su entorno (visible en /proc/<pid>/environ) y la URL con contraseña
 # jamás viaja como argumento (visible en ps). Se pasan solo donde hacen
 # falta: la URL al ayudante que la trocea en variables libpq y la clave de
 # servicio solo a descargar-storage.py.
-DB_URL="$SUPABASE_DB_URL"; unset SUPABASE_DB_URL
+DB_URL="${SUPABASE_DB_URL:-}"; unset SUPABASE_DB_URL
 URL_STORAGE="${SUPABASE_URL:-}"; unset SUPABASE_URL
 CLAVE_STORAGE="${SUPABASE_SERVICE_ROLE_KEY:-}"; unset SUPABASE_SERVICE_ROLE_KEY
 
@@ -47,11 +60,15 @@ from urllib.parse import urlparse, parse_qsl, unquote
 
 url = os.environ.pop("SUPABASE_DB_URL")
 u = urlparse(url)
-if u.scheme not in ("postgres", "postgresql") or not u.hostname:
+params = dict(parse_qsl(u.query))
+# host en la query = socket local (p. ej. ?host=/tmp/pg); el de Supabase
+# en producción es un nombre TCP normal en la propia URL.
+host = params.get("host") or u.hostname
+if u.scheme not in ("postgres", "postgresql") or not host:
     sys.exit("ERROR: SUPABASE_DB_URL no es una URL postgres:// válida")
 entorno = dict(os.environ)
-entorno["PGHOST"] = u.hostname
-entorno["PGPORT"] = str(u.port or 5432)
+entorno["PGHOST"] = host
+entorno["PGPORT"] = params.get("port") or str(u.port or 5432)
 entorno["PGUSER"] = unquote(u.username or "postgres")
 if u.password:
     entorno["PGPASSWORD"] = unquote(u.password)
@@ -66,7 +83,10 @@ for clave, valor in parse_qsl(u.query):
 os.execvpe("pg_dump", ["pg_dump", *sys.argv[1:]], entorno)
 PY
 }
-if ! command -v pg_dump >/dev/null || ! command -v pg_restore >/dev/null; then
+if [ "$VERIFICAR" = 1 ]; then
+  command -v pg_restore >/dev/null \
+    || falla "falta pg_restore (paquete postgresql-client) para verificar"
+elif ! command -v pg_dump >/dev/null || ! command -v pg_restore >/dev/null; then
   [ "$DRY_RUN" = 1 ] || falla "faltan pg_dump/pg_restore (paquete postgresql-client)"
   echo "AVISO: faltan pg_dump/pg_restore en esta máquina; harían falta para el backup real." >&2
 fi
@@ -120,6 +140,50 @@ if [ -n "$REPO" ]; then
     "$REPO"/*) falla "BACKUP_DIR está dentro del repo ($REPO); elige una carpeta privada fuera" ;;
   esac
 fi
+# pg_dump más viejo que el servidor (PostgreSQL 17 en Supabase) se niega
+# a volcar; mejor decirlo aquí claro que con el error críptico de libpq.
+if command -v pg_dump >/dev/null; then
+  MAYOR_PG_DUMP="$(pg_dump --version | sed -n 's/.*PostgreSQL) \([0-9]*\).*/\1/p')"
+  MAYOR_SERVIDOR="${BACKUP_PG_MAYOR_SERVIDOR:-17}"
+  if [ -n "$MAYOR_PG_DUMP" ] && [ "$MAYOR_PG_DUMP" -lt "$MAYOR_SERVIDOR" ]; then
+    [ "$DRY_RUN" = 1 ] || [ "$VERIFICAR" = 1 ] \
+      || falla "pg_dump es de PostgreSQL $MAYOR_PG_DUMP y el servidor es $MAYOR_SERVIDOR: instala postgresql-client-$MAYOR_SERVIDOR"
+    echo "AVISO: pg_dump $MAYOR_PG_DUMP < servidor $MAYOR_SERVIDOR; el backup real fallaría." >&2
+  fi
+fi
+
+# --verificar: integridad del backup ya hecho, sin tocar la red ni secretos.
+if [ "$VERIFICAR" = 1 ]; then
+  CARPETA="${2:-}"
+  if [ -z "$CARPETA" ]; then
+    CARPETA="$(find "$DESTINO_ABS" -maxdepth 1 -type d -name 'supabase-*' \
+      ! -name '*.parcial' | sort | tail -1)"
+  fi
+  [ -n "$CARPETA" ] && [ -d "$CARPETA" ] || falla "no hay backup que verificar en $DESTINO_ABS"
+  [ -L "$CARPETA" ] && falla "$CARPETA es un enlace simbólico; no se verifica"
+  for f in esquema.sql datos.dump datos.listado.txt SHA256SUMS; do
+    [ -s "$CARPETA/$f" ] || falla "falta o está vacío: $CARPETA/$f"
+  done
+  ( cd "$CARPETA" && sha256sum -c SHA256SUMS >/dev/null ) \
+    || falla "SHA256SUMS no cuadra en $CARPETA"
+  command -v pg_restore >/dev/null \
+    || falla "falta pg_restore para listar el volcado"
+  pg_restore --list "$CARPETA/datos.dump" >/dev/null \
+    || falla "datos.dump no se puede listar con pg_restore"
+  echo "Backup verificado: $CARPETA (SHA256SUMS OK, volcado listable)"
+  exit 0
+fi
+
+# Sin credenciales de Storage el backup quedaría incompleto: error salvo
+# que se acepte a propósito con BACKUP_SIN_STORAGE=1.
+if [ -z "$URL_STORAGE" ] || [ -z "$CLAVE_STORAGE" ]; then
+  if [ "${BACKUP_SIN_STORAGE:-}" != 1 ]; then
+    [ "$DRY_RUN" = 1 ] \
+      || falla "faltan SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY: sin Storage el backup es incompleto (o BACKUP_SIN_STORAGE=1 a propósito)"
+    echo "AVISO: sin credenciales de Storage; el backup real fallaría sin BACKUP_SIN_STORAGE=1." >&2
+  fi
+fi
+
 [ "$DRY_RUN" = 1 ] || mkdir -p "$DESTINO_ABS"
 
 SELLO="$(date +%Y%m%d-%H%M%S)"
@@ -132,9 +196,17 @@ if [ "$DRY_RUN" = 1 ]; then
 fi
 
 # Sin -p y rechazando enlaces: un supabase-<sello> preplantado como symlink
-# redirigiría la escritura fuera del destino comprobado.
+# redirigiría la escritura fuera del destino comprobado. Se escribe en
+# .parcial y se renombra al final: un fallo a mitad no deja una carpeta
+# que parezca un backup bueno, y el trap la limpia.
 [ -L "$SALIDA" ] && falla "$SALIDA es un enlace simbólico; no se escribe ahí"
-mkdir "$SALIDA"
+[ -e "$SALIDA" ] && falla "$SALIDA ya existe; espera un segundo y reintenta"
+PARCIAL="$SALIDA.parcial"
+[ -L "$PARCIAL" ] && falla "$PARCIAL es un enlace simbólico; no se escribe ahí"
+mkdir "$PARCIAL"
+trap 'rm -rf "$PARCIAL"' EXIT
+SALIDA_FINAL="$SALIDA"
+SALIDA="$PARCIAL"
 
 # Esquema legible (para diff) y volcado restaurable con datos.
 # auth va incluido porque perfiles.id referencia auth.users: sin esos
@@ -156,8 +228,17 @@ else
 fi
 
 ( cd "$SALIDA" && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS )
+for f in esquema.sql datos.dump datos.listado.txt SHA256SUMS; do
+  [ -s "$SALIDA/$f" ] || falla "quedó vacío: $f; no se da por bueno el backup"
+done
 
-# Retención: borrar solo carpetas supabase-* más viejas que N días.
+# Solo ahora es un backup: renombrado atómico dentro del mismo destino.
+mv "$PARCIAL" "$SALIDA_FINAL"
+trap - EXIT
+SALIDA="$SALIDA_FINAL"
+
+# Retención: borrar solo carpetas supabase-* más viejas que N días
+# (las .parcial abandonadas también caducan por la misma regla).
 RETENCION="${BACKUP_RETENCION_DIAS:-30}"
 find "$DESTINO_ABS" -maxdepth 1 -type d -name 'supabase-*' \
   -mtime "+$RETENCION" -exec rm -rf {} +

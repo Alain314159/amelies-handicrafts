@@ -1,0 +1,15 @@
+# amelies-buscar · buscador por significado (Workers AI + Vectorize)
+# Despliegue (líder): wrangler deploy -c herramientas/workers/wrangler.amelies-buscar.toml
+# Secreto (nunca en el repo): wrangler secret put INDEXAR_CLAVE -c herramientas/workers/wrangler.amelies-buscar.toml
+# Bindings reales verificados en Cloudflare el 2026-12-19 (#92).
+name = "amelies-buscar"
+main = "amelies-buscar.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "amelies-piezas"

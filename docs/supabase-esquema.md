@@ -71,12 +71,11 @@ y las consultas de catálogo usadas, en
 2. `schema.sql` refleja producción tal cual, incluidos los grants excesivos
    de las vistas, marcados con comentario. Endurecerlos es una migración
    aparte con su sí, no una edición silenciosa de la foto.
-3. Arreglos de BD que estos veredictos piden: preparados como migración
-   revisable en
+3. Arreglos de BD que estos veredictos piden: migración
    [`herramientas/supabase/migracion-ronda2-2026-12-18.sql`](../herramientas/supabase/migracion-ronda2-2026-12-18.sql)
-   (ronda 2, **sin aplicar**: la aplica el líder tras revisar, en una sola
-   transacción y con preflight que aborta si los datos actuales violan las
-   reglas nuevas). Cubre #2 (CHECK slug en `pieza`/productos/eventos y de
+   **aplicada en producción** (ronda 4: el líder confirma migración
+   aplicada, panel usando la RPC `perfiles_admin` y sitio desplegado;
+   queda re-exportar `schema.sql`, que aún es la foto anterior). Cubre #2 (CHECK slug en `pieza`/productos/eventos y de
    formato en `perfiles.email`), #8 (email atado al JWT al crear perfil),
    #9 (trigger `respuesta_a`: padre raíz, público, misma pieza/evento),
    #14 (guardia de último admin con advisory lock), #23 (reservados +
@@ -92,11 +91,29 @@ y las consultas de catálogo usadas, en
    `POST /rest/v1/rpc/perfiles_admin`. Falta el cambio de consulta en el
    panel —sustituir `perfiles?select=...,email` por la RPC, conservando el
    fallback sin email— y aplicar la migración),
-   #67 (columnas `productos.video`/`video_texto` con CHECK Instagram https;
-   el panel con campo Instagram se despliega solo después de aplicar) y el
-   endurecimiento de grants de las vistas de conteos a solo `select` +
+   #67 (columnas `productos.video`/`video_texto` con CHECK Instagram https)
+   y el endurecimiento de grants de las vistas de conteos a solo `select` +
    `EXECUTE` retirado de las funciones que solo usan triggers.
-4. Backup: ver [`herramientas/supabase/README-backup.md`](../herramientas/supabase/README-backup.md)
+5. Ronda 4 (2026-12-19): migración
+   [`herramientas/supabase/migracion-ronda4-2026-12-19.sql`](../herramientas/supabase/migracion-ronda4-2026-12-19.sql)
+   **preparada, sin aplicar** (una transacción, re-ejecutable, probada
+   contra PostgreSQL local aplicando schema + ronda 2 + ronda 4 dos
+   veces con tests funcionales). Cubre #26 (trigger
+   `limitar_comentarios`: dedupe mismo autor/pieza-evento/texto
+   normalizado en 60 s con `unique_violation`, rate-limit 5/min +
+   10/hora + 30/día con advisory lock por autor y `creado_en` forzado
+   del servidor), #64 (RPC `borrar_restos_pieza(p_slug)` solo-admin que
+   borra `me_gusta`/`comentarios` del slug y devuelve conteos; no borra
+   la fila de `productos`), #63 (eventos nacen en `borrador`, columnas
+   `cupo`/`cierra_en` con CHECK, lectura pública solo abierto/cerrado,
+   comentar exige abierto y `cierra_en` sin pasar; el cupo es de
+   gestión visible y no limita comentarios) y #71 (RPC
+   `borrar_mi_cuenta()` que borra perfil/comentarios/me_gusta y el
+   usuario de `auth.users` de quien llama, con guardia de único admin).
+   Uso: `POST /rest/v1/rpc/borrar_restos_pieza` `{"p_slug":"..."}` y
+   `POST /rest/v1/rpc/borrar_mi_cuenta` `{}` con sesión; tras aplicar,
+   re-exportar `schema.sql`.
+6. Backup: ver [`herramientas/supabase/README-backup.md`](../herramientas/supabase/README-backup.md)
    (#11). Sin secretos en el repo: todo por variables de entorno.
    `backup.sh` ya no pasa la URL con contraseña como argumento de `pg_dump`
    (visible en `ps`): la trocea en variables libpq y la contraseña viaja
@@ -104,4 +121,12 @@ y las consultas de catálogo usadas, en
    físicas (`pwd -P`) sin crear nada, así un `BACKUP_DIR` que sea un enlace
    simbólico hacia el repo ya no la evade, y desde la ronda 3 también
    normaliza `.`/`..` del sufijo inexistente y re-resuelve, así
-   `/tmp/noexiste/../../<repo>` tampoco la evade (#11).
+   `/tmp/noexiste/../../<repo>` tampoco la evade (#11). Ronda 4:
+   escritura atómica en `.parcial` con renombrado al final, sin
+   credenciales de Storage falla (incompleto) salvo
+   `BACKUP_SIN_STORAGE=1`, exige cliente PostgreSQL 17+ y modo
+   `--verificar` sin secretos (SHA256SUMS + volcado listable). Flujo
+   completo probado contra PostgreSQL local con Storage simulado,
+   incluida restauración real con conteos; la primera ejecución
+   contra producción sigue pendiente de los secretos en el entorno
+   (ninguno en el repo).

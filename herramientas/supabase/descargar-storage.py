@@ -13,6 +13,8 @@ con protección contra rutas que escapen del destino.
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 BUCKETS = ("catalogo", "fotos")
@@ -29,8 +31,19 @@ def pedir(base, clave, ruta, datos=None):
         },
         method="POST" if datos is not None else "GET",
     )
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+    # Reintentos con espera: un corte de red a mitad no debe tumbar todo
+    # el backup. 4xx no se reintenta (es un error nuestro, no transitorio).
+    for intento in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or intento == 2:
+                raise
+        except urllib.error.URLError:
+            if intento == 2:
+                raise
+        time.sleep(2 ** intento)
 
 
 def listar(base, clave, bucket, prefijo=""):
@@ -81,8 +94,12 @@ def main():
             os.makedirs(os.path.dirname(destino), exist_ok=True)
             datos = pedir(base, clave,
                           f"/storage/v1/object/{bucket}/{urllib.request.quote(objeto)}")
-            with open(destino, "wb") as f:
+            # Escritura atómica: un corte no deja una foto a medias con
+            # nombre bueno dentro del backup.
+            parcial = destino + ".parcial"
+            with open(parcial, "wb") as f:
                 f.write(datos)
+            os.replace(parcial, destino)
             total += 1
         print(f"{bucket}: descargado")
     print(f"Storage: {total} objetos en {raiz}")

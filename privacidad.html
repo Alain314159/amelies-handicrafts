@@ -14,7 +14,9 @@
   h1{color:#a62b52;font-size:1.6rem}
   h2{color:#a62b52;font-size:1.1rem;margin-top:1.6em}
   a{color:#a62b52}
-  a:focus-visible{outline:3px solid #a62b52;outline-offset:2px}
+  a:focus-visible,button:focus-visible{outline:3px solid #a62b52;outline-offset:2px}
+  #borrar-cuenta{background:#a62b52;color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+  #borrar-cuenta:disabled{opacity:.6;cursor:default}
   li{margin:.25em 0}
 </style>
 </head>
@@ -63,9 +65,12 @@
   <h2>Cuánto tiempo se guardan</h2>
   <p>Tu cuenta, tus comentarios y tus me gusta se guardan mientras tengas la cuenta: si pides borrarla, se borran como se explica abajo. El identificador de estadísticas y el primer origen viven en tu navegador hasta que borras los datos del sitio. Los eventos de estadísticas ya enviados se conservan en el servidor para poder comparar periodos; todavía no hay un plazo fijo de borrado automático publicado.</p>
 
-  <h2>Borrar tus datos</h2>
+  <h2>Borrar tu cuenta y tus datos</h2>
   <p>Puedes borrar tus propios comentarios desde la web en cualquier momento.</p>
-  <p>Para borrar tu cuenta completa —perfil, comentarios y me gusta— escríbenos por WhatsApp al +53 56819009. Como la cuenta es de Google, un mensaje desde cualquier número no basta para demostrar que eres tú: antes de borrar nada te pediremos confirmar que la cuenta es tuya, por ejemplo entrando con esa misma cuenta de Google. Así nadie puede pedir que borren la cuenta de otra persona.</p>
+  <p>Para borrar tu cuenta completa —perfil, comentarios y me gusta— entra primero con tu cuenta de Google en el catálogo y después usa este botón. El borrado se hace desde tu propia sesión, así queda comprobado que la cuenta es tuya y nadie puede pedir que borren la cuenta de otra persona. Es definitivo: no se puede deshacer.</p>
+  <p><button type="button" id="borrar-cuenta">Borrar mi cuenta</button></p>
+  <p id="borrar-cuenta-estado" role="status" aria-live="polite"></p>
+  <p>Si no puedes entrar con tu cuenta de Google, escríbenos por WhatsApp al +53 56819009. Como la cuenta es de Google, un mensaje desde cualquier número no basta para demostrar que eres tú: antes de borrar nada te pediremos confirmar que la cuenta es tuya.</p>
   <p>El borrado alcanza tu perfil, tus comentarios y tus me gusta. No borra los mensajes que ya hayas enviado por WhatsApp ni los eventos de estadísticas ya registrados, que no llevan tu correo.</p>
 
   <h2>Contacto</h2>
@@ -73,5 +78,6 @@
 
   <p><a href="/">← Volver al catálogo</a></p>
 </main>
+<script src="app.js" defer></script>
 </body>
 </html>

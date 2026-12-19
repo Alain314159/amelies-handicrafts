@@ -19,6 +19,13 @@ Destino: carpeta **fuera del repo** (el script se niega si cae dentro),
 con permisos `0700`/`0600`, idealmente cifrada o en un disco externo.
 Nunca en un repo público ni en el mismo Supabase que se respalda.
 Retención por defecto: 30 días de carpetas `supabase-AAAAMMDD-HHMMSS`.
+Se escribe en `supabase-<sello>.parcial` y solo se renombra a carpeta
+definitiva cuando todo salió bien: un fallo a mitad no deja un backup
+que parezca bueno. Sin credenciales de Storage el script **falla**
+(backup incompleto) salvo `BACKUP_SIN_STORAGE=1` a propósito.
+Requiere `pg_dump`/`pg_restore` de PostgreSQL 17 o más nuevo (el
+servidor de Supabase es 17; un cliente más viejo se niega a volcar y
+el script lo dice antes de empezar).
 
 ## Secretos: ninguno en el repo
 
@@ -30,6 +37,16 @@ tareas que lo lance (cron/systemd/GitHub Actions con secrets en un repo
 **privado**), nunca en archivos del repo ni como argumentos de línea de
 comandos. La clave `service_role` salta toda la RLS: si se filtra, se
 rota en el panel de Supabase de inmediato.
+
+## Comprobar un backup ya hecho (sin secretos)
+
+```sh
+BACKUP_DIR=~/backups/amelies ./herramientas/supabase/backup.sh --verificar
+```
+
+Verifica el más reciente (o la carpeta que se le pase): archivos
+presentes y no vacíos, `SHA256SUMS` cuadra y `pg_restore --list`
+puede listar el volcado. No necesita ninguna credencial.
 
 ## Cadencia
 
@@ -43,7 +60,9 @@ rota en el panel de Supabase de inmediato.
 Un backup sin restaurar es una esperanza, no un backup:
 
 1. Crear un proyecto Supabase desechable (o Postgres local 17).
-2. `pg_restore --no-owner -d <url-desechable> datos.dump`
+2. `pg_restore --no-owner --clean --if-exists -d <url-desechable> datos.dump`
+   (`--clean --if-exists` evita el error de «schema public already
+   exists» al restaurar sobre una base recién creada)
    (en Postgres local, crear antes los roles `anon`, `authenticated`,
    `service_role` y un esquema `auth` mínimo con `auth.users`/`auth.uid()`,
    o restaurar solo `public` aceptando que la FK a `auth.users` se recrea
@@ -60,8 +79,13 @@ Un backup sin restaurar es una esperanza, no un backup:
   (proveedor Google, URLs de redirección) ni la de Cloudflare. Anotar esa
   configuración en `docs/` cuando cambie.
 - Sin la contraseña de la base de datos (no guardada hoy; restablecible en
-  el panel) ni la clave `service_role`, el script no puede correr: son el
-  único dato que falta para la primera ejecución real. No inventarlos ni
-  pegarlos en el chat: van directos al gestor de secretos.
+  el panel) ni la clave `service_role`, el script no puede correr contra
+  producción: son el único dato que falta para la primera ejecución real.
+  No inventarlos ni pegarlos en el chat: van directos al gestor de
+  secretos. El flujo completo (dry-run, volcado, Storage, `--verificar`,
+  detección de corrupción y restauración con conteos) sí está probado
+  de punta a punta contra un PostgreSQL local con Storage simulado
+  (ronda 4, 2026-12-19); falta solo correrlo contra producción con los
+  secretos en el entorno.
 - Borrados desde el panel siguen sin papelera: el backup semanal acota la
   pérdida a una semana; no sustituye un «deshacer».
