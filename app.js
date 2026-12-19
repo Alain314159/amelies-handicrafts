@@ -12,6 +12,7 @@
   var PLANO = []; // lista plana de todas las fotos (para el visor)
   var visorIdx = 0;
   var filtroActual = "todos";
+  var subfiltroLlaveros = "";
   var textoBusqueda = "";
 
   /* ---------- estadísticas propias: qué se toca en el sitio ----------
@@ -533,8 +534,45 @@
       cont.appendChild(b);
     });
   }
+
+  /* Subgrupos de llaveros (#59): 50 piezas en una sola fila esconden
+     la cola; chips por tema usando el titulo real de cada pieza. */
+  var GRUPOS_LLAVEROS = [
+    ["🐾 Animales", /abej|gat|perr|pez|ping|tortug|pulpo|capibara|dinosaurio|pollito|ballena|rana|osito|honguito/i],
+    ["🍓 Comida", /cruasan|rosquilla|mora|cereza|galleta|zanahoria|naranja|fresa|rollo|dona/i],
+    ["🌸 Flores", /ramo|campanilla|rosa|campanita|flor/i],
+    ["🎮 Personajes", /haunter|tata|chimuelo|caballero|calcifer|demogorgon|diglett|snitch|spider|totoro|bt21|mario/i]
+  ];
+  function construirSubfiltros() {
+    var filtros = $("#filtros");
+    if (!filtros) return;
+    var cont = document.getElementById("subfiltros");
+    if (!cont) {
+      cont = el("div", "filtros colecciones");
+      cont.id = "subfiltros";
+      cont.setAttribute("role", "group");
+      cont.setAttribute("aria-label", "Tipos de llavero");
+      filtros.parentNode.insertBefore(cont, filtros.nextSibling);
+    }
+    cont.innerHTML = "";
+    cont.hidden = filtroActual !== "llaveros";
+    if (cont.hidden) return;
+    GRUPOS_LLAVEROS.forEach(function (g) {
+      var b = el("button", "filtro coleccion" + (subfiltroLlaveros === g[0] ? " activo" : ""), g[0]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", subfiltroLlaveros === g[0] ? "true" : "false");
+      b.addEventListener("click", function () {
+        subfiltroLlaveros = subfiltroLlaveros === g[0] ? "" : g[0];
+        construirSubfiltros();
+        renderCatalogo();
+      });
+      cont.appendChild(b);
+    });
+  }
   function fijarFiltro(slug, boton) {
     filtroActual = slug;
+    if (slug !== "llaveros") subfiltroLlaveros = "";
+    construirSubfiltros();
     track("filtro", { categoria: slug });
     document.querySelectorAll("#filtros .filtro").forEach(function (b) {
       b.classList.remove("activo");
@@ -658,6 +696,10 @@
   /* 0 = no casa; más alto = más relevante. Todas las palabras deben casar. */
   function puntuarFoto(foto) {
     if (filtroActual !== "todos" && foto.categoriaSlug !== filtroActual) return 0;
+    if (typeof subfiltroLlaveros !== "undefined" && subfiltroLlaveros && foto.categoriaSlug === "llaveros") {
+      var grupo = GRUPOS_LLAVEROS.filter(function (g) { return g[0] === subfiltroLlaveros; })[0];
+      if (grupo && !grupo[1].test(foto.titulo || "")) return 0;
+    }
     if (!textoBusqueda) return 1;
     var campos = camposBuscables(foto);
     var total = 0;
