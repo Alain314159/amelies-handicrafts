@@ -31,6 +31,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://amelies-handicrafts.pages.dev/pieza/patricio-colgante</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://amelies-handicrafts.pages.dev/pieza/ronaldo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -192,6 +197,26 @@
   </url>
   <url>
     <loc>https://amelies-handicrafts.pages.dev/pieza/gorro-perro</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://amelies-handicrafts.pages.dev/pieza/llavero-spiderman-chibi</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://amelies-handicrafts.pages.dev/pieza/llavero-sin-cara</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://amelies-handicrafts.pages.dev/pieza/llavero-panda</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://amelies-handicrafts.pages.dev/pieza/llavero-minion</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

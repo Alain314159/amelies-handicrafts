@@ -1,5 +1,5 @@
 {
-  "total": 96,
+  "total": 101,
   "contacto": {
     "Instagram": "https://www.instagram.com/ame_travieso/",
     "WhatsApp": "https://wa.me/5356819009",
@@ -12,16 +12,16 @@
     "llavero-totoro.jpg"
   ],
   "novedades": [
+    "patricio-colgante.jpg",
+    "llavero-spiderman-chibi.jpg",
+    "llavero-sin-cara.jpg",
+    "llavero-panda.jpg",
+    "llavero-minion.jpg",
     "totoro-figurilla.jpg",
     "mini-cake-rolls.jpg",
     "llavero-pollitos.jpg",
     "llaveros-honguitos-conejo-uva.jpg",
-    "porta-labiales.jpg",
-    "llavero-ositos-corazon.jpg",
-    "appa.jpg",
-    "bolsita-manzana.jpg",
-    "bolsita-uva.jpg",
-    "bolsita-fresa.jpg"
+    "porta-labiales.jpg"
   ],
   "categorias": [
     {
@@ -32,6 +32,20 @@
       "nota": "Ideal para: regalos, coleccionistas, decoración y compañía de escritorio.",
       "orden": 1,
       "fotos": [
+        {
+          "archivo": "fotos/amigurumis/patricio-colgante.jpg",
+          "slug": "patricio-colgante",
+          "titulo": "Patricio colgante",
+          "descripcion": "Patricio tejido a crochet, rosado y con su traje de baño verde, con cordón para colgarlo. Mira las fotos: de frente, de lado y de espalda. Para fans de Bob Esponja.",
+          "tamano": "",
+          "video": "",
+          "video_texto": "",
+          "galeria": [
+            "fotos/amigurumis/patricio-colgante-espalda.jpg",
+            "fotos/amigurumis/patricio-colgante-lado.jpg"
+          ],
+          "orden": 0
+        },
         {
           "archivo": "fotos/amigurumis/ronaldo.jpg",
           "slug": "ronaldo",
@@ -425,6 +439,50 @@
       "nota": "Ideal para: llaves, mochilas, bolsos, cocinas y regalos pequeños con cariño.",
       "orden": 4,
       "fotos": [
+        {
+          "archivo": "fotos/llaveros/llavero-spiderman-chibi.jpg",
+          "slug": "llavero-spiderman-chibi",
+          "titulo": "Llavero Spider-Man chibi",
+          "descripcion": "Spider-Man tejido a crochet en versión chibi: cabezota roja, ojos blancos grandes, araña negra en el pecho y pantalón azul, con argolla para las llaves o la mochila.",
+          "tamano": "",
+          "video": "",
+          "video_texto": "",
+          "galeria": [],
+          "orden": -4
+        },
+        {
+          "archivo": "fotos/llaveros/llavero-sin-cara.jpg",
+          "slug": "llavero-sin-cara",
+          "titulo": "Llavero Sin Cara",
+          "descripcion": "Sin Cara, de El viaje de Chihiro, tejido a crochet: cuerpo negro y máscara blanca con sus marcas moradas, con argolla para las llaves. Para fans de Ghibli.",
+          "tamano": "",
+          "video": "",
+          "video_texto": "",
+          "galeria": [],
+          "orden": -3
+        },
+        {
+          "archivo": "fotos/llaveros/llavero-panda.jpg",
+          "slug": "llavero-panda",
+          "titulo": "Llavero panda",
+          "descripcion": "Panda tejido a crochet, blanco y negro, con mejillas rosadas y argolla para las llaves o la mochila.",
+          "tamano": "",
+          "video": "",
+          "video_texto": "",
+          "galeria": [],
+          "orden": -2
+        },
+        {
+          "archivo": "fotos/llaveros/llavero-minion.jpg",
+          "slug": "llavero-minion",
+          "titulo": "Llavero Minion",
+          "descripcion": "Minion tejido a crochet, amarillo, con gafas grises y overol azul, con argolla para las llaves o la mochila.",
+          "tamano": "",
+          "video": "",
+          "video_texto": "",
+          "galeria": [],
+          "orden": -1
+        },
         {
           "archivo": "fotos/llaveros/llavero-bouquet.jpg",
           "slug": "llavero-bouquet",
